@@ -1,0 +1,202 @@
+:root {
+  --font-sans: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+  --bg-primary: #38b6ff;
+  --text-primary: #0f172a;
+  --brand-orange: #ff7700;
+  --brand-orange-hover: #e66b00;
+  --brand-blue: #38b6ff;
+  --card-radius: 24px;
+}
+
+* {
+  box-sizing: border-box;
+  padding: 0;
+  margin: 0;
+}
+
+html, body {
+  max-width: 100vw;
+  overflow-x: hidden;
+  font-family: var(--font-sans);
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  min-height: 100vh;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* Animations */
+@keyframes floatGentle {
+  0%, 100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-6px) rotate(1.5deg);
+  }
+}
+
+@keyframes pulseGlow {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(255, 119, 0, 0.4);
+  }
+  50% {
+    box-shadow: 0 0 20px 4px rgba(255, 119, 0, 0.6);
+  }
+}
+
+@keyframes laptopRotateOpen {
+  0% {
+    transform: perspective(1200px) rotateY(0deg) rotateX(15deg) scale(0.95);
+  }
+  50% {
+    transform: perspective(1200px) rotateY(90deg) rotateX(0deg) scale(1.05);
+  }
+  100% {
+    transform: perspective(1200px) rotateY(180deg) rotateX(-5deg) scale(1);
+  }
+}
+
+.float-sticker {
+  animation: floatGentle 3.5s ease-in-out infinite;
+}
+
+.pulse-button {
+  animation: pulseGlow 2.5s infinite;
+}
+
+/* Russian Outlined Typography */
+.text-outline-thick {
+  -webkit-text-stroke: 2.5px #000000;
+  color: transparent;
+}
+
+.text-outline-lilac {
+  -webkit-text-stroke: 3px rgba(255, 255, 255, 0.4);
+  color: transparent;
+}
+
+/* Comic Pixel Badges */
+.comic-tag {
+  background: #ffffff;
+  color: #000000;
+  border: 2px solid #000000;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+  font-weight: 900;
+  font-size: 0.75rem;
+  letter-spacing: -0.02em;
+  padding: 3px 8px;
+  border-radius: 6px;
+  box-shadow: 2px 2px 0px #000000;
+  display: inline-flex;
+  align-items: center;
+  position: relative;
+  white-space: nowrap;
+}
+
+.comic-tag::after {
+  content: '';
+  position: absolute;
+  bottom: -6px;
+  left: 14px;
+  width: 0;
+  height: 0;
+  border-left: 5px solid transparent;
+  border-right: 5px solid transparent;
+  border-top: 6px solid #000000;
+}
+
+.speech-bubble {
+  background: #ffffff;
+  color: #000000;
+  border: 2.5px solid #000000;
+  border-radius: 12px;
+  padding: 6px 14px;
+  font-weight: 900;
+  font-size: 0.95rem;
+  display: inline-block;
+  box-shadow: 3px 3px 0px #000000;
+  position: relative;
+}
+
+.speech-bubble::after {
+  content: '';
+  position: absolute;
+  bottom: -9px;
+  left: 20px;
+  width: 0;
+  height: 0;
+  border-left: 8px solid transparent;
+  border-right: 8px solid transparent;
+  border-top: 9px solid #000000;
+}
+
+/* Continuous Left Marquee Animation */
+@keyframes marqueeLeftTrackTop {
+  0% {
+    transform: translate3d(-180px, 0, 0);
+  }
+  100% {
+    transform: translate3d(calc(-180px - 50%), 0, 0);
+  }
+}
+
+@keyframes marqueeLeftTrackBottom {
+  0% {
+    transform: translate3d(-340px, 0, 0);
+  }
+  100% {
+    transform: translate3d(calc(-340px - 50%), 0, 0);
+  }
+}
+
+.marquee-track-top {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+  animation: marqueeLeftTrackTop 40s linear infinite;
+}
+
+.marquee-track-bottom {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+  animation: marqueeLeftTrackBottom 45s linear infinite;
+}
+
+.marquee-track-top:hover,
+.marquee-track-bottom:hover,
+.paused-track {
+  animation-play-state: paused !important;
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: rgba(0, 0, 0, 0.05);
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(0, 0, 0, 0.2);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(0, 0, 0, 0.35);
+}
+
+/* Footer Links Grid responsive adjustments */
+@media (max-width: 768px) {
+  .footer-links-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+}
+
+@media (max-width: 480px) {
+  .footer-links-grid {
+    grid-template-columns: 1fr !important;
+  }
+}
