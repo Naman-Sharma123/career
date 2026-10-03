@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import Image from 'next/image';
 import { motion } from 'framer-motion';
 
@@ -80,8 +80,8 @@ function MacbookLidExterior() {
 }
 
 /* ──────────────────────────────────────────────────────────
-   2. PURE CODE: MacBook Display with Sky-Blue QIWI Portal
-   Camera notch, screen bezels, and the homepage preview
+   2. MacBook Display Wallpaper: laptop.webp
+   Camera notch, screen bezels, and the showcase wallpaper
 ────────────────────────────────────────────────────────── */
 function MacbookDisplayWallpaper({ isDiving }: { isDiving: boolean }) {
   return (
@@ -129,118 +129,49 @@ function MacbookDisplayWallpaper({ isDiving }: { isDiving: boolean }) {
         />
       </motion.div>
 
-      {/* Screen Canvas: Vibrant Sky-Blue QIWI Homepage Preview */}
+      {/* Screen Canvas: Displaying /images/laptop.webp */}
       <div
         style={{
           flex: 1,
           borderRadius: '10px',
           overflow: 'hidden',
           position: 'relative',
-          backgroundColor: '#45b5eb',
+          backgroundColor: '#000000',
           display: 'flex',
-          flexDirection: 'column',
           alignItems: 'center',
           justifyContent: 'center',
-          padding: '12px',
         }}
       >
-        {/* Miniature White Hero Card */}
-        <div
+        <Image
+          src="/images/laptop.webp"
+          alt="Laptop Screen Display"
+          fill
+          priority
+          unoptimized
+          sizes="100vw"
           style={{
-            width: '92%',
-            height: '82%',
-            backgroundColor: '#ffffff',
-            borderRadius: '16px',
-            boxShadow: '0 10px 25px rgba(0,0,0,0.15)',
-            padding: '10px 16px',
-            display: 'flex',
-            flexDirection: 'column',
-            justifyContent: 'space-between',
-            position: 'relative',
-            overflow: 'hidden',
+            objectFit: 'contain',
+            objectPosition: 'center',
+            backgroundColor: '#000000',
+            filter: isDiving ? 'blur(3px)' : 'none',
+            transition: 'filter 0.5s ease-in',
           }}
-        >
-          {/* Top miniature nav */}
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
-              <div
-                style={{
-                  width: '12px',
-                  height: '12px',
-                  borderRadius: '50%',
-                  background: '#ff7700',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  color: '#fff',
-                  fontSize: '7px',
-                  fontWeight: 900,
-                }}
-              >
-                Q
-              </div>
-              <span style={{ fontWeight: 900, fontSize: '0.7rem', color: '#ff7700' }}>QIWI</span>
-            </div>
-            <div
-              style={{
-                background: '#ff7700',
-                border: '1px solid #000',
-                borderRadius: '5px',
-                padding: '2px 7px',
-                fontSize: '0.45rem',
-                fontWeight: 800,
-                color: '#ffffff',
-              }}
-            >
-              Explore Jobs
-            </div>
-          </div>
+        />
 
-          {/* Miniature body */}
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end' }}>
-            <div>
-              <div
-                style={{
-                  fontWeight: 900,
-                  fontSize: '0.92rem',
-                  lineHeight: 1.05,
-                  letterSpacing: '-0.02em',
-                  color: '#000000',
-                }}
-              >
-                EVERY VOICE
-                <br />
-                MATTERS
-              </div>
-              <div
-                style={{
-                  background: '#ff7700',
-                  color: '#fff',
-                  border: '1px solid #000',
-                  borderRadius: '5px',
-                  padding: '3px 8px',
-                  fontSize: '0.5rem',
-                  fontWeight: 800,
-                  display: 'inline-block',
-                  marginTop: '6px',
-                }}
-              >
-                Explore Jobs
-              </div>
-            </div>
-
-            {/* Team preview image */}
-            <div style={{ width: '120px', height: '85px', position: 'relative' }}>
-              <Image
-                src="/images/qiwi-team-perfect.png"
-                alt="QIWI Team"
-                fill
-                sizes="120px"
-                style={{ objectFit: 'contain', objectPosition: 'bottom right' }}
-              />
-            </div>
-          </div>
-        </div>
+        {/* Cinematic Motion Blur & Depth Vignette during Dive */}
+        <motion.div
+          animate={{
+            opacity: isDiving ? 1 : 0,
+          }}
+          transition={{ duration: 0.5, ease: 'easeIn' }}
+          style={{
+            position: 'absolute',
+            inset: 0,
+            background: 'radial-gradient(circle at center, rgba(69, 181, 235, 0.2) 0%, rgba(0, 0, 0, 0.75) 75%)',
+            pointerEvents: 'none',
+            zIndex: 5,
+          }}
+        />
       </div>
     </div>
   );
@@ -248,41 +179,40 @@ function MacbookDisplayWallpaper({ isDiving }: { isDiving: boolean }) {
 
 /* ──────────────────────────────────────────────────────────
    3. MAIN COMPONENT: Flawless 3D MacBook Animation
-   Opens smoothly $\rightarrow$ showcases $\rightarrow$ dives right into the homepage!
+   Opens smoothly → showcases → fast continuous dive → straight into homepage!
    Clean full screen with NO buttons.
 ────────────────────────────────────────────────────────── */
 export default function MacbookAnimation({ onComplete }: MacbookAnimationProps) {
   // Step: 0 = closed isometric, 1 = opened front & center, 2 = diving into screen
   const [step, setStep] = useState<0 | 1 | 2>(0);
-  const [isExiting, setIsExiting] = useState(false);
+  const onCompleteRef = useRef(onComplete);
+
+  useEffect(() => {
+    onCompleteRef.current = onComplete;
+  });
 
   useEffect(() => {
     // Step 1: Smoothly rotate to center and open the laptop
     const openTimer = setTimeout(() => {
       setStep(1);
-    }, 500);
+    }, 350);
 
-    // Step 2: Smoothly and cleanly dive straight into the screen
+    // Step 2: Continuous fast dive into the screen without stalling
     const diveTimer = setTimeout(() => {
       setStep(2);
-    }, 3800);
+    }, 3000);
 
-    // Step 3: Fade out container and transition to homepage
-    const exitTimer = setTimeout(() => {
-      setIsExiting(true);
-    }, 5600);
-
+    // Step 3: Switch directly into homepage right as dive finishes (zero pause or stutter)
     const completeTimer = setTimeout(() => {
-      if (onComplete) onComplete();
-    }, 6100);
+      if (onCompleteRef.current) onCompleteRef.current();
+    }, 3750);
 
     return () => {
       clearTimeout(openTimer);
       clearTimeout(diveTimer);
-      clearTimeout(exitTimer);
       clearTimeout(completeTimer);
     };
-  }, [onComplete]);
+  }, []);
 
   const isDiving = step === 2;
   const isOpened = step >= 1;
@@ -290,16 +220,12 @@ export default function MacbookAnimation({ onComplete }: MacbookAnimationProps) 
   return (
     <motion.div
       animate={{
-        backgroundColor: isDiving ? '#45b5eb' : '#0a0b0e',
-        opacity: isExiting ? 0 : 1,
-      }}
-      transition={{
-        backgroundColor: { duration: 1.6, ease: 'easeInOut' },
-        opacity: { duration: 0.4, ease: 'easeOut' },
+        backgroundColor: '#000000',
       }}
       style={{
         width: '100vw',
         height: '100vh',
+        backgroundColor: '#000000',
         display: 'flex',
         justifyContent: 'center',
         alignItems: 'center',
@@ -307,7 +233,7 @@ export default function MacbookAnimation({ onComplete }: MacbookAnimationProps) 
         perspective: '1300px',
         position: 'fixed',
         inset: 0,
-        zIndex: 100,
+        zIndex: 99999,
         userSelect: 'none',
       }}
     >
@@ -321,26 +247,28 @@ export default function MacbookAnimation({ onComplete }: MacbookAnimationProps) 
         }}
         initial={{ scale: 0.88, rotateY: -35, rotateX: 18, y: 0 }}
         animate={{
-          scale: isDiving ? 26 : isOpened ? 1 : 0.88,
+          scale: isDiving ? 5.5 : isOpened ? 1 : 0.88,
           rotateY: isOpened ? 0 : -35,
           rotateX: isOpened ? 0 : 18,
-          y: isDiving ? '24%' : '0%', // Keeps the display center locked to screen center during zoom
+          y: isDiving ? '20%' : '0%', // Keeps the display center locked to screen center during zoom
         }}
         transition={{
           scale: {
-            duration: isDiving ? 2.0 : 2.8,
-            ease: isDiving ? [0.16, 1, 0.3, 1] : [0.37, 0, 0.63, 1],
+            duration: isDiving ? 0.8 : 2.8,
+            ease: isDiving ? [0.45, 0, 0.2, 1] : [0.37, 0, 0.63, 1],
           },
           rotateY: { duration: 2.8, ease: [0.37, 0, 0.63, 1] },
           rotateX: { duration: 2.8, ease: [0.37, 0, 0.63, 1] },
           y: {
-            duration: isDiving ? 2.0 : 2.8,
-            ease: isDiving ? [0.16, 1, 0.3, 1] : [0.37, 0, 0.63, 1],
+            duration: isDiving ? 0.8 : 2.8,
+            ease: isDiving ? [0.45, 0, 0.2, 1] : [0.37, 0, 0.63, 1],
           },
         }}
       >
         {/* ── PHYSICAL HINGE CYLINDER (Solid Black Aluminum) ── */}
-        <div
+        <motion.div
+          animate={{ opacity: isDiving ? 0 : 1 }}
+          transition={{ duration: 0.4 }}
           style={{
             position: 'absolute',
             top: '100%',

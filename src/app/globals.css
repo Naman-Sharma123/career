@@ -18,7 +18,7 @@ html, body {
   max-width: 100vw;
   overflow-x: hidden;
   font-family: var(--font-sans);
-  background-color: var(--bg-primary);
+  background-color: #000000;
   color: var(--text-primary);
   min-height: 100vh;
 }
@@ -56,6 +56,17 @@ a {
   }
   100% {
     transform: perspective(1200px) rotateY(180deg) rotateX(-5deg) scale(1);
+  }
+}
+
+@keyframes fadeInMenu {
+  0% {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
   }
 }
 
@@ -189,6 +200,18 @@ a {
 }
 
 /* Footer Links Grid responsive adjustments */
+@media (max-width: 992px) {
+  .engine-footer-grid {
+    grid-template-columns: 1fr 1fr !important;
+  }
+}
+
+@media (max-width: 580px) {
+  .engine-footer-grid {
+    grid-template-columns: 1fr !important;
+  }
+}
+
 @media (max-width: 768px) {
   .footer-links-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
@@ -200,3 +223,29 @@ a {
     grid-template-columns: 1fr !important;
   }
 }
+
+/* Hero Stat Cards & Beacon Animations */
+@keyframes liveBeacon {
+  0% {
+    transform: scale(0.95);
+    box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7);
+  }
+  70% {
+    transform: scale(1);
+    box-shadow: 0 0 0 7px rgba(16, 185, 129, 0);
+  }
+  100% {
+    transform: scale(0.95);
+    box-shadow: 0 0 0 0 rgba(16, 185, 129, 0);
+  }
+}
+
+.hero-stat-card {
+  transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.22s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.22s ease;
+}
+.hero-stat-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 14px 30px -6px rgba(15, 23, 42, 0.09), 0 4px 10px -2px rgba(15, 23, 42, 0.04);
+  border-color: rgba(36, 107, 225, 0.35) !important;
+}
+

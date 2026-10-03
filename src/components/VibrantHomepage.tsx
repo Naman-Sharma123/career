@@ -2,6 +2,7 @@
 
 import React, { useState, useMemo } from 'react';
 import Image from 'next/image';
+import { useRouter } from 'next/navigation';
 import Header from './Header';
 import Footer from './Footer';
 import FresherJobsSection, { FresherJob } from './homepage/FresherJobsSection';
@@ -20,9 +21,11 @@ import type {
 
 interface VibrantHomepageProps {
   onReplayIntro: () => void;
+  showNavbar?: boolean;
 }
 
-export default function VibrantHomepage({ onReplayIntro }: VibrantHomepageProps) {
+export default function VibrantHomepage({ onReplayIntro, showNavbar = true }: VibrantHomepageProps) {
+  const router = useRouter();
   const [showOpportunityModal, setShowOpportunityModal] = useState(false);
   const [selectedOpportunity, setSelectedOpportunity] = useState<Opportunity | null>(null);
   const [modalFilterKind, setModalFilterKind] = useState<Kind | 'all'>('all');
@@ -814,11 +817,25 @@ export default function VibrantHomepage({ onReplayIntro }: VibrantHomepageProps)
       }}
     >
       {/* ── FLOATING PILL NAVBAR WITH SKYE BIOSCIENCE BRANDING ── */}
-      <Header
-        onOpenJobs={() => openListings('job')}
-        onOpenInternships={() => openListings('internship')}
-        onOpenSearch={() => openListings('all')}
-      />
+      {showNavbar && (
+        <Header
+          onOpenJobs={(category) => {
+            if (category && category !== 'all') {
+              router.push(`/jobs?category=${encodeURIComponent(category)}`);
+            } else {
+              router.push('/jobs');
+            }
+          }}
+          onOpenInternships={(category) => {
+            if (category && category !== 'all') {
+              router.push(`/internships?category=${encodeURIComponent(category)}`);
+            } else {
+              router.push('/internships');
+            }
+          }}
+          onOpenSearch={(q) => router.push(q ? `/jobs?q=${encodeURIComponent(q)}` : '/jobs')}
+        />
+      )}
 
       {/* ── MAIN CONTENT WITH CAROUSEL TRACKS ── */}
       <div
@@ -945,7 +962,7 @@ export default function VibrantHomepage({ onReplayIntro }: VibrantHomepageProps)
                 <QiwiLogo color="#ff7700" />
                 <div>
                   <h3 style={{ margin: 0, fontSize: '1.3rem', fontWeight: 900, color: '#0f172a' }}>
-                    Careers at Navneet • Open Positions ({filteredOpportunities.length})
+                    Careers at Skye • Open Positions ({filteredOpportunities.length})
                   </h3>
                   <span style={{ fontSize: '0.8rem', color: '#64748b' }}>
                     Join our high-impact engineering & product teams
