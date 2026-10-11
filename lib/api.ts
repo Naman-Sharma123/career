@@ -1,7 +1,9 @@
 import { JobListing, WorkMode, JobCategory, ExperienceLevel } from '@/data/listingsData';
 
-export const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, '') || '';
+export const API_BASE_URL = (
+  process.env.NEXT_PUBLIC_API_URL ||
+  'https://skye-careers.onrender.com'
+).replace(/\/$/, '');
 
 export interface ApiJobsResponse {
   success: boolean;

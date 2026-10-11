@@ -1,6 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server';
 
-const REMOTE_API_URL = process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, '') || '';
+const REMOTE_API_URL = (
+  process.env.NEXT_PUBLIC_API_URL ||
+  process.env.API_URL ||
+  'https://skye-careers.onrender.com'
+).replace(/\/$/, '');
 
 export async function GET(req: NextRequest) {
   try {
