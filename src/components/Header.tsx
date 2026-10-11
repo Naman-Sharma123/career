@@ -3,6 +3,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter, usePathname } from 'next/navigation';
+import { useAuth } from '@/components/authentations';
 
 export interface HeaderProps {
   onOpenJobs?: (category?: string) => void;
@@ -49,6 +50,11 @@ export default function Header({
 
   const [searchFocused, setSearchFocused] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
+
+  // Authentication & Profile state
+  const { user, logout, savedJobIds, openAuthModal } = useAuth();
+  const [userMenuOpen, setUserMenuOpen] = useState(false);
+  const userMenuRef = useRef<HTMLDivElement>(null);
 
   // Dropdown states
   const [jobsOpen, setJobsOpen] = useState(false);
@@ -97,6 +103,9 @@ export default function Header({
       }
       if (internshipsRef.current && !internshipsRef.current.contains(target)) {
         setInternshipsOpen(false);
+      }
+      if (userMenuRef.current && !userMenuRef.current.contains(target)) {
+        setUserMenuOpen(false);
       }
     }
     document.addEventListener('mousedown', handleClickOutside);
@@ -671,6 +680,223 @@ export default function Header({
               </div>
             )}
           </div>
+
+          {/* ── 3. Saved Jobs Shortcut ── */}
+          <Link
+            href="/saved-jobs"
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '6px',
+              textDecoration: 'none',
+              color: pathname === '/saved-jobs' ? '#1d4ed8' : '#2D3357',
+              fontWeight: pathname === '/saved-jobs' ? 650 : 500,
+              fontSize: '0.94rem',
+              padding: '6px 10px',
+              borderRadius: '8px',
+              transition: 'background-color 0.15s ease',
+            }}
+            onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = 'rgba(23, 26, 64, 0.04)')}
+            onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = 'transparent')}
+          >
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
+              <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+            </svg>
+            <span>Saved</span>
+            {user && savedJobIds && savedJobIds.length > 0 && (
+              <span
+                style={{
+                  backgroundColor: '#2563eb',
+                  color: '#ffffff',
+                  fontSize: '0.7rem',
+                  fontWeight: 700,
+                  padding: '1px 6px',
+                  borderRadius: '9999px',
+                }}
+              >
+                {savedJobIds.length}
+              </span>
+            )}
+          </Link>
+
+          {/* ── 4. Authentication / User Profile Actions ── */}
+          {user ? (
+            <div ref={userMenuRef} style={{ position: 'relative' }}>
+              <button
+                type="button"
+                onClick={() => setUserMenuOpen(!userMenuOpen)}
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '8px',
+                  background: 'none',
+                  border: '1px solid rgba(37, 99, 235, 0.3)',
+                  backgroundColor: 'rgba(37, 99, 235, 0.06)',
+                  borderRadius: '9999px',
+                  padding: '5px 14px 5px 6px',
+                  cursor: 'pointer',
+                  transition: 'all 0.15s ease',
+                }}
+              >
+                {/* User avatar circle */}
+                <div
+                  style={{
+                    width: '28px',
+                    height: '28px',
+                    borderRadius: '50%',
+                    backgroundColor: '#2563eb',
+                    color: '#ffffff',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    fontSize: '0.84rem',
+                    fontWeight: 750,
+                  }}
+                >
+                  {user.name.charAt(0).toUpperCase()}
+                </div>
+                <span style={{ fontSize: '0.88rem', fontWeight: 650, color: '#171A40' }}>
+                  {user.name.split(' ')[0]}
+                </span>
+                <svg width="8" height="5" viewBox="0 0 37 20" fill="none" stroke="#171A40" strokeWidth="4">
+                  <polyline points="2 2 18.5 17 35 2" />
+                </svg>
+              </button>
+
+              {/* User Dropdown */}
+              {userMenuOpen && (
+                <div
+                  style={{
+                    position: 'absolute',
+                    top: '100%',
+                    right: 0,
+                    marginTop: '8px',
+                    width: '220px',
+                    backgroundColor: '#ffffff',
+                    borderRadius: '16px',
+                    boxShadow: '0 16px 36px rgba(0, 0, 0, 0.12), 0 2px 8px rgba(0, 0, 0, 0.04)',
+                    border: '1px solid rgba(23, 26, 64, 0.1)',
+                    padding: '8px',
+                    zIndex: 1050,
+                  }}
+                >
+                  <div style={{ padding: '8px 12px 10px', borderBottom: '1px solid #f1f5f9' }}>
+                    <div style={{ fontSize: '0.9rem', fontWeight: 700, color: '#171A40' }}>{user.name}</div>
+                    <div style={{ fontSize: '0.78rem', color: '#64748b', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                      {user.email}
+                    </div>
+                  </div>
+
+                  <Link
+                    href="/saved-jobs"
+                    onClick={() => setUserMenuOpen(false)}
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: '8px',
+                      padding: '10px 12px',
+                      borderRadius: '8px',
+                      fontSize: '0.88rem',
+                      color: '#1e293b',
+                      textDecoration: 'none',
+                      transition: 'background-color 0.15s ease',
+                    }}
+                    onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = '#f8fafc')}
+                    onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = 'transparent')}
+                  >
+                    <span>⭐</span>
+                    <span>Saved Opportunities</span>
+                  </Link>
+
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      setUserMenuOpen(false);
+                      await logout();
+                      router.push('/');
+                    }}
+                    style={{
+                      width: '100%',
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: '8px',
+                      padding: '10px 12px',
+                      borderRadius: '8px',
+                      fontSize: '0.88rem',
+                      color: '#dc2626',
+                      background: 'none',
+                      border: 'none',
+                      cursor: 'pointer',
+                      textAlign: 'left',
+                      transition: 'background-color 0.15s ease',
+                    }}
+                    onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = '#fef2f2')}
+                    onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = 'transparent')}
+                  >
+                    <span>🚪</span>
+                    <span>Sign Out</span>
+                  </button>
+                </div>
+              )}
+            </div>
+          ) : (
+            <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+              <button
+                type="button"
+                onClick={() => {
+                  if (onLogin) onLogin();
+                  else openAuthModal('login');
+                }}
+                style={{
+                  padding: '7px 16px',
+                  borderRadius: '9999px',
+                  border: '1.5px solid #2563eb',
+                  backgroundColor: 'transparent',
+                  color: '#2563eb',
+                  fontSize: '0.9rem',
+                  fontWeight: 650,
+                  cursor: 'pointer',
+                  transition: 'all 0.15s ease',
+                }}
+                onMouseEnter={(e) => {
+                  e.currentTarget.style.backgroundColor = '#eff6ff';
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.backgroundColor = 'transparent';
+                }}
+              >
+                Login
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  if (onRegister) onRegister();
+                  else openAuthModal('signup');
+                }}
+                style={{
+                  padding: '8px 18px',
+                  borderRadius: '9999px',
+                  backgroundColor: '#2563eb',
+                  color: '#ffffff',
+                  border: 'none',
+                  fontSize: '0.9rem',
+                  fontWeight: 650,
+                  cursor: 'pointer',
+                  boxShadow: '0 2px 8px rgba(37, 99, 235, 0.25)',
+                  transition: 'background-color 0.15s ease',
+                }}
+                onMouseEnter={(e) => {
+                  e.currentTarget.style.backgroundColor = '#1d4ed8';
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.backgroundColor = '#2563eb';
+                }}
+              >
+                Register
+              </button>
+            </div>
+          )}
         </div>
       </header>
     </div>
