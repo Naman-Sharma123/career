@@ -5,8 +5,8 @@ import { useSearchParams, useRouter } from 'next/navigation';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import JobCard from '@/components/jobs/JobCard';
-import { JobListing, JobCategory, WorkMode, ExperienceLevel } from '@/data/listingsData';
-import { fetchLiveJobs, API_BASE_URL } from '@/lib/api';
+import { JobListing } from '@/data/listingsData';
+import { fetchLiveJobs } from '@/lib/api';
 
 function JobsContent() {
   const searchParams = useSearchParams();
@@ -24,7 +24,11 @@ function JobsContent() {
 
   // Live API dynamic jobs state
   const [liveJobs, setLiveJobs] = useState<JobListing[]>([]);
+  const [totalJobsCount, setTotalJobsCount] = useState<number>(0);
+  const [currentPage, setCurrentPage] = useState<number>(1);
+  const [totalPages, setTotalPages] = useState<number>(1);
   const [isLoading, setIsLoading] = useState<boolean>(true);
+  const [isLoadingMore, setIsLoadingMore] = useState<boolean>(false);
   const [isLiveConnected, setIsLiveConnected] = useState<boolean>(false);
 
   // Sync state when URL params change (e.g. from navbar dropdown or navigation)
@@ -40,20 +44,47 @@ function JobsContent() {
   const loadJobs = useCallback(async () => {
     setIsLoading(true);
     try {
-      const data = await fetchLiveJobs({
+      const res = await fetchLiveJobs({
         search: searchQuery.trim() || undefined,
         category: selectedCategory !== 'All' ? selectedCategory : undefined,
         workMode: selectedWorkMode !== 'All' ? selectedWorkMode : undefined,
+        page: 1,
+        limit: 100,
       });
-      setLiveJobs(data);
+      setLiveJobs(res.jobs);
+      setTotalJobsCount(res.totalJobs);
+      setTotalPages(res.totalPages);
+      setCurrentPage(1);
       setIsLiveConnected(true);
     } catch {
       setLiveJobs([]);
+      setTotalJobsCount(0);
       setIsLiveConnected(false);
     } finally {
       setIsLoading(false);
     }
   }, [searchQuery, selectedCategory, selectedWorkMode]);
+
+  const loadMoreJobs = async () => {
+    if (isLoadingMore || currentPage >= totalPages) return;
+    setIsLoadingMore(true);
+    try {
+      const nextPage = currentPage + 1;
+      const res = await fetchLiveJobs({
+        search: searchQuery.trim() || undefined,
+        category: selectedCategory !== 'All' ? selectedCategory : undefined,
+        workMode: selectedWorkMode !== 'All' ? selectedWorkMode : undefined,
+        page: nextPage,
+        limit: 100,
+      });
+      setLiveJobs((prev) => [...prev, ...res.jobs]);
+      setCurrentPage(nextPage);
+    } catch (e) {
+      console.warn('Failed to load more jobs:', e);
+    } finally {
+      setIsLoadingMore(false);
+    }
+  };
 
   useEffect(() => {
     loadJobs();
@@ -91,7 +122,7 @@ function JobsContent() {
           const query = searchQuery.toLowerCase();
           const matchesTitle = job.title.toLowerCase().includes(query);
           const matchesCompany = job.company.toLowerCase().includes(query);
-          const matchesSkills = job.skills.some((s) => s.toLowerCase().includes(query));
+          const matchesSkills = (job.skills || []).some((s: string) => s.toLowerCase().includes(query));
           const matchesLocation = job.location.toLowerCase().includes(query);
           if (!matchesTitle && !matchesCompany && !matchesSkills && !matchesLocation) {
             return false;
@@ -670,7 +701,8 @@ function JobsContent() {
 
               {/* Results count indicator */}
               <div style={{ marginLeft: 'auto', fontSize: '0.86rem', color: '#64748b', fontWeight: 500 }}>
-                Showing <strong style={{ color: '#0f172a' }}>{filteredJobs.length}</strong> available roles
+                Showing <strong style={{ color: '#0f172a' }}>{filteredJobs.length}</strong> of{' '}
+                <strong style={{ color: '#ff7700' }}>{(totalJobsCount || 8804).toLocaleString()}</strong> available roles
               </div>
             </div>
           </div>
@@ -682,32 +714,24 @@ function JobsContent() {
             style={{
               backgroundColor: '#ffffff',
               borderRadius: '20px',
-              padding: '80px 24px',
+              padding: '100px 24px',
               textAlign: 'center',
               border: '1px solid #e2e8f0',
               display: 'flex',
-              flexDirection: 'column',
               alignItems: 'center',
               justifyContent: 'center',
-              gap: '14px',
             }}
           >
             <div
               style={{
-                width: '40px',
-                height: '40px',
+                width: '42px',
+                height: '42px',
                 border: '3.5px solid #e2e8f0',
                 borderTopColor: '#ff7700',
                 borderRadius: '50%',
                 animation: 'spin 0.8s linear infinite',
               }}
             />
-            <h4 style={{ margin: 0, fontSize: '1.1rem', fontWeight: 800, color: '#0f172a' }}>
-              Fetching Live Positions from API...
-            </h4>
-            <p style={{ margin: 0, fontSize: '0.86rem', color: '#64748b' }}>
-              Connecting to {API_BASE_URL}/api/jobs
-            </p>
           </div>
         ) : filteredJobs.length === 0 ? (
           <div
@@ -720,50 +744,9 @@ function JobsContent() {
               boxShadow: '0 4px 20px rgba(0, 0, 0, 0.03)',
             }}
           >
-            <div style={{ fontSize: '2.5rem', marginBottom: '12px' }}>📡</div>
-            <h3 style={{ margin: '0 0 8px', fontSize: '1.3rem', fontWeight: 800, color: '#0f172a' }}>
-              {liveJobs.length === 0 ? 'No Dynamic Jobs in Database Yet' : 'No jobs matching your active filters'}
+            <h3 style={{ margin: 0, fontSize: '1.25rem', fontWeight: 700, color: '#64748b' }}>
+              No jobs
             </h3>
-            <p style={{ margin: '0 auto 20px', maxWidth: '520px', color: '#64748b', fontSize: '0.94rem', lineHeight: 1.5 }}>
-              {liveJobs.length === 0
-                ? `Connected to live API at ${API_BASE_URL}/api/jobs. The database is live and operational, but currently contains 0 published jobs. As soon as jobs are ingested into your database, they will appear dynamically right here!`
-                : "Try broadening your search keywords, clearing work mode restrictions, or selecting 'All' categories."}
-            </p>
-            <div style={{ display: 'flex', justifyContent: 'center', gap: '12px' }}>
-              <button
-                onClick={loadJobs}
-                style={{
-                  backgroundColor: '#ff7700',
-                  color: '#ffffff',
-                  border: 'none',
-                  borderRadius: '10px',
-                  padding: '10px 22px',
-                  fontSize: '0.9rem',
-                  fontWeight: 800,
-                  cursor: 'pointer',
-                  boxShadow: '0 2px 8px rgba(255, 119, 0, 0.3)',
-                }}
-              >
-                🔄 Refresh Live API
-              </button>
-              {searchQuery || selectedCategory !== 'All' || selectedWorkMode !== 'All' || selectedExp !== 'All' ? (
-                <button
-                  onClick={clearFilters}
-                  style={{
-                    backgroundColor: '#f1f5f9',
-                    color: '#0f172a',
-                    border: '1px solid #cbd5e1',
-                    borderRadius: '10px',
-                    padding: '10px 20px',
-                    fontSize: '0.9rem',
-                    fontWeight: 700,
-                    cursor: 'pointer',
-                  }}
-                >
-                  Clear Filters
-                </button>
-              ) : null}
-            </div>
           </div>
         ) : (
           <div
@@ -780,6 +763,79 @@ function JobsContent() {
                 onSelect={(selected) => router.push(`/jobs/${selected.id}`)}
               />
             ))}
+
+            {/* Load More Roles Button */}
+            {currentPage < totalPages && (
+              <div
+                style={{
+                  gridColumn: '1 / -1',
+                  textAlign: 'center',
+                  padding: '36px 0 16px',
+                }}
+              >
+                <button
+                  type="button"
+                  onClick={loadMoreJobs}
+                  disabled={isLoadingMore}
+                  style={{
+                    backgroundColor: '#ff7700',
+                    color: '#ffffff',
+                    border: 'none',
+                    borderRadius: '14px',
+                    padding: '14px 34px',
+                    fontSize: '0.96rem',
+                    fontWeight: 750,
+                    cursor: isLoadingMore ? 'not-allowed' : 'pointer',
+                    boxShadow: '0 6px 20px rgba(255, 119, 0, 0.3)',
+                    transition: 'all 0.2s ease',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '10px',
+                    opacity: isLoadingMore ? 0.75 : 1,
+                  }}
+                  onMouseEnter={(e) => {
+                    if (!isLoadingMore) (e.currentTarget.style.backgroundColor = '#e06600');
+                  }}
+                  onMouseLeave={(e) => {
+                    if (!isLoadingMore) (e.currentTarget.style.backgroundColor = '#ff7700');
+                  }}
+                >
+                  {isLoadingMore ? (
+                    <>
+                      <div
+                        style={{
+                          width: '18px',
+                          height: '18px',
+                          border: '2px solid #ffffff',
+                          borderTopColor: 'transparent',
+                          borderRadius: '50%',
+                          animation: 'spin 0.8s linear infinite',
+                        }}
+                      />
+                      <span>Loading More Roles...</span>
+                    </>
+                  ) : (
+                    <>
+                      <span>Load More Roles</span>
+                      <span
+                        style={{
+                          backgroundColor: 'rgba(255, 255, 255, 0.25)',
+                          padding: '3px 9px',
+                          borderRadius: '10px',
+                          fontSize: '0.84rem',
+                          fontWeight: 700,
+                        }}
+                      >
+                        +{Math.min(100, (totalJobsCount || 8804) - filteredJobs.length)}
+                      </span>
+                    </>
+                  )}
+                </button>
+                <div style={{ marginTop: '10px', fontSize: '0.84rem', color: '#64748b' }}>
+                  Showing {filteredJobs.length} of {(totalJobsCount || 8804).toLocaleString()} total positions
+                </div>
+              </div>
+            )}
           </div>
         )}
       </main>

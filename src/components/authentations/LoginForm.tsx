@@ -52,12 +52,6 @@ export default function LoginForm({ onSuccess, redirectTo }: LoginFormProps) {
     }
   };
 
-  const handleFillDemo = () => {
-    setEmail('demo@career.com');
-    setPassword('password123');
-    setErrorMessage('');
-  };
-
   return (
     <div
       style={{
@@ -123,7 +117,7 @@ export default function LoginForm({ onSuccess, redirectTo }: LoginFormProps) {
             justifyContent: 'space-between',
           }}
         >
-          <span>OTP login is simulated. Use password or quick demo credentials!</span>
+          <span>OTP login is currently in preview. Please sign in using your registered password.</span>
           <button
             type="button"
             onClick={() => setOtpNotice(false)}
@@ -408,41 +402,6 @@ export default function LoginForm({ onSuccess, redirectTo }: LoginFormProps) {
           <span>Sign in with Google</span>
         </button>
       </form>
-
-      {/* Demo Credentials Quick-Fill helper */}
-      <div
-        style={{
-          marginTop: '22px',
-          padding: '10px 14px',
-          backgroundColor: '#f8fafc',
-          borderRadius: '10px',
-          border: '1px dashed #cbd5e1',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          gap: '8px',
-        }}
-      >
-        <div style={{ fontSize: '0.78rem', color: '#475569' }}>
-          <strong>Quick Demo:</strong> demo@career.com
-        </div>
-        <button
-          type="button"
-          onClick={handleFillDemo}
-          style={{
-            backgroundColor: '#eff6ff',
-            border: '1px solid #bfdbfe',
-            color: '#1d4ed8',
-            padding: '3px 8px',
-            borderRadius: '6px',
-            fontSize: '0.74rem',
-            fontWeight: 650,
-            cursor: 'pointer',
-          }}
-        >
-          Fill Demo
-        </button>
-      </div>
 
       {/* Switch to Signup */}
       <div

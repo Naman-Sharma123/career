@@ -20,8 +20,21 @@ export interface UserPayload {
   name: string;
 }
 
-const JWT_ACCESS_SECRET = process.env.JWT_ACCESS_SECRET || 'career-jwt-access-secret-key-2026-secure-auth';
-const JWT_REFRESH_SECRET = process.env.JWT_REFRESH_SECRET || 'career-jwt-refresh-secret-key-2026-secure-auth';
+const getJwtAccessSecret = (): string => {
+  const secret = process.env.JWT_ACCESS_SECRET;
+  if (!secret) {
+    throw new Error('JWT_ACCESS_SECRET is not configured in .env');
+  }
+  return secret;
+};
+
+const getJwtRefreshSecret = (): string => {
+  const secret = process.env.JWT_REFRESH_SECRET;
+  if (!secret) {
+    throw new Error('JWT_REFRESH_SECRET is not configured in .env');
+  }
+  return secret;
+};
 
 // Token lifetimes
 export const ACCESS_TOKEN_EXPIRY = '15m'; // 15 minutes
@@ -54,16 +67,16 @@ export async function comparePassword(password: string, hash: string): Promise<b
 
 // Token helpers
 export function signAccessToken(payload: UserPayload): string {
-  return jwt.sign(payload, JWT_ACCESS_SECRET, { expiresIn: ACCESS_TOKEN_EXPIRY });
+  return jwt.sign(payload, getJwtAccessSecret(), { expiresIn: ACCESS_TOKEN_EXPIRY });
 }
 
 export function signRefreshToken(payload: UserPayload): string {
-  return jwt.sign(payload, JWT_REFRESH_SECRET, { expiresIn: REFRESH_TOKEN_EXPIRY });
+  return jwt.sign(payload, getJwtRefreshSecret(), { expiresIn: REFRESH_TOKEN_EXPIRY });
 }
 
 export function verifyAccessToken(token: string): UserPayload | null {
   try {
-    return jwt.verify(token, JWT_ACCESS_SECRET) as UserPayload;
+    return jwt.verify(token, getJwtAccessSecret()) as UserPayload;
   } catch {
     return null;
   }
@@ -71,7 +84,7 @@ export function verifyAccessToken(token: string): UserPayload | null {
 
 export function verifyRefreshToken(token: string): UserPayload | null {
   try {
-    return jwt.verify(token, JWT_REFRESH_SECRET) as UserPayload;
+    return jwt.verify(token, getJwtRefreshSecret()) as UserPayload;
   } catch {
     return null;
   }
@@ -101,25 +114,7 @@ function ensureUsersFileExists(): User[] {
     console.error('Error reading users file:', err);
   }
 
-  // Default demo user if no file exists
-  usersCache = [
-    {
-      id: 'usr_demo_101',
-      name: 'Aditi Sharma',
-      email: 'demo@career.com',
-      mobile: '9876543210',
-      passwordHash: bcrypt.hashSync('password123', 10),
-      savedJobIds: ['job-1', 'job-3'],
-      createdAt: new Date().toISOString(),
-    },
-  ];
-
-  try {
-    fs.writeFileSync(USERS_FILE, JSON.stringify(usersCache, null, 2), 'utf-8');
-  } catch (err) {
-    console.error('Error creating default users file:', err);
-  }
-
+  usersCache = [];
   return usersCache;
 }
 

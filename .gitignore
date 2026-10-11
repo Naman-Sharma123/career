@@ -27,6 +27,9 @@ yarn-error.log*
 .env*.local
 .env
 
+# local data storage & user databases
+/src/data/*.json
+
 # typescript
 *.tsbuildinfo
 next-env.d.ts

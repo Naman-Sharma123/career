@@ -1,7 +1,7 @@
 import { JobListing, WorkMode, JobCategory, ExperienceLevel } from '@/data/listingsData';
 
 export const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, '') || 'https://skye-careers.onrender.com';
+  process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, '') || '';
 
 export interface ApiJobsResponse {
   success: boolean;
@@ -111,6 +111,13 @@ export function mapApiJobToJobListing(raw: any): JobListing {
   };
 }
 
+export interface FetchLiveJobsResult {
+  jobs: JobListing[];
+  totalJobs: number;
+  totalPages: number;
+  currentPage: number;
+}
+
 export async function fetchLiveJobs(params?: {
   search?: string;
   category?: string;
@@ -118,43 +125,66 @@ export async function fetchLiveJobs(params?: {
   page?: number;
   limit?: number;
   sort?: string;
-}): Promise<JobListing[]> {
+}): Promise<FetchLiveJobsResult> {
+  const emptyResult: FetchLiveJobsResult = {
+    jobs: [],
+    totalJobs: 0,
+    totalPages: 0,
+    currentPage: params?.page || 1,
+  };
+
   try {
-    const url = new URL(`${API_BASE_URL}/api/jobs`);
+    const isBrowser = typeof window !== 'undefined';
+    const baseUrl = isBrowser ? window.location.origin : API_BASE_URL;
+    const url = new URL(`${baseUrl}/api/jobs`);
     if (params?.search) url.searchParams.set('search', params.search);
     if (params?.category && params.category !== 'All') url.searchParams.set('category', params.category);
     if (params?.workMode && params.workMode !== 'All') url.searchParams.set('workMode', params.workMode);
-    if (params?.page) url.searchParams.set('page', String(params.page));
-    if (params?.limit) url.searchParams.set('limit', String(params.limit));
+    url.searchParams.set('page', String(params?.page || 1));
+    url.searchParams.set('limit', String(params?.limit || 100));
     if (params?.sort) url.searchParams.set('sort', params.sort);
+
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 14000);
 
     const res = await fetch(url.toString(), {
       method: 'GET',
       headers: {
         'Accept': 'application/json',
       },
+      signal: controller.signal,
       cache: 'no-store',
     });
 
+    clearTimeout(timeoutId);
+
     if (!res.ok) {
-      console.warn(`[Live API] Error ${res.status}:`, res.statusText);
-      return [];
+      console.warn(`[Live API] Status ${res.status}:`, res.statusText);
+      return emptyResult;
     }
 
     const json: ApiJobsResponse = await res.json();
     if (json.success && Array.isArray(json.data)) {
-      return json.data.map(mapApiJobToJobListing);
+      const mappedJobs = json.data.map(mapApiJobToJobListing);
+      return {
+        jobs: mappedJobs,
+        totalJobs: json.pagination?.totalJobs || mappedJobs.length,
+        totalPages: json.pagination?.totalPages || 1,
+        currentPage: json.pagination?.page || params?.page || 1,
+      };
     }
-    return [];
+    return emptyResult;
   } catch (err: any) {
-    console.error('[Live API] Failed to fetch live jobs:', err.message);
-    return [];
+    console.warn('[Live API] Could not retrieve live jobs:', err?.message || err);
+    return emptyResult;
   }
 }
 
 export async function fetchLiveJobById(id: string): Promise<JobListing | null> {
   try {
-    const res = await fetch(`${API_BASE_URL}/api/jobs/${id}`, {
+    const isBrowser = typeof window !== 'undefined';
+    const baseUrl = isBrowser ? window.location.origin : API_BASE_URL;
+    const res = await fetch(`${baseUrl}/api/jobs/${encodeURIComponent(id)}`, {
       method: 'GET',
       headers: {
         'Accept': 'application/json',
@@ -170,7 +200,7 @@ export async function fetchLiveJobById(id: string): Promise<JobListing | null> {
     }
     return null;
   } catch (err: any) {
-    console.error(`[Live API] Failed to fetch job ${id}:`, err.message);
+    console.warn(`[Live API] Could not fetch job ${id}:`, err?.message || err);
     return null;
   }
 }
