@@ -108,6 +108,7 @@ export function mapApiJobToJobListing(raw: any): JobListing {
     perks: Array.isArray(raw.perks) && raw.perks.length > 0
       ? raw.perks
       : ['Comprehensive Medical Coverage', 'Flexible Remote Options', 'Annual Learning & Conference Stipend'],
+    sourceUrl: raw.sourceUrl || raw.applyUrl || raw.applicationUrl || raw.apply_url || undefined,
   };
 }
 
