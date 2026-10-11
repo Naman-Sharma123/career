@@ -6,8 +6,12 @@ import {
   signRefreshToken,
   setAuthCookies,
 } from '@/lib/auth';
+import { dbRecordLoginAudit } from '@/lib/db';
 
 export async function POST(req: NextRequest) {
+  const ipAddress = req.headers.get('x-forwarded-for') || req.headers.get('x-real-ip') || '127.0.0.1';
+  const userAgent = req.headers.get('user-agent') || 'unknown';
+
   try {
     const body = await req.json();
     const { email, password } = body;
@@ -20,8 +24,14 @@ export async function POST(req: NextRequest) {
     }
 
     // Lookup user
-    const user = findUserByEmail(email);
+    const user = await findUserByEmail(email);
     if (!user) {
+      await dbRecordLoginAudit({
+        emailAttempted: email,
+        ipAddress,
+        userAgent,
+        status: 'INVALID_CREDENTIALS',
+      });
       return NextResponse.json(
         { error: 'Invalid email ID or password' },
         { status: 401 }
@@ -31,11 +41,27 @@ export async function POST(req: NextRequest) {
     // Compare with bcrypt
     const isPasswordValid = await comparePassword(password, user.passwordHash);
     if (!isPasswordValid) {
+      await dbRecordLoginAudit({
+        userId: user.id,
+        emailAttempted: email,
+        ipAddress,
+        userAgent,
+        status: 'INVALID_CREDENTIALS',
+      });
       return NextResponse.json(
         { error: 'Invalid email ID or password' },
         { status: 401 }
       );
     }
+
+    // Record successful login audit
+    await dbRecordLoginAudit({
+      userId: user.id,
+      emailAttempted: email,
+      ipAddress,
+      userAgent,
+      status: 'SUCCESS',
+    });
 
     const payload = {
       id: user.id,

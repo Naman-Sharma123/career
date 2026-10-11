@@ -1,18 +1,43 @@
 'use client';
 
-import React, { useState, useMemo } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import { getJobById, DYNAMIC_JOBS, JobListing } from '@/data/listingsData';
+import { fetchLiveJobById } from '@/lib/api';
 
 export default function JobDetailPage() {
   const params = useParams();
   const router = useRouter();
   const id = params?.id as string;
 
-  const job = useMemo(() => {
-    return getJobById(id) || DYNAMIC_JOBS[0];
+  const [job, setJob] = useState<JobListing>(() => getJobById(id) || DYNAMIC_JOBS[0]);
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    let isMounted = true;
+    async function loadJob() {
+      if (!id) return;
+      try {
+        const live = await fetchLiveJobById(id);
+        if (live && isMounted) {
+          setJob(live);
+        } else if (isMounted) {
+          const fallback = getJobById(id);
+          if (fallback) setJob(fallback);
+        }
+      } catch {
+        const fallback = getJobById(id);
+        if (fallback && isMounted) setJob(fallback);
+      } finally {
+        if (isMounted) setIsLoading(false);
+      }
+    }
+    loadJob();
+    return () => {
+      isMounted = false;
+    };
   }, [id]);
 
   const [bookmarked, setBookmarked] = useState(false);

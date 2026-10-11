@@ -1,11 +1,12 @@
 'use client';
 
-import React, { useState, useMemo, Suspense } from 'react';
+import React, { useState, useMemo, useCallback, useEffect, Suspense } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import JobCard from '@/components/jobs/JobCard';
-import { DYNAMIC_JOBS, JobListing, JobCategory, WorkMode, ExperienceLevel } from '@/data/listingsData';
+import { JobListing, JobCategory, WorkMode, ExperienceLevel } from '@/data/listingsData';
+import { fetchLiveJobs, API_BASE_URL } from '@/lib/api';
 
 function JobsContent() {
   const searchParams = useSearchParams();
@@ -21,8 +22,13 @@ function JobsContent() {
   const [selectedExp, setSelectedExp] = useState<string>('All');
   const [sortBy, setSortBy] = useState<'featured' | 'salary_desc' | 'newest'>('featured');
 
+  // Live API dynamic jobs state
+  const [liveJobs, setLiveJobs] = useState<JobListing[]>([]);
+  const [isLoading, setIsLoading] = useState<boolean>(true);
+  const [isLiveConnected, setIsLiveConnected] = useState<boolean>(false);
+
   // Sync state when URL params change (e.g. from navbar dropdown or navigation)
-  React.useEffect(() => {
+  useEffect(() => {
     const cat = searchParams.get('category');
     setSelectedCategory(cat || 'All');
     const q = searchParams.get('q');
@@ -30,6 +36,28 @@ function JobsContent() {
       setSearchQuery(q);
     }
   }, [searchParams]);
+
+  const loadJobs = useCallback(async () => {
+    setIsLoading(true);
+    try {
+      const data = await fetchLiveJobs({
+        search: searchQuery.trim() || undefined,
+        category: selectedCategory !== 'All' ? selectedCategory : undefined,
+        workMode: selectedWorkMode !== 'All' ? selectedWorkMode : undefined,
+      });
+      setLiveJobs(data);
+      setIsLiveConnected(true);
+    } catch {
+      setLiveJobs([]);
+      setIsLiveConnected(false);
+    } finally {
+      setIsLoading(false);
+    }
+  }, [searchQuery, selectedCategory, selectedWorkMode]);
+
+  useEffect(() => {
+    loadJobs();
+  }, [loadJobs]);
 
   const categories: string[] = [
     'All',
@@ -50,46 +78,40 @@ function JobsContent() {
     'Lead / Staff',
   ];
 
-  // Dynamic filter and sort logic
+  // Dynamic filter and sort logic on live data only
   const filteredJobs = useMemo(() => {
-    return DYNAMIC_JOBS.filter((job) => {
-      // Category filter
-      if (selectedCategory !== 'All' && job.category !== selectedCategory) {
-        return false;
-      }
-      // Work mode filter
-      if (selectedWorkMode !== 'All' && job.workMode !== selectedWorkMode) {
-        return false;
-      }
-      // Experience filter
-      if (selectedExp !== 'All' && job.experience !== selectedExp) {
-        return false;
-      }
-      // Text search
-      if (searchQuery.trim()) {
-        const query = searchQuery.toLowerCase();
-        const matchesTitle = job.title.toLowerCase().includes(query);
-        const matchesCompany = job.company.toLowerCase().includes(query);
-        const matchesSkills = job.skills.some((s) => s.toLowerCase().includes(query));
-        const matchesLocation = job.location.toLowerCase().includes(query);
-        if (!matchesTitle && !matchesCompany && !matchesSkills && !matchesLocation) {
+    return liveJobs
+      .filter((job) => {
+        // Experience filter
+        if (selectedExp !== 'All' && job.experience !== selectedExp) {
           return false;
         }
-      }
-      return true;
-    }).sort((a, b) => {
-      if (sortBy === 'salary_desc') {
-        return b.salaryMin - a.salaryMin;
-      }
-      if (sortBy === 'newest') {
-        return a.postedDate === 'Today' ? -1 : 1;
-      }
-      // Default: featured first
-      if (a.featured && !b.featured) return -1;
-      if (!a.featured && b.featured) return 1;
-      return 0;
-    });
-  }, [searchQuery, selectedCategory, selectedWorkMode, selectedExp, sortBy]);
+        // Client-side fallback text filtering if needed
+        if (searchQuery.trim()) {
+          const query = searchQuery.toLowerCase();
+          const matchesTitle = job.title.toLowerCase().includes(query);
+          const matchesCompany = job.company.toLowerCase().includes(query);
+          const matchesSkills = job.skills.some((s) => s.toLowerCase().includes(query));
+          const matchesLocation = job.location.toLowerCase().includes(query);
+          if (!matchesTitle && !matchesCompany && !matchesSkills && !matchesLocation) {
+            return false;
+          }
+        }
+        return true;
+      })
+      .sort((a, b) => {
+        if (sortBy === 'salary_desc') {
+          return b.salaryMin - a.salaryMin;
+        }
+        if (sortBy === 'newest') {
+          return a.postedDate === 'Today' ? -1 : 1;
+        }
+        // Default: featured first
+        if (a.featured && !b.featured) return -1;
+        if (!a.featured && b.featured) return 1;
+        return 0;
+      });
+  }, [liveJobs, searchQuery, selectedExp, sortBy]);
 
   const clearFilters = () => {
     setSearchQuery('');
@@ -208,8 +230,8 @@ function JobsContent() {
                   display: 'inline-flex',
                   alignItems: 'center',
                   gap: '8px',
-                  backgroundColor: 'rgba(239, 246, 255, 0.85)',
-                  border: '1px solid rgba(191, 219, 254, 0.8)',
+                  backgroundColor: isLiveConnected ? 'rgba(236, 253, 245, 0.95)' : 'rgba(239, 246, 255, 0.85)',
+                  border: `1px solid ${isLiveConnected ? '#a7f3d0' : '#bfdbfe'}`,
                   padding: '5px 12px',
                   borderRadius: '9999px',
                   marginBottom: '14px',
@@ -222,7 +244,7 @@ function JobsContent() {
                     width: '8px',
                     height: '8px',
                     borderRadius: '50%',
-                    backgroundColor: '#10b981',
+                    backgroundColor: isLiveConnected ? '#10b981' : '#3b82f6',
                     display: 'inline-block',
                     animation: 'liveBeacon 2s cubic-bezier(0.4, 0, 0.6, 1) infinite',
                   }}
@@ -230,17 +252,17 @@ function JobsContent() {
                 <span
                   style={{
                     fontSize: '0.72rem',
-                    fontWeight: 700,
+                    fontWeight: 800,
                     letterSpacing: '0.07em',
                     textTransform: 'uppercase',
-                    color: '#1d4ed8',
+                    color: isLiveConnected ? '#065f46' : '#1d4ed8',
                   }}
                 >
-                  Live Job Board
+                  {isLiveConnected ? 'Live API Connected' : 'Live Job Board'}
                 </span>
                 <span style={{ width: '3px', height: '3px', borderRadius: '50%', backgroundColor: '#94a3b8' }} />
-                <span style={{ fontSize: '0.82rem', fontWeight: 500, color: '#64748b' }}>
-                  Updated daily with direct hiring teams
+                <span style={{ fontSize: '0.82rem', fontWeight: 600, color: '#64748b' }}>
+                  {isLoading ? 'Fetching dynamic jobs...' : `${liveJobs.length} Dynamic Roles Loaded`}
                 </span>
               </div>
 
@@ -655,7 +677,39 @@ function JobsContent() {
         </section>
 
         {/* ── Dynamic Jobs Grid ── */}
-        {filteredJobs.length === 0 ? (
+        {isLoading ? (
+          <div
+            style={{
+              backgroundColor: '#ffffff',
+              borderRadius: '20px',
+              padding: '80px 24px',
+              textAlign: 'center',
+              border: '1px solid #e2e8f0',
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: '14px',
+            }}
+          >
+            <div
+              style={{
+                width: '40px',
+                height: '40px',
+                border: '3.5px solid #e2e8f0',
+                borderTopColor: '#ff7700',
+                borderRadius: '50%',
+                animation: 'spin 0.8s linear infinite',
+              }}
+            />
+            <h4 style={{ margin: 0, fontSize: '1.1rem', fontWeight: 800, color: '#0f172a' }}>
+              Fetching Live Positions from API...
+            </h4>
+            <p style={{ margin: 0, fontSize: '0.86rem', color: '#64748b' }}>
+              Connecting to {API_BASE_URL}/api/jobs
+            </p>
+          </div>
+        ) : filteredJobs.length === 0 ? (
           <div
             style={{
               backgroundColor: '#ffffff',
@@ -663,30 +717,53 @@ function JobsContent() {
               padding: '60px 24px',
               textAlign: 'center',
               border: '1px solid #e2e8f0',
+              boxShadow: '0 4px 20px rgba(0, 0, 0, 0.03)',
             }}
           >
-            <div style={{ fontSize: '2.5rem', marginBottom: '12px' }}>🔍</div>
-            <h3 style={{ margin: '0 0 8px', fontSize: '1.3rem', fontWeight: 700, color: '#0f172a' }}>
-              No jobs matching your active filters
+            <div style={{ fontSize: '2.5rem', marginBottom: '12px' }}>📡</div>
+            <h3 style={{ margin: '0 0 8px', fontSize: '1.3rem', fontWeight: 800, color: '#0f172a' }}>
+              {liveJobs.length === 0 ? 'No Dynamic Jobs in Database Yet' : 'No jobs matching your active filters'}
             </h3>
-            <p style={{ margin: '0 0 20px', color: '#64748b', fontSize: '0.96rem' }}>
-              Try broadening your search keywords, clearing work mode restrictions, or selecting 'All' categories.
+            <p style={{ margin: '0 auto 20px', maxWidth: '520px', color: '#64748b', fontSize: '0.94rem', lineHeight: 1.5 }}>
+              {liveJobs.length === 0
+                ? `Connected to live API at ${API_BASE_URL}/api/jobs. The database is live and operational, but currently contains 0 published jobs. As soon as jobs are ingested into your database, they will appear dynamically right here!`
+                : "Try broadening your search keywords, clearing work mode restrictions, or selecting 'All' categories."}
             </p>
-            <button
-              onClick={clearFilters}
-              style={{
-                backgroundColor: '#171A40',
-                color: '#ffffff',
-                border: 'none',
-                borderRadius: '10px',
-                padding: '10px 20px',
-                fontSize: '0.92rem',
-                fontWeight: 600,
-                cursor: 'pointer',
-              }}
-            >
-              Clear All Filters
-            </button>
+            <div style={{ display: 'flex', justifyContent: 'center', gap: '12px' }}>
+              <button
+                onClick={loadJobs}
+                style={{
+                  backgroundColor: '#ff7700',
+                  color: '#ffffff',
+                  border: 'none',
+                  borderRadius: '10px',
+                  padding: '10px 22px',
+                  fontSize: '0.9rem',
+                  fontWeight: 800,
+                  cursor: 'pointer',
+                  boxShadow: '0 2px 8px rgba(255, 119, 0, 0.3)',
+                }}
+              >
+                🔄 Refresh Live API
+              </button>
+              {searchQuery || selectedCategory !== 'All' || selectedWorkMode !== 'All' || selectedExp !== 'All' ? (
+                <button
+                  onClick={clearFilters}
+                  style={{
+                    backgroundColor: '#f1f5f9',
+                    color: '#0f172a',
+                    border: '1px solid #cbd5e1',
+                    borderRadius: '10px',
+                    padding: '10px 20px',
+                    fontSize: '0.9rem',
+                    fontWeight: 700,
+                    cursor: 'pointer',
+                  }}
+                >
+                  Clear Filters
+                </button>
+              ) : null}
+            </div>
           </div>
         ) : (
           <div

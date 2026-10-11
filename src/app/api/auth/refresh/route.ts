@@ -26,7 +26,7 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const user = findUserById(payload.id);
+    const user = await findUserById(payload.id);
     if (!user) {
       return NextResponse.json(
         { error: 'User not found' },

@@ -139,46 +139,35 @@ export function getAllUsers(): User[] {
   return ensureUsersFileExists();
 }
 
-export function findUserByEmail(email: string): User | undefined {
-  const users = getAllUsers();
-  return users.find((u) => u.email.toLowerCase() === email.trim().toLowerCase());
+import {
+  dbFindUserByEmail,
+  dbFindUserById,
+  dbCreateUser,
+  dbUpdateUserSavedJobs,
+} from './db';
+
+export async function findUserByEmail(email: string): Promise<User | null> {
+  const user = await dbFindUserByEmail(email);
+  return user;
 }
 
-export function findUserById(id: string): User | undefined {
-  const users = getAllUsers();
-  return users.find((u) => u.id === id);
+export async function findUserById(id: string): Promise<User | null> {
+  const user = await dbFindUserById(id);
+  return user;
 }
 
-export function createUser(userData: {
+export async function createUser(userData: {
   name: string;
   email: string;
   mobile?: string;
   passwordHash: string;
-}): User {
-  const users = getAllUsers();
-  const newUser: User = {
-    id: `usr_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`,
-    name: userData.name.trim(),
-    email: userData.email.trim().toLowerCase(),
-    mobile: userData.mobile?.trim() || '',
-    passwordHash: userData.passwordHash,
-    savedJobIds: [],
-    createdAt: new Date().toISOString(),
-  };
-
-  users.push(newUser);
-  saveUsersToFile(users);
+}): Promise<User> {
+  const newUser = await dbCreateUser(userData);
   return newUser;
 }
 
-export function updateUserSavedJobs(userId: string, savedJobIds: string[]): boolean {
-  const users = getAllUsers();
-  const index = users.findIndex((u) => u.id === userId);
-  if (index === -1) return false;
-
-  users[index].savedJobIds = savedJobIds;
-  saveUsersToFile(users);
-  return true;
+export async function updateUserSavedJobs(userId: string, savedJobIds: string[]): Promise<boolean> {
+  return dbUpdateUserSavedJobs(userId, savedJobIds);
 }
 
 // Token Extraction helper from Request
@@ -236,7 +225,7 @@ export async function requireAuth(req: Request | NextRequest): Promise<User | nu
   if (accessToken) {
     const payload = verifyAccessToken(accessToken);
     if (payload) {
-      const user = findUserById(payload.id);
+      const user = await findUserById(payload.id);
       if (user) return user;
     }
   }
@@ -245,7 +234,7 @@ export async function requireAuth(req: Request | NextRequest): Promise<User | nu
   if (refreshToken) {
     const refreshPayload = verifyRefreshToken(refreshToken);
     if (refreshPayload) {
-      const user = findUserById(refreshPayload.id);
+      const user = await findUserById(refreshPayload.id);
       if (user) return user;
     }
   }

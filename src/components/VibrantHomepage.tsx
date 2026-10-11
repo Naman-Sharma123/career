@@ -74,138 +74,236 @@ export default function VibrantHomepage({ onReplayIntro, showNavbar = true }: Vi
     setShowOpportunityModal(true);
   };
 
-  // QIWI Logo component
-  const QiwiLogo = ({ color = '#ff7700' }: { color?: string }) => (
-    <div style={{ display: 'flex', alignItems: 'center', gap: '6px', userSelect: 'none' }}>
-      <svg width="28" height="28" viewBox="0 0 32 32" fill="none">
-        <circle cx="16" cy="16" r="14" fill={color} />
-        <ellipse cx="16" cy="16" rx="9" ry="11" fill="#ffffff" />
-        <circle cx="17.5" cy="14" r="5" fill={color} />
-        <circle cx="19" cy="13" r="2" fill="#ffffff" />
-      </svg>
+  // Tech Career Platform Logo
+  const TechCareerLogo = ({ color = '#ff7700', text = 'SKYE CAREERS' }: { color?: string; text?: string }) => (
+    <div
+      onClick={() => router.push('/jobs')}
+      style={{ display: 'flex', alignItems: 'center', gap: '8px', userSelect: 'none', cursor: 'pointer' }}
+    >
+      <div
+        style={{
+          width: '32px',
+          height: '32px',
+          borderRadius: '10px',
+          background: color,
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          border: '2px solid #000000',
+          boxShadow: '2px 2px 0px #000000',
+          color: '#ffffff',
+          fontWeight: 900,
+          fontSize: '1rem',
+        }}
+      >
+        ⚡
+      </div>
       <span
         style={{
           fontWeight: 900,
-          fontSize: '1.25rem',
+          fontSize: '1.2rem',
           letterSpacing: '-0.03em',
-          color: color,
+          color: '#000000',
         }}
       >
-        QIWI
+        {text}
       </span>
     </div>
   );
 
-  // Pixel Q Badge
-  const PixelQBadge = () => (
+  const QiwiLogo = TechCareerLogo;
+
+  // Pixel Badge Helper
+  const PixelBadge = ({ text = 'TECH' }: { text?: string }) => (
     <div
       style={{
         background: '#ffffff',
         border: '2.5px solid #000000',
         borderRadius: '6px',
-        padding: '3px 7px',
+        padding: '3px 8px',
         display: 'inline-flex',
         alignItems: 'center',
         justifyContent: 'center',
         boxShadow: '2px 2px 0px #000000',
         fontWeight: 900,
         fontFamily: 'monospace',
-        fontSize: '0.85rem',
+        fontSize: '0.8rem',
         color: '#000000',
       }}
     >
-      [Q]
+      [{text}]
     </div>
   );
 
+  const PixelQBadge = () => <PixelBadge text="CAREER" />;
+
   /* ─────────────────────────────────────────────────────────────
-     CARD 1: Left Purple Card (Culture / Flex)
+     CARD 1: Left Purple Card (Elite Tech Roles • ₹50+ LPA)
      ───────────────────────────────────────────────────────────── */
   const CardPurple = () => (
     <div
       style={{
         width: '320px',
         height: '346px',
-        background: '#8056d4',
+        background: '#7c3aed',
         borderRadius: '32px',
-        padding: '24px',
+        padding: '22px 20px',
         position: 'relative',
         display: 'flex',
         flexDirection: 'column',
         justifyContent: 'space-between',
         flexShrink: 0,
-        boxShadow: '0 20px 45px rgba(0, 0, 0, 0.12)',
+        boxShadow: '0 20px 45px rgba(0, 0, 0, 0.15)',
+        border: '3px solid #000000',
         overflow: 'hidden',
         userSelect: 'none',
       }}
     >
-      {/* Top sticker & small pill */}
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', alignItems: 'flex-start' }}>
-        <div style={{ fontSize: '1.9rem', filter: 'drop-shadow(1px 2px 0px rgba(0,0,0,0.3))' }}>
-          💪
+      {/* Top stickers */}
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+          <span style={{ fontSize: '1.6rem', filter: 'drop-shadow(1px 2px 0px rgba(0,0,0,0.3))' }}>💎</span>
+          <div
+            style={{
+              background: '#ffffff',
+              borderRadius: '999px',
+              border: '2px solid #000000',
+              padding: '4px 12px',
+              fontSize: '0.72rem',
+              fontWeight: 900,
+              color: '#000000',
+              boxShadow: '2px 2px 0px #000000',
+            }}
+          >
+            TOP TIER TECH
+          </div>
         </div>
         <div
           style={{
-            background: '#ffffff',
-            borderRadius: '16px',
+            background: '#ffdd00',
             border: '2px solid #000000',
-            padding: '8px 12px',
-            fontSize: '0.72rem',
-            fontWeight: 800,
-            lineHeight: 1.25,
-            color: '#000000',
+            borderRadius: '8px',
+            padding: '3px 8px',
+            fontSize: '0.7rem',
+            fontWeight: 900,
             boxShadow: '2px 2px 0px #000000',
           }}
         >
-          TOP<br />TIER<br />TEAM
+          ₹50+ LPA
         </div>
       </div>
 
-      {/* Massive Semi-transparent Russian Letters replaced with English FOR */}
+      {/* Center Highlighted Tech Role Card */}
       <div
+        onClick={() => router.push('/jobs/job-2')}
         style={{
-          position: 'absolute',
-          bottom: '20px',
-          left: '-10px',
-          fontSize: '7.5rem',
-          fontWeight: 900,
-          color: 'rgba(255, 255, 255, 0.22)',
-          letterSpacing: '-0.04em',
-          lineHeight: 0.85,
-          pointerEvents: 'none',
+          background: '#ffffff',
+          borderRadius: '20px',
+          border: '2.5px solid #000000',
+          padding: '14px',
+          boxShadow: '3px 3px 0px #000000',
+          cursor: 'pointer',
+          transition: 'transform 0.15s ease',
         }}
+        onMouseEnter={(e) => (e.currentTarget.style.transform = 'translateY(-2px)')}
+        onMouseLeave={(e) => (e.currentTarget.style.transform = 'translateY(0)')}
       >
-        FOR
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <div
+              style={{
+                width: '26px',
+                height: '26px',
+                borderRadius: '6px',
+                background: '#0052CC',
+                color: '#ffffff',
+                fontWeight: 900,
+                fontSize: '0.75rem',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+              }}
+            >
+              A
+            </div>
+            <span style={{ fontWeight: 800, fontSize: '0.85rem', color: '#0f172a' }}>Atlassian</span>
+          </div>
+          <span
+            style={{
+              background: '#ecfdf5',
+              color: '#059669',
+              fontSize: '0.65rem',
+              fontWeight: 800,
+              padding: '2px 6px',
+              borderRadius: '999px',
+              border: '1px solid #a7f3d0',
+            }}
+          >
+            100% REMOTE
+          </span>
+        </div>
+
+        <h4 style={{ margin: '0 0 6px 0', fontSize: '0.92rem', fontWeight: 900, color: '#000000', lineHeight: 1.25 }}>
+          Staff Distributed Systems Engineer
+        </h4>
+
+        <div style={{ fontSize: '0.82rem', fontWeight: 900, color: '#ff7700', marginBottom: '8px' }}>
+          ₹48,00,000 - ₹65,00,000 / yr
+        </div>
+
+        <div style={{ display: 'flex', gap: '5px', flexWrap: 'wrap' }}>
+          {['Go', 'Kafka', 'K8s', 'Distributed Systems'].map((tech) => (
+            <span
+              key={tech}
+              style={{
+                fontSize: '0.62rem',
+                fontWeight: 700,
+                background: '#f1f5f9',
+                border: '1px solid #cbd5e1',
+                padding: '2px 6px',
+                borderRadius: '6px',
+                color: '#334155',
+              }}
+            >
+              {tech}
+            </span>
+          ))}
+        </div>
       </div>
 
-      {/* Circular Team Avatar at bottom-right */}
-      <div
-        style={{
-          position: 'absolute',
-          bottom: '24px',
-          right: '24px',
-          width: '52px',
-          height: '52px',
-          borderRadius: '50%',
-          border: '3px solid #ff7700',
-          overflow: 'hidden',
-          boxShadow: '0 4px 10px rgba(0,0,0,0.2)',
-          background: '#475569',
-        }}
-      >
-        <Image
-          src="/images/qiwi-circle-team.png"
-          alt="Team Member"
-          width={52}
-          height={52}
-          style={{ objectFit: 'cover' }}
-        />
+      {/* Bottom CTA / Metric */}
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+        <div>
+          <div style={{ fontSize: '0.7rem', fontWeight: 800, color: '#ffffff', opacity: 0.9 }}>
+            ● 240+ PLACED THIS MONTH
+          </div>
+          <div style={{ fontSize: '0.62rem', color: 'rgba(255,255,255,0.7)', fontWeight: 600 }}>
+            Frontier AI & Cloud Infra
+          </div>
+        </div>
+
+        <button
+          onClick={() => router.push('/jobs')}
+          style={{
+            background: '#ff7700',
+            color: '#ffffff',
+            border: '2px solid #000000',
+            borderRadius: '10px',
+            padding: '6px 12px',
+            fontSize: '0.75rem',
+            fontWeight: 800,
+            cursor: 'pointer',
+            boxShadow: '2px 2px 0px #000000',
+          }}
+        >
+          View Roles →
+        </button>
       </div>
     </div>
   );
 
   /* ─────────────────────────────────────────────────────────────
-     CARD 2: Center Main Hero Card (White)
+     CARD 2: Center Main Hero Card (Tech Companies & Jobs)
      ───────────────────────────────────────────────────────────── */
   const CardHero = () => (
     <div
@@ -214,13 +312,14 @@ export default function VibrantHomepage({ onReplayIntro, showNavbar = true }: Vi
         height: '346px',
         background: '#ffffff',
         borderRadius: '32px',
-        padding: '20px 24px 0 26px',
+        padding: '18px 22px 18px 24px',
         position: 'relative',
         display: 'flex',
         flexDirection: 'column',
         justifyContent: 'space-between',
         flexShrink: 0,
         boxShadow: '0 20px 45px rgba(0, 0, 0, 0.12)',
+        border: '3px solid #000000',
         overflow: 'hidden',
       }}
     >
@@ -233,38 +332,37 @@ export default function VibrantHomepage({ onReplayIntro, showNavbar = true }: Vi
           width: '100%',
         }}
       >
-        <QiwiLogo color="#ff7700" />
+        <TechCareerLogo color="#ff7700" text="SKYE CAREERS" />
 
-        {/* Nav links */}
+        {/* English Nav links */}
         <div
           style={{
             display: 'flex',
             alignItems: 'center',
-            gap: '16px',
-            fontSize: '0.8rem',
+            gap: '14px',
+            fontSize: '0.78rem',
             fontWeight: 700,
             color: '#334155',
           }}
         >
-          <span style={{ cursor: 'pointer' }} onClick={() => openListings('all')}>Life</span>
-          <span style={{ cursor: 'pointer' }} onClick={() => openListings('job')}>Products</span>
-          <span style={{ cursor: 'pointer' }} onClick={() => openListings('job')}>Teams</span>
-          <span style={{ cursor: 'pointer' }} onClick={() => openListings('all')}>Freshers</span>
-          <span style={{ cursor: 'pointer' }} onClick={() => openListings('internship')}>Engineering</span>
-          <span style={{ cursor: 'pointer' }} onClick={() => openListings('all')}>Blog</span>
+          <span style={{ cursor: 'pointer' }} onClick={() => router.push('/jobs?category=Engineering%20%26%20Tech')}>Engineering</span>
+          <span style={{ cursor: 'pointer' }} onClick={() => router.push('/jobs?category=AI%20%26%20Data%20Science')}>AI & Data</span>
+          <span style={{ cursor: 'pointer' }} onClick={() => router.push('/jobs?category=Product%20%26%20Design')}>Product</span>
+          <span style={{ cursor: 'pointer' }} onClick={() => router.push('/internships')}>Freshers</span>
+          <span style={{ cursor: 'pointer' }} onClick={() => router.push('/jobs')}>Remote</span>
         </div>
 
         {/* Action button */}
         <button
-          onClick={() => openListings('all')}
+          onClick={() => router.push('/jobs')}
           style={{
             background: '#ff7700',
             color: '#ffffff',
             border: '2px solid #000000',
             borderRadius: '10px',
-            padding: '7px 18px',
+            padding: '7px 16px',
             fontWeight: 800,
-            fontSize: '0.8rem',
+            fontSize: '0.78rem',
             cursor: 'pointer',
             boxShadow: '2px 2px 0px #000000',
             transition: 'transform 0.15s ease',
@@ -272,34 +370,50 @@ export default function VibrantHomepage({ onReplayIntro, showNavbar = true }: Vi
           onMouseDown={(e) => (e.currentTarget.style.transform = 'translate(1px, 1px)')}
           onMouseUp={(e) => (e.currentTarget.style.transform = 'translate(0, 0)')}
         >
-          Explore Jobs
+          Explore 500+ Jobs →
         </button>
       </div>
 
-      {/* Body: Left Headline & Subtext + Right Team Cutout */}
+      {/* Body: Left Headline & Subtext + Right Live Tech Job Stack */}
       <div
         style={{
           display: 'flex',
-          alignItems: 'flex-end',
+          alignItems: 'center',
           justifyContent: 'space-between',
           height: '100%',
-          position: 'relative',
+          gap: '18px',
         }}
       >
         {/* Left Column Text */}
         <div
           style={{
-            maxWidth: '310px',
-            paddingBottom: '28px',
+            maxWidth: '305px',
             display: 'flex',
             flexDirection: 'column',
-            gap: '14px',
+            gap: '10px',
             zIndex: 2,
           }}
         >
+          <div style={{ display: 'inline-flex', alignSelf: 'flex-start' }}>
+            <span
+              style={{
+                background: '#fffae5',
+                color: '#b45309',
+                border: '1.5px solid #000000',
+                padding: '3px 10px',
+                borderRadius: '999px',
+                fontSize: '0.68rem',
+                fontWeight: 900,
+                boxShadow: '1.5px 1.5px 0px #000000',
+              }}
+            >
+              🚀 1,200+ TECH OPENINGS
+            </span>
+          </div>
+
           <h1
             style={{
-              fontSize: '2.15rem',
+              fontSize: '1.85rem',
               fontWeight: 900,
               lineHeight: 1.05,
               letterSpacing: '-0.03em',
@@ -308,34 +422,45 @@ export default function VibrantHomepage({ onReplayIntro, showNavbar = true }: Vi
               margin: 0,
             }}
           >
-            EVERY VOICE
-            <br />
-            MATTERS
+            HIRE & GET HIRED AT TOP TECH FIRMS
           </h1>
 
           <p
             style={{
-              fontSize: '0.78rem',
-              lineHeight: 1.45,
+              fontSize: '0.74rem',
+              lineHeight: 1.4,
               color: '#475569',
               fontWeight: 500,
               margin: 0,
             }}
           >
-            We build next-generation career & digital platforms for students and businesses — fostered in an atmosphere of freedom, trust, and drive.
+            Direct applications to leading tech companies & unicorns. Verified compensation, remote flexibility, and zero ghosting.
           </p>
 
-          <div>
+          {/* Hiring company tags */}
+          <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
+            <span style={{ fontSize: '0.66rem', fontWeight: 800, background: '#f1f5f9', border: '1px solid #cbd5e1', padding: '2px 8px', borderRadius: '6px' }}>
+              Google • 42 Roles
+            </span>
+            <span style={{ fontSize: '0.66rem', fontWeight: 800, background: '#f1f5f9', border: '1px solid #cbd5e1', padding: '2px 8px', borderRadius: '6px' }}>
+              Stripe • 19 Roles
+            </span>
+            <span style={{ fontSize: '0.66rem', fontWeight: 800, background: '#f1f5f9', border: '1px solid #cbd5e1', padding: '2px 8px', borderRadius: '6px' }}>
+              OpenAI • 14 Roles
+            </span>
+          </div>
+
+          <div style={{ display: 'flex', gap: '8px', marginTop: '2px' }}>
             <button
-              onClick={() => openListings('all')}
+              onClick={() => router.push('/jobs')}
               style={{
                 background: '#ff7700',
                 color: '#ffffff',
                 border: '2px solid #000000',
                 borderRadius: '10px',
-                padding: '9px 22px',
+                padding: '8px 18px',
                 fontWeight: 800,
-                fontSize: '0.82rem',
+                fontSize: '0.78rem',
                 cursor: 'pointer',
                 boxShadow: '2px 2px 0px #000000',
                 transition: 'transform 0.15s ease',
@@ -343,40 +468,171 @@ export default function VibrantHomepage({ onReplayIntro, showNavbar = true }: Vi
               onMouseDown={(e) => (e.currentTarget.style.transform = 'translate(1px, 1px)')}
               onMouseUp={(e) => (e.currentTarget.style.transform = 'translate(0, 0)')}
             >
-              Explore Jobs
+              Browse Jobs ↗
+            </button>
+            <button
+              onClick={() => router.push('/jobs?category=Engineering%20%26%20Tech')}
+              style={{
+                background: '#ffffff',
+                color: '#000000',
+                border: '2px solid #000000',
+                borderRadius: '10px',
+                padding: '8px 14px',
+                fontWeight: 800,
+                fontSize: '0.78rem',
+                cursor: 'pointer',
+                boxShadow: '2px 2px 0px #000000',
+              }}
+            >
+              Top Companies
             </button>
           </div>
         </div>
 
-        {/* Right Column: 3 Team Members with comic badges & stickers */}
+        {/* Right Column: Stacked Live Tech Job Cards */}
         <div
           style={{
-            position: 'absolute',
-            right: '-12px',
-            bottom: '0',
-            width: '390px',
-            height: '275px',
-            pointerEvents: 'none',
+            flex: 1,
+            height: '255px',
+            position: 'relative',
+            display: 'flex',
+            flexDirection: 'column',
+            justifyContent: 'center',
+            gap: '12px',
           }}
         >
-          <Image
-            src="/images/qiwi-team-perfect.png"
-            alt="Team Members"
-            width={390}
-            height={275}
-            priority
+          {/* Card 1: Google Senior Frontend Architect */}
+          <div
+            onClick={() => router.push('/jobs/job-1')}
             style={{
-              objectFit: 'contain',
-              objectPosition: 'bottom right',
+              background: '#ffffff',
+              borderRadius: '18px',
+              border: '2.5px solid #000000',
+              padding: '12px 14px',
+              boxShadow: '3px 3px 0px #000000',
+              cursor: 'pointer',
+              transition: 'transform 0.15s ease',
             }}
-          />
+            onMouseEnter={(e) => (e.currentTarget.style.transform = 'translateY(-2px)')}
+            onMouseLeave={(e) => (e.currentTarget.style.transform = 'translateY(0)')}
+          >
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '6px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <div
+                  style={{
+                    width: '24px',
+                    height: '24px',
+                    borderRadius: '6px',
+                    background: 'linear-gradient(135deg, #4285F4 0%, #34A853 100%)',
+                    color: '#ffffff',
+                    fontWeight: 900,
+                    fontSize: '0.75rem',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                  }}
+                >
+                  G
+                </div>
+                <span style={{ fontWeight: 800, fontSize: '0.85rem', color: '#0f172a' }}>Google Cloud</span>
+              </div>
+              <span
+                style={{
+                  background: '#ecfdf5',
+                  color: '#059669',
+                  border: '1px solid #a7f3d0',
+                  padding: '2px 6px',
+                  borderRadius: '999px',
+                  fontSize: '0.62rem',
+                  fontWeight: 900,
+                }}
+              >
+                HIRING NOW
+              </span>
+            </div>
+
+            <h4 style={{ margin: '0 0 4px 0', fontSize: '0.88rem', fontWeight: 900, color: '#000000' }}>
+              Senior Frontend Architect
+            </h4>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+              <span style={{ fontSize: '0.8rem', fontWeight: 900, color: '#ff7700' }}>
+                ₹32,00,000 - ₹45,00,000 / yr
+              </span>
+              <span style={{ fontSize: '0.68rem', fontWeight: 700, color: '#64748b' }}>
+                Hybrid • Bengaluru
+              </span>
+            </div>
+          </div>
+
+          {/* Card 2: Stripe Staff Distributed Systems */}
+          <div
+            onClick={() => router.push('/jobs/job-2')}
+            style={{
+              background: '#f8fafc',
+              borderRadius: '18px',
+              border: '2.5px solid #000000',
+              padding: '12px 14px',
+              boxShadow: '3px 3px 0px #000000',
+              cursor: 'pointer',
+              transition: 'transform 0.15s ease',
+            }}
+            onMouseEnter={(e) => (e.currentTarget.style.transform = 'translateY(-2px)')}
+            onMouseLeave={(e) => (e.currentTarget.style.transform = 'translateY(0)')}
+          >
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '6px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <div
+                  style={{
+                    width: '24px',
+                    height: '24px',
+                    borderRadius: '6px',
+                    background: '#635BFF',
+                    color: '#ffffff',
+                    fontWeight: 900,
+                    fontSize: '0.75rem',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                  }}
+                >
+                  S
+                </div>
+                <span style={{ fontWeight: 800, fontSize: '0.85rem', color: '#0f172a' }}>Stripe</span>
+              </div>
+              <span
+                style={{
+                  background: '#fef3c7',
+                  color: '#b45309',
+                  border: '1px solid #fde68a',
+                  padding: '2px 6px',
+                  borderRadius: '999px',
+                  fontSize: '0.62rem',
+                  fontWeight: 900,
+                }}
+              >
+                🔥 TOP 1% PAY
+              </span>
+            </div>
+
+            <h4 style={{ margin: '0 0 4px 0', fontSize: '0.88rem', fontWeight: 900, color: '#000000' }}>
+              Staff Distributed Systems Engineer
+            </h4>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+              <span style={{ fontSize: '0.8rem', fontWeight: 900, color: '#ff7700' }}>
+                ₹48,00,000 - ₹65,00,000 / yr
+              </span>
+              <span style={{ fontSize: '0.68rem', fontWeight: 700, color: '#64748b' }}>
+                100% Remote
+              </span>
+            </div>
+          </div>
         </div>
       </div>
     </div>
   );
 
   /* ─────────────────────────────────────────────────────────────
-     CARD 3: Right Typography Card (Outline)
+     CARD 3: Right Tech Giants Spotlight Card
      ───────────────────────────────────────────────────────────── */
   const CardOutline = () => (
     <div
@@ -385,47 +641,127 @@ export default function VibrantHomepage({ onReplayIntro, showNavbar = true }: Vi
         height: '346px',
         background: '#ffffff',
         borderRadius: '32px',
-        padding: '24px 28px',
+        padding: '20px 22px',
         position: 'relative',
         display: 'flex',
         flexDirection: 'column',
         justifyContent: 'space-between',
         flexShrink: 0,
         boxShadow: '0 20px 45px rgba(0, 0, 0, 0.12)',
+        border: '3px solid #000000',
         overflow: 'hidden',
         userSelect: 'none',
       }}
     >
-      {/* Top QIWI Logo */}
-      <div>
-        <QiwiLogo color="#ff7700" />
+      {/* Top Header */}
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+          <span style={{ fontSize: '1.2rem' }}>⭐</span>
+          <span style={{ fontWeight: 900, fontSize: '0.78rem', color: '#000000' }}>
+            TOP TECH LEADERS
+          </span>
+        </div>
+        <span
+          style={{
+            background: '#ecfdf5',
+            color: '#059669',
+            border: '1.5px solid #000000',
+            borderRadius: '999px',
+            fontSize: '0.62rem',
+            fontWeight: 900,
+            padding: '2px 8px',
+            boxShadow: '1.5px 1.5px 0px #000000',
+          }}
+        >
+          ACTIVE NOW
+        </span>
       </div>
 
-      {/* Massive Outlined Words */}
-      <div
+      {/* Outlined / Bold Title */}
+      <div>
+        <div className="text-outline-thick" style={{ fontSize: '2.1rem', fontWeight: 900, lineHeight: 1 }}>
+          TECH GIANTS
+        </div>
+        <div style={{ fontSize: '0.72rem', fontWeight: 700, color: '#64748b', marginTop: '3px' }}>
+          Direct hiring for SDE, AI & Product roles
+        </div>
+      </div>
+
+      {/* 4 Company Spotlight Rows */}
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+        {[
+          { name: 'Google', roles: '38 Openings', pay: '₹35 - ₹65 LPA', color: '#4285F4', initial: 'G' },
+          { name: 'Microsoft', roles: '52 Openings', pay: '₹30 - ₹55 LPA', color: '#00A4EF', initial: 'M' },
+          { name: 'Stripe', roles: '19 Openings', pay: '₹45 - ₹75 LPA', color: '#635BFF', initial: 'S' },
+          { name: 'OpenAI', roles: '14 Openings', pay: '₹50 - ₹90 LPA', color: '#10A37F', initial: 'O' },
+        ].map((co) => (
+          <div
+            key={co.name}
+            onClick={() => router.push('/jobs')}
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              padding: '6px 10px',
+              borderRadius: '12px',
+              border: '1.5px solid #000000',
+              background: '#f8fafc',
+              cursor: 'pointer',
+              transition: 'transform 0.15s ease',
+            }}
+            onMouseEnter={(e) => (e.currentTarget.style.transform = 'translateX(2px)')}
+            onMouseLeave={(e) => (e.currentTarget.style.transform = 'translateX(0)')}
+          >
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <div
+                style={{
+                  width: '20px',
+                  height: '20px',
+                  borderRadius: '5px',
+                  background: co.color,
+                  color: '#ffffff',
+                  fontWeight: 900,
+                  fontSize: '0.7rem',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                }}
+              >
+                {co.initial}
+              </div>
+              <span style={{ fontWeight: 800, fontSize: '0.78rem', color: '#0f172a' }}>{co.name}</span>
+            </div>
+            <div style={{ textAlign: 'right' }}>
+              <div style={{ fontSize: '0.7rem', fontWeight: 800, color: '#ff7700' }}>{co.pay}</div>
+              <div style={{ fontSize: '0.62rem', fontWeight: 600, color: '#64748b' }}>{co.roles}</div>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {/* Bottom CTA */}
+      <button
+        onClick={() => router.push('/jobs')}
         style={{
-          display: 'flex',
-          flexDirection: 'column',
-          gap: '4px',
+          width: '100%',
+          background: '#ff7700',
+          color: '#ffffff',
+          border: '2px solid #000000',
+          borderRadius: '10px',
+          padding: '8px',
+          fontSize: '0.75rem',
           fontWeight: 900,
-          fontSize: '3.3rem',
-          lineHeight: 0.95,
-          letterSpacing: '-0.02em',
+          cursor: 'pointer',
+          boxShadow: '2px 2px 0px #000000',
         }}
       >
-        <div className="text-outline-thick">SCALE</div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#000000' }}>
-          <span style={{ fontSize: '2rem' }}>🔥</span>
-          <span>CODE</span>
-        </div>
-        <div className="text-outline-thick">TEAM</div>
-        <div className="text-outline-thick">DRIVE</div>
-      </div>
+        View All 150+ Tech Companies →
+      </button>
     </div>
   );
 
   /* ─────────────────────────────────────────────────────────────
-     CARD 4: Bottom Left Composite Card (Promo + 4 Vacancies Grid)
+     CARD 4: Bottom Left Composite Card (Tech Hubs + 4 Featured Jobs)
      ───────────────────────────────────────────────────────────── */
   const CardVacanciesComposite = () => (
     <div
@@ -441,6 +777,7 @@ export default function VibrantHomepage({ onReplayIntro, showNavbar = true }: Vi
         gap: '14px',
         flexShrink: 0,
         boxShadow: '0 20px 45px rgba(0, 0, 0, 0.12)',
+        border: '3px solid #000000',
         overflow: 'hidden',
       }}
     >
@@ -464,75 +801,67 @@ export default function VibrantHomepage({ onReplayIntro, showNavbar = true }: Vi
             display: 'flex',
             flexDirection: 'column',
             justifyContent: 'space-between',
+            border: '2px solid #000000',
             boxShadow: 'inset 0 2px 4px rgba(255,255,255,0.2)',
           }}
         >
           {/* Top tag */}
           <div className="comic-tag" style={{ alignSelf: 'flex-start' }}>
-            #JOIN_NAVNEET
+            #TECH_CAREERS
           </div>
 
           {/* Floating badges */}
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 6px' }}>
-            <PixelQBadge />
-            <span style={{ fontSize: '1.8rem', filter: 'drop-shadow(1px 2px 0px rgba(0,0,0,0.2))' }}>⛵</span>
+            <PixelBadge text="CAREER" />
+            <span style={{ fontSize: '1.8rem', filter: 'drop-shadow(1px 2px 0px rgba(0,0,0,0.2))' }}>🚀</span>
             <span style={{ fontSize: '1.8rem', filter: 'drop-shadow(1px 2px 0px rgba(0,0,0,0.2))' }}>🏆</span>
           </div>
         </div>
 
         {/* Text bottom */}
-        <div style={{ padding: '8px 4px 4px 4px', display: 'flex', flexDirection: 'column', gap: '6px' }}>
+        <div style={{ padding: '8px 4px 4px 4px', display: 'flex', flexDirection: 'column', gap: '5px' }}>
           <h4
             style={{
-              fontSize: '1.05rem',
+              fontSize: '1rem',
               fontWeight: 900,
               textTransform: 'uppercase',
               color: '#000000',
               margin: 0,
             }}
           >
-            BUSINESS GROWTH
+            FAST-TRACK TECH HIRING
           </h4>
           <p
             style={{
-              fontSize: '0.67rem',
+              fontSize: '0.68rem',
               lineHeight: 1.35,
               color: '#64748b',
               margin: 0,
             }}
           >
-            Empowering next-gen teams with automated workflows, high-speed architectures, and scalable cloud solutions.
+            Direct recruiter connect with engineering leaders at high-growth tech companies.
           </p>
-          <div style={{ display: 'flex', gap: '6px', marginTop: '2px' }}>
-            <span
-              style={{
-                fontSize: '0.65rem',
-                border: '1px solid #cbd5e1',
-                padding: '2px 8px',
-                borderRadius: '999px',
-                fontWeight: 600,
-                color: '#475569',
-              }}
-            >
-              Hybrid
-            </span>
-            <span
-              style={{
-                fontSize: '0.65rem',
-                border: '1px solid #cbd5e1',
-                padding: '2px 8px',
-                borderRadius: '999px',
-                fontWeight: 600,
-                color: '#475569',
-              }}
-            >
-              1-3 Yrs Exp
-            </span>
+          <div style={{ display: 'flex', gap: '5px', marginTop: '2px', flexWrap: 'wrap' }}>
+            {['Bengaluru', 'Remote', 'Hyderabad'].map((loc) => (
+              <span
+                key={loc}
+                style={{
+                  fontSize: '0.62rem',
+                  border: '1px solid #cbd5e1',
+                  padding: '2px 6px',
+                  borderRadius: '999px',
+                  fontWeight: 700,
+                  color: '#475569',
+                }}
+              >
+                {loc}
+              </span>
+            ))}
           </div>
         </div>
       </div>
 
-      {/* Right Column: 2x2 Grid of Vacancy Tiles */}
+      {/* Right Column: 2x2 Grid of Featured Tech Vacancies */}
       <div
         style={{
           display: 'grid',
@@ -542,9 +871,9 @@ export default function VibrantHomepage({ onReplayIntro, showNavbar = true }: Vi
           height: '100%',
         }}
       >
-        {/* Tile 1: SQL/ETL */}
+        {/* Tile 1: Razorpay Senior Backend */}
         <div
-          onClick={() => openListings('job')}
+          onClick={() => router.push('/jobs/job-1')}
           style={{
             border: '2px solid #000000',
             borderRadius: '20px',
@@ -554,6 +883,7 @@ export default function VibrantHomepage({ onReplayIntro, showNavbar = true }: Vi
             justifyContent: 'space-between',
             background: '#ffffff',
             cursor: 'pointer',
+            boxShadow: '2px 2px 0px #000000',
             transition: 'transform 0.15s, box-shadow 0.15s',
           }}
           onMouseEnter={(e) => {
@@ -562,32 +892,27 @@ export default function VibrantHomepage({ onReplayIntro, showNavbar = true }: Vi
           }}
           onMouseLeave={(e) => {
             e.currentTarget.style.transform = 'translateY(0)';
-            e.currentTarget.style.boxShadow = 'none';
+            e.currentTarget.style.boxShadow = '2px 2px 0px #000000';
           }}
         >
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <span style={{ fontSize: '1.2rem' }}>🔄</span>
-            <span style={{ fontSize: '0.72rem', fontWeight: 700, color: '#7c3aed' }}>
-              Fintech & Cloud
-            </span>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+              <div style={{ width: '18px', height: '18px', borderRadius: '4px', background: '#0c2340', color: '#fff', fontSize: '0.65rem', fontWeight: 900, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>R</div>
+              <span style={{ fontSize: '0.72rem', fontWeight: 800, color: '#0c2340' }}>Razorpay</span>
+            </div>
+            <span style={{ fontSize: '0.62rem', fontWeight: 800, color: '#059669', background: '#ecfdf5', padding: '2px 6px', borderRadius: '999px' }}>Hybrid</span>
           </div>
-          <h5
-            style={{
-              fontSize: '0.78rem',
-              fontWeight: 900,
-              textTransform: 'uppercase',
-              color: '#000000',
-              margin: 0,
-              lineHeight: 1.25,
-            }}
-          >
-            SQL / ETL DEVELOPER (JUNIOR+, MID)
-          </h5>
+          <div>
+            <h5 style={{ fontSize: '0.8rem', fontWeight: 900, color: '#000000', margin: '0 0 4px 0', lineHeight: 1.25 }}>
+              Senior Backend Engineer (Go / Distributed)
+            </h5>
+            <div style={{ fontSize: '0.75rem', fontWeight: 900, color: '#ff7700' }}>₹28 - ₹42 LPA</div>
+          </div>
         </div>
 
-        {/* Tile 2: QIWI Wallet Specialist */}
+        {/* Tile 2: Swiggy Mobile Lead */}
         <div
-          onClick={() => openListings('internship')}
+          onClick={() => router.push('/jobs/job-4')}
           style={{
             border: '2px solid #000000',
             borderRadius: '20px',
@@ -597,6 +922,7 @@ export default function VibrantHomepage({ onReplayIntro, showNavbar = true }: Vi
             justifyContent: 'space-between',
             background: '#ffffff',
             cursor: 'pointer',
+            boxShadow: '2px 2px 0px #000000',
             transition: 'transform 0.15s, box-shadow 0.15s',
           }}
           onMouseEnter={(e) => {
@@ -605,32 +931,27 @@ export default function VibrantHomepage({ onReplayIntro, showNavbar = true }: Vi
           }}
           onMouseLeave={(e) => {
             e.currentTarget.style.transform = 'translateY(0)';
-            e.currentTarget.style.boxShadow = 'none';
+            e.currentTarget.style.boxShadow = '2px 2px 0px #000000';
           }}
         >
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <span style={{ fontSize: '1.2rem' }}>💳</span>
-            <span style={{ fontSize: '0.72rem', fontWeight: 700, color: '#0284c7' }}>
-              Merchant APIs
-            </span>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+              <div style={{ width: '18px', height: '18px', borderRadius: '4px', background: '#FC8019', color: '#fff', fontSize: '0.65rem', fontWeight: 900, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>S</div>
+              <span style={{ fontSize: '0.72rem', fontWeight: 800, color: '#FC8019' }}>Swiggy</span>
+            </div>
+            <span style={{ fontSize: '0.62rem', fontWeight: 800, color: '#0284c7', background: '#f0f9ff', padding: '2px 6px', borderRadius: '999px' }}>Remote</span>
           </div>
-          <h5
-            style={{
-              fontSize: '0.78rem',
-              fontWeight: 900,
-              textTransform: 'uppercase',
-              color: '#000000',
-              margin: 0,
-              lineHeight: 1.25,
-            }}
-          >
-            PAYMENT PLATFORM SPECIALIST
-          </h5>
+          <div>
+            <h5 style={{ fontSize: '0.8rem', fontWeight: 900, color: '#000000', margin: '0 0 4px 0', lineHeight: 1.25 }}>
+              Staff Mobile Architect (iOS & Android)
+            </h5>
+            <div style={{ fontSize: '0.75rem', fontWeight: 900, color: '#ff7700' }}>₹36 - ₹52 LPA</div>
+          </div>
         </div>
 
-        {/* Tile 3: Operations & Compliance */}
+        {/* Tile 3: Amazon AWS Cloud Infra */}
         <div
-          onClick={() => openListings('internship')}
+          onClick={() => router.push('/jobs/job-3')}
           style={{
             border: '2px solid #000000',
             borderRadius: '20px',
@@ -640,6 +961,7 @@ export default function VibrantHomepage({ onReplayIntro, showNavbar = true }: Vi
             justifyContent: 'space-between',
             background: '#ffffff',
             cursor: 'pointer',
+            boxShadow: '2px 2px 0px #000000',
             transition: 'transform 0.15s, box-shadow 0.15s',
           }}
           onMouseEnter={(e) => {
@@ -648,41 +970,38 @@ export default function VibrantHomepage({ onReplayIntro, showNavbar = true }: Vi
           }}
           onMouseLeave={(e) => {
             e.currentTarget.style.transform = 'translateY(0)';
-            e.currentTarget.style.boxShadow = 'none';
+            e.currentTarget.style.boxShadow = '2px 2px 0px #000000';
           }}
         >
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <span style={{ fontSize: '1.2rem' }}>💻</span>
-            <span style={{ fontSize: '0.72rem', fontWeight: 700, color: '#475569' }}>
-              Core Infrastructure
-            </span>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+              <div style={{ width: '18px', height: '18px', borderRadius: '4px', background: '#FF9900', color: '#000', fontSize: '0.65rem', fontWeight: 900, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>A</div>
+              <span style={{ fontSize: '0.72rem', fontWeight: 800, color: '#0f172a' }}>Amazon AWS</span>
+            </div>
+            <span style={{ fontSize: '0.62rem', fontWeight: 800, color: '#7c3aed', background: '#f5f3ff', padding: '2px 6px', borderRadius: '999px' }}>Hyderabad</span>
           </div>
-          <h5
-            style={{
-              fontSize: '0.74rem',
-              fontWeight: 900,
-              textTransform: 'uppercase',
-              color: '#000000',
-              margin: 0,
-              lineHeight: 1.25,
-            }}
-          >
-            OPERATIONS & COMPLIANCE SPECIALIST
-          </h5>
+          <div>
+            <h5 style={{ fontSize: '0.8rem', fontWeight: 900, color: '#000000', margin: '0 0 4px 0', lineHeight: 1.25 }}>
+              Senior DevOps & Kubernetes Architect
+            </h5>
+            <div style={{ fontSize: '0.75rem', fontWeight: 900, color: '#ff7700' }}>₹40 - ₹60 LPA</div>
+          </div>
         </div>
 
-        {/* Tile 4: Solid Bright Orange 146+ Vacancies */}
+        {/* Tile 4: Solid Bright Orange 450+ Tech Vacancies */}
         <div
-          onClick={() => openListings('all')}
+          onClick={() => router.push('/jobs')}
           style={{
             background: '#ff7700',
             borderRadius: '20px',
+            border: '2px solid #000000',
             padding: '14px',
             display: 'flex',
+            flexDirection: 'column',
             alignItems: 'center',
             justifyContent: 'center',
             cursor: 'pointer',
-            boxShadow: '0 4px 15px rgba(255, 119, 0, 0.35)',
+            boxShadow: '3px 3px 0px #000000',
             transition: 'transform 0.15s ease',
           }}
           onMouseEnter={(e) => (e.currentTarget.style.transform = 'scale(1.02)')}
@@ -698,7 +1017,10 @@ export default function VibrantHomepage({ onReplayIntro, showNavbar = true }: Vi
               textAlign: 'center',
             }}
           >
-            146+ MORE JOBS +
+            450+ TECH JOBS ↗
+          </span>
+          <span style={{ color: 'rgba(255,255,255,0.9)', fontSize: '0.68rem', fontWeight: 700, marginTop: '3px' }}>
+            Google, Stripe & 120+ more
           </span>
         </div>
       </div>
@@ -706,7 +1028,7 @@ export default function VibrantHomepage({ onReplayIntro, showNavbar = true }: Vi
   );
 
   /* ─────────────────────────────────────────────────────────────
-     CARD 5: Bottom Right Orange Hero Card
+     CARD 5: Bottom Right Orange Hero Card (150+ Tech Companies)
      ───────────────────────────────────────────────────────────── */
   const CardOrangeHero = () => (
     <div
@@ -721,6 +1043,7 @@ export default function VibrantHomepage({ onReplayIntro, showNavbar = true }: Vi
         justifyContent: 'space-between',
         flexShrink: 0,
         boxShadow: '0 20px 45px rgba(0, 0, 0, 0.12)',
+        border: '3px solid #000000',
         overflow: 'hidden',
         userSelect: 'none',
       }}
@@ -734,29 +1057,31 @@ export default function VibrantHomepage({ onReplayIntro, showNavbar = true }: Vi
           alignItems: 'center',
           justifyContent: 'space-between',
           width: '100%',
+          borderBottom: '2.5px solid #000000',
         }}
       >
-        <QiwiLogo color="#ff7700" />
-        <div style={{ display: 'flex', alignItems: 'center', gap: '18px', fontSize: '0.78rem', fontWeight: 700, color: '#334155' }}>
-          <span>FRESH TALENT</span>
-          <span>NAVNEET TECH ⌵</span>
+        <TechCareerLogo color="#ff7700" text="SKYE CAREERS" />
+        <div style={{ display: 'flex', alignItems: 'center', gap: '16px', fontSize: '0.78rem', fontWeight: 800, color: '#334155' }}>
+          <span>TECH TALENT NETWORK</span>
+          <span style={{ color: '#ff7700' }}>● 100% VERIFIED SALARIES</span>
         </div>
       </div>
 
       {/* Main Bold Text in Orange Body */}
       <div
         style={{
-          padding: '0 28px 24px 28px',
+          padding: '0 28px 20px 28px',
           display: 'flex',
           flexDirection: 'column',
           justifyContent: 'center',
           height: '100%',
           position: 'relative',
+          gap: '12px',
         }}
       >
         <h2
           style={{
-            fontSize: '2.5rem',
+            fontSize: '2.1rem',
             fontWeight: 900,
             lineHeight: 1.05,
             letterSpacing: '-0.03em',
@@ -765,41 +1090,81 @@ export default function VibrantHomepage({ onReplayIntro, showNavbar = true }: Vi
             margin: 0,
           }}
         >
-          FOR OVER 20 YEARS
+          JOIN 150+ WORLD-CLASS
           <br />
-          WE EMPOWER
+          TECH COMPANIES
           <br />
-          CAREERS & DIGITAL
-          <br />
-          SOLUTIONS FOR
-          <br />
-          <span style={{ color: '#000000' }}>EVERYONE</span>
+          HIRING RIGHT NOW
         </h2>
 
-        {/* Floating stickers positioned exactly like the screenshot */}
-        <div style={{ position: 'absolute', bottom: '65px', right: '140px', fontSize: '1.9rem' }}>
+        {/* Company Pills */}
+        <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+          {['Google', 'Microsoft', 'Stripe', 'OpenAI', 'Meta', 'Amazon', 'Atlassian', 'Uber'].map((company) => (
+            <span
+              key={company}
+              onClick={() => router.push('/jobs')}
+              style={{
+                background: '#ffffff',
+                color: '#000000',
+                border: '2px solid #000000',
+                borderRadius: '8px',
+                padding: '4px 10px',
+                fontWeight: 900,
+                fontSize: '0.75rem',
+                cursor: 'pointer',
+                boxShadow: '2px 2px 0px #000000',
+              }}
+            >
+              {company}
+            </span>
+          ))}
+        </div>
+
+        {/* Freshers & Entry Level Callout */}
+        <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginTop: '4px' }}>
+          <span
+            style={{
+              background: '#000000',
+              color: '#ffffff',
+              padding: '4px 10px',
+              borderRadius: '8px',
+              fontSize: '0.72rem',
+              fontWeight: 900,
+            }}
+          >
+            🎓 FRESHERS & SDE-1
+          </span>
+          <span style={{ color: '#ffffff', fontSize: '0.78rem', fontWeight: 700 }}>
+            ₹18 - ₹32 LPA starting packages with high-touch mentorship
+          </span>
+        </div>
+
+        {/* Floating stickers */}
+        <div style={{ position: 'absolute', bottom: '65px', right: '120px', fontSize: '1.9rem' }}>
           🔥
         </div>
-        <div style={{ position: 'absolute', bottom: '26px', right: '195px', fontSize: '1.9rem' }}>
+        <div style={{ position: 'absolute', bottom: '26px', right: '175px', fontSize: '1.9rem' }}>
           💪
         </div>
-        <div style={{ position: 'absolute', bottom: '32px', right: '135px', fontSize: '1.7rem' }}>
-          💖
+        <div style={{ position: 'absolute', bottom: '32px', right: '115px', fontSize: '1.7rem' }}>
+          🚀
         </div>
-        <div style={{ position: 'absolute', bottom: '20px', right: '90px' }}>
-          <PixelQBadge />
-        </div>
+
+        {/* Action button */}
         <div
+          onClick={() => router.push('/jobs')}
           className="speech-bubble"
           style={{
             position: 'absolute',
-            bottom: '26px',
-            right: '18px',
-            fontSize: '0.85rem',
-            padding: '5px 12px',
+            bottom: '22px',
+            right: '20px',
+            fontSize: '0.82rem',
+            padding: '6px 14px',
+            cursor: 'pointer',
+            fontWeight: 900,
           }}
         >
-          JOIN NOW
+          EXPLORE TECH JOBS ↗
         </div>
       </div>
     </div>

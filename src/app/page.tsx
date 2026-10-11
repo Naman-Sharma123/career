@@ -7,3 +7,4 @@ export default async function Page() {
 
   return <HomeClient initialHasSeenIntro={hasSeenIntro} />;
 }
+
