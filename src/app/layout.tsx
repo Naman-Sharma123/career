@@ -6,6 +6,8 @@ export const metadata: Metadata = {
   description: 'At Skye Careers every voice matters. Explore high-impact careers, internships, and opportunities.',
 };
 
+import { AuthProvider } from '@/components/authentations';
+
 export default function RootLayout({
   children,
 }: {
@@ -14,7 +16,9 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body>
-        <main>{children}</main>
+        <AuthProvider>
+          <main>{children}</main>
+        </AuthProvider>
       </body>
     </html>
   );

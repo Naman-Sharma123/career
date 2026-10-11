@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import type { JobListing } from '@/data/listingsData';
+import { useAuth } from '@/components/authentations';
 
 interface JobCardProps {
   job: JobListing;
@@ -11,7 +12,8 @@ interface JobCardProps {
 
 export default function JobCard({ job, onSelect }: JobCardProps) {
   const router = useRouter();
-  const [bookmarked, setBookmarked] = useState(false);
+  const { user, isJobSaved, toggleSaveJob, openAuthModal } = useAuth();
+  const bookmarked = isJobSaved(job.id);
   const [isHovered, setIsHovered] = useState(false);
 
   const handleNavigate = () => {
@@ -147,9 +149,13 @@ export default function JobCard({ job, onSelect }: JobCardProps) {
 
           {/* Bookmark Button */}
           <button
-            onClick={(e) => {
+            onClick={async (e) => {
               e.stopPropagation();
-              setBookmarked(!bookmarked);
+              if (!user) {
+                openAuthModal('login');
+                return;
+              }
+              await toggleSaveJob(job.id);
             }}
             title={bookmarked ? 'Remove bookmark' : 'Bookmark job'}
             style={{

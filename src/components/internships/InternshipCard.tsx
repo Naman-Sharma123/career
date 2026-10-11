@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import type { InternshipListing } from '@/data/listingsData';
+import { useAuth } from '@/components/authentations';
 
 interface InternshipCardProps {
   internship: InternshipListing;
@@ -11,7 +12,8 @@ interface InternshipCardProps {
 
 export default function InternshipCard({ internship, onSelect }: InternshipCardProps) {
   const router = useRouter();
-  const [bookmarked, setBookmarked] = useState(false);
+  const { user, isJobSaved, toggleSaveJob, openAuthModal } = useAuth();
+  const bookmarked = isJobSaved(internship.id);
   const [isHovered, setIsHovered] = useState(false);
 
   const handleNavigate = () => {
@@ -140,9 +142,13 @@ export default function InternshipCard({ internship, onSelect }: InternshipCardP
 
           {/* Bookmark Button */}
           <button
-            onClick={(e) => {
+            onClick={async (e) => {
               e.stopPropagation();
-              setBookmarked(!bookmarked);
+              if (!user) {
+                openAuthModal('login');
+                return;
+              }
+              await toggleSaveJob(internship.id);
             }}
             title={bookmarked ? 'Remove bookmark' : 'Bookmark internship'}
             style={{
