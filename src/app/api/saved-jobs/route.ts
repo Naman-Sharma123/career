@@ -1,6 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { requireAuth, updateUserSavedJobs } from '@/lib/auth';
-import { DYNAMIC_JOBS, DYNAMIC_INTERNSHIPS } from '@/data/listingsData';
 
 export async function GET(req: NextRequest) {
   try {
@@ -14,19 +13,10 @@ export async function GET(req: NextRequest) {
 
     const savedIds = user.savedJobIds || [];
 
-    // Also populate full details if matched
-    const savedJobsDetails = savedIds.map((id: string) => {
-      const job = DYNAMIC_JOBS.find((j) => j.id === id);
-      if (job) return { type: 'job', ...job };
-      const internship = DYNAMIC_INTERNSHIPS.find((i) => i.id === id);
-      if (internship) return { type: 'internship', ...internship };
-      return { id, title: 'Saved Opportunity', type: 'job' };
-    });
-
     return NextResponse.json({
       success: true,
       savedJobIds: savedIds,
-      savedJobs: savedJobsDetails,
+      savedJobs: savedIds.map((id: string) => ({ id, type: 'job' })),
     });
   } catch (error) {
     console.error('Error fetching saved jobs:', error);

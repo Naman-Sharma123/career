@@ -6,81 +6,66 @@ const REMOTE_API_URL = (
   'https://skye-careers.onrender.com'
 ).replace(/\/$/, '');
 
+// In-memory cache for live database responses to prevent redundant slow roundtrips
+interface CacheEntry {
+  data: any;
+  timestamp: number;
+}
+const cache = new Map<string, CacheEntry>();
+const CACHE_TTL_MS = 60 * 1000; // 1 minute
+
 export async function GET(req: NextRequest) {
+  const searchParams = req.nextUrl.searchParams;
+  const requestedLimit = parseInt(searchParams.get('limit') || '50', 10);
+  const page = parseInt(searchParams.get('page') || '1', 10);
+  const search = searchParams.get('search');
+  const category = searchParams.get('category');
+  const workMode = searchParams.get('workMode');
+  const sort = searchParams.get('sort');
+
+  const cacheKey = req.nextUrl.search || 'default';
+  const cached = cache.get(cacheKey);
+  if (cached && Date.now() - cached.timestamp < CACHE_TTL_MS) {
+    return NextResponse.json(cached.data, {
+      status: 200,
+      headers: {
+        'Cache-Control': 'public, s-maxage=60, stale-while-revalidate=120',
+        'X-Cache': 'HIT',
+      },
+    });
+  }
+
   try {
-    const searchParams = req.nextUrl.searchParams;
-    const requestedLimit = parseInt(searchParams.get('limit') || '100', 10);
-    const page = parseInt(searchParams.get('page') || '1', 10);
-    const search = searchParams.get('search');
-    const category = searchParams.get('category');
-    const workMode = searchParams.get('workMode');
-    const sort = searchParams.get('sort');
-
-    // If requestedLimit > 100 (e.g. 200, 500, or batch fetch)
-    if (requestedLimit > 100) {
-      const numPagesToFetch = Math.min(Math.ceil(requestedLimit / 100), 5); // Up to 500 per batch
-      const pagePromises = Array.from({ length: numPagesToFetch }, (_, i) => {
-        const u = new URL(`${REMOTE_API_URL}/api/jobs`);
-        u.searchParams.set('limit', '100');
-        u.searchParams.set('page', String(page + i));
-        if (search) u.searchParams.set('search', search);
-        if (category && category !== 'All') u.searchParams.set('category', category);
-        if (workMode && workMode !== 'All') u.searchParams.set('workMode', workMode);
-        if (sort) u.searchParams.set('sort', sort);
-        return fetch(u.toString(), {
-          headers: { Accept: 'application/json' },
-          cache: 'no-store',
-        })
-          .then((r) => (r.ok ? r.json() : null))
-          .catch(() => null);
-      });
-
-      const results = await Promise.all(pagePromises);
-      let combinedData: any[] = [];
-      let totalJobs = 0;
-      let totalPages = 1;
-
-      for (const res of results) {
-        if (res && res.success && Array.isArray(res.data)) {
-          combinedData.push(...res.data);
-          if (res.pagination) {
-            totalJobs = res.pagination.totalJobs;
-            totalPages = res.pagination.totalPages;
-          }
+    const targetUrl = new URL(`${REMOTE_API_URL}/api/jobs`);
+    targetUrl.searchParams.set('limit', String(Math.min(requestedLimit, 100)));
+    targetUrl.searchParams.set('page', String(page));
+    let effectiveSearch = search?.trim() || '';
+    if (!effectiveSearch) {
+      if (category && category !== 'All') {
+        const catLower = category.toLowerCase();
+        if (catLower.includes('engineer') || catLower.includes('tech')) {
+          effectiveSearch = 'engineer';
+        } else if (catLower.includes('ai') || catLower.includes('data')) {
+          effectiveSearch = 'data';
+        } else if (catLower.includes('product') || catLower.includes('design')) {
+          effectiveSearch = 'design';
+        } else if (catLower.includes('growth') || catLower.includes('marketing')) {
+          effectiveSearch = 'marketing';
+        } else if (catLower.includes('operation') || catLower.includes('finance')) {
+          effectiveSearch = 'finance';
         }
+      } else if (workMode && workMode.toLowerCase() === 'remote') {
+        effectiveSearch = 'remote';
       }
-
-      return NextResponse.json(
-        {
-          success: true,
-          data: combinedData.slice(0, requestedLimit),
-          pagination: {
-            page,
-            limit: requestedLimit,
-            totalJobs: totalJobs || combinedData.length,
-            totalPages,
-          },
-        },
-        {
-          status: 200,
-          headers: {
-            'Cache-Control': 'public, s-maxage=60, stale-while-revalidate=120',
-          },
-        }
-      );
     }
 
-    // Default: fetch up to 100 jobs directly
-    const targetUrl = new URL(`${REMOTE_API_URL}/api/jobs`);
-    targetUrl.searchParams.set('limit', String(Math.min(requestedLimit || 100, 100)));
-    targetUrl.searchParams.set('page', String(page));
-    if (search) targetUrl.searchParams.set('search', search);
+    if (effectiveSearch) targetUrl.searchParams.set('search', effectiveSearch);
     if (category && category !== 'All') targetUrl.searchParams.set('category', category);
     if (workMode && workMode !== 'All') targetUrl.searchParams.set('workMode', workMode);
     if (sort) targetUrl.searchParams.set('sort', sort);
 
     const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 14000);
+    const timeoutId = setTimeout(() => controller.abort(), 20000); // 20s timeout for live database
 
     const res = await fetch(targetUrl.toString(), {
       method: 'GET',
@@ -94,22 +79,44 @@ export async function GET(req: NextRequest) {
     clearTimeout(timeoutId);
 
     if (!res.ok) {
-      console.warn(`[API Proxy] Remote jobs API returned status ${res.status}`);
-      return NextResponse.json({ success: true, data: [], pagination: { totalJobs: 0 } }, { status: 200 });
+      console.warn(`[Database API] Remote API returned status ${res.status}`);
+      return NextResponse.json(
+        {
+          success: false,
+          data: [],
+          totalJobs: 0,
+          error: `Database responded with status ${res.status}`,
+        },
+        { status: res.status }
+      );
     }
 
     const data = await res.json();
-    return NextResponse.json(data, {
-      status: 200,
-      headers: {
-        'Cache-Control': 'public, s-maxage=60, stale-while-revalidate=120',
-      },
-    });
-  } catch (err: any) {
-    console.warn('[API Proxy] Error fetching jobs from remote backend:', err?.message || err);
+    if (data && data.success) {
+      cache.set(cacheKey, { data, timestamp: Date.now() });
+      return NextResponse.json(data, {
+        status: 200,
+        headers: {
+          'Cache-Control': 'public, s-maxage=60, stale-while-revalidate=120',
+          'X-Cache': 'MISS',
+        },
+      });
+    }
+
     return NextResponse.json(
-      { success: true, data: [], pagination: { totalJobs: 0 }, message: 'Backend warming up' },
-      { status: 200 }
+      { success: false, data: [], totalJobs: 0, error: 'Invalid database response structure' },
+      { status: 502 }
+    );
+  } catch (err: any) {
+    console.error('[Database API] Fetch error:', err?.message || err);
+    return NextResponse.json(
+      {
+        success: false,
+        data: [],
+        totalJobs: 0,
+        error: err?.name === 'AbortError' ? 'Database query timed out' : 'Failed to connect to database',
+      },
+      { status: 504 }
     );
   }
 }

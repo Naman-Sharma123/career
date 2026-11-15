@@ -10,12 +10,13 @@ export async function GET(
   req: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
+  const { id } = await params;
+
   try {
-    const { id } = await params;
     const targetUrl = `${REMOTE_API_URL}/api/jobs/${encodeURIComponent(id)}`;
 
     const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 12000);
+    const timeoutId = setTimeout(() => controller.abort(), 15000);
 
     const res = await fetch(targetUrl, {
       method: 'GET',
@@ -28,14 +29,21 @@ export async function GET(
 
     clearTimeout(timeoutId);
 
-    if (!res.ok) {
-      return NextResponse.json({ success: false, data: null }, { status: res.status });
+    if (res.ok) {
+      const data = await res.json();
+      if (data && data.success && data.data) {
+        return NextResponse.json(data, { status: 200 });
+      }
     }
 
-    const data = await res.json();
-    return NextResponse.json(data, { status: 200 });
+    return NextResponse.json(
+      { success: false, data: null, error: `Job ${id} not found in database` },
+      { status: res.status || 404 }
+    );
   } catch (err: any) {
-    console.warn(`[API Proxy] Error fetching job by id:`, err?.message || err);
-    return NextResponse.json({ success: false, data: null }, { status: 200 });
+    return NextResponse.json(
+      { success: false, data: null, error: err?.message || 'Database connection error' },
+      { status: 504 }
+    );
   }
 }

@@ -12,7 +12,7 @@ function SignupContent() {
         minHeight: '100vh',
         display: 'flex',
         flexDirection: 'column',
-        backgroundColor: '#080915',
+        backgroundColor: '#f8fafc',
       }}
     >
       <Header />
@@ -23,8 +23,14 @@ function SignupContent() {
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
-          padding: '60px 20px',
-          background: '#0b0f19',
+          padding: '120px 20px 60px',
+          backgroundColor: '#f8fafc',
+          backgroundImage: `
+            radial-gradient(circle at 50% 0%, rgba(56, 189, 248, 0.16) 0%, rgba(99, 102, 241, 0.08) 35%, transparent 70%),
+            radial-gradient(circle at 85% 30%, rgba(255, 119, 0, 0.05) 0%, transparent 45%),
+            radial-gradient(circle at 15% 65%, rgba(59, 130, 246, 0.06) 0%, transparent 45%)
+          `,
+          backgroundSize: '100% 100%, 100% 100%, 100% 100%',
         }}
       >
         <SignupForm />
@@ -39,7 +45,7 @@ export default function SignupPage() {
   return (
     <Suspense
       fallback={
-        <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '100vh', backgroundColor: '#080915', color: '#ffffff' }}>
+        <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '100vh', backgroundColor: '#f8fafc', color: '#0f172a' }}>
           Loading...
         </div>
       }

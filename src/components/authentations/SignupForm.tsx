@@ -73,66 +73,40 @@ export default function SignupForm({ onSuccess, redirectTo }: SignupFormProps) {
         width: '100%',
         maxWidth: '430px',
         margin: '0 auto',
-        backgroundColor: 'rgba(20, 24, 40, 0.85)',
-        backdropFilter: 'blur(24px) saturate(140%)',
-        WebkitBackdropFilter: 'blur(24px) saturate(140%)',
+        backgroundColor: '#ffffff',
         borderRadius: '24px',
-        border: '1px solid rgba(255, 255, 255, 0.08)',
-        boxShadow: '0 25px 60px -15px rgba(0, 0, 0, 0.8), 0 10px 30px -5px rgba(0, 0, 0, 0.4), inset 0 1px 1px rgba(255, 255, 255, 0.12)',
-        padding: '38px 34px 34px',
-        color: '#ffffff',
-        fontFamily: '"Plus Jakarta Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
+        border: '1px solid rgba(226, 232, 240, 0.9)',
+        boxShadow: '0 25px 60px -15px rgba(15, 23, 42, 0.14), 0 8px 24px -4px rgba(15, 23, 42, 0.06)',
+        padding: '36px 32px 32px',
+        color: '#0f172a',
+        fontFamily: 'system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
         boxSizing: 'border-box',
         position: 'relative',
       }}
     >
-      {/* ── Brand Diamond Icon + Title ── */}
-      <div style={{ textAlign: 'center', marginBottom: '6px' }}>
-        <div
-          style={{
-            display: 'inline-flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            gap: '8px',
-            marginBottom: '14px',
-          }}
-        >
-          <span style={{ color: '#dfb264', fontSize: '0.86rem' }}>◆</span>
-          <span
-            style={{
-              fontSize: '0.88rem',
-              fontWeight: 800,
-              letterSpacing: '0.12em',
-              color: '#ffffff',
-              textTransform: 'uppercase',
-            }}
-          >
-            [BRAND]
-          </span>
-        </div>
-
-        {/* Headline in Serif Typography */}
+      {/* ── Title & Subtitle (Brand Removed) ── */}
+      <div style={{ textAlign: 'center', marginBottom: '4px' }}>
         <h1
           style={{
             margin: '0 0 6px 0',
-            fontFamily: '"Newsreader", "Playfair Display", Georgia, "Times New Roman", serif',
-            fontSize: '2.1rem',
-            fontWeight: 700,
-            color: '#ffffff',
-            letterSpacing: '-0.01em',
+            fontFamily: 'inherit',
+            fontSize: '1.85rem',
+            fontWeight: 800,
+            color: '#0f172a',
+            letterSpacing: '-0.03em',
             lineHeight: 1.2,
           }}
         >
           Create account
         </h1>
 
-        {/* Subtitle */}
         <p
           style={{
-            margin: '0 0 24px 0',
-            fontSize: '0.92rem',
-            color: '#8f9cae',
+            margin: '0 0 22px 0',
+            fontSize: '0.9rem',
+            color: '#64748b',
             lineHeight: 1.4,
+            fontWeight: 450,
           }}
         >
           Your next opportunity is waiting.
@@ -145,10 +119,10 @@ export default function SignupForm({ onSuccess, redirectTo }: SignupFormProps) {
           style={{
             marginBottom: '18px',
             padding: '10px 14px',
-            backgroundColor: 'rgba(239, 68, 68, 0.12)',
-            border: '1px solid rgba(239, 68, 68, 0.28)',
+            backgroundColor: '#fef2f2',
+            border: '1px solid #fecaca',
             borderRadius: '10px',
-            color: '#fca5a5',
+            color: '#dc2626',
             fontSize: '0.86rem',
             display: 'flex',
             alignItems: 'center',
@@ -164,17 +138,17 @@ export default function SignupForm({ onSuccess, redirectTo }: SignupFormProps) {
       <button
         type="button"
         onClick={() => {
-          alert('Google authentication is connected in production mode.');
+          alert('Google login is enabled for production. Use credentials below!');
         }}
         style={{
           width: '100%',
           height: '46px',
-          backgroundColor: 'rgba(255, 255, 255, 0.06)',
-          border: '1px solid rgba(255, 255, 255, 0.1)',
+          backgroundColor: '#ffffff',
+          border: '1px solid #cbd5e1',
           borderRadius: '12px',
-          color: '#ffffff',
+          color: '#0f172a',
           fontSize: '0.92rem',
-          fontWeight: 600,
+          fontWeight: 650,
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
@@ -182,16 +156,23 @@ export default function SignupForm({ onSuccess, redirectTo }: SignupFormProps) {
           cursor: 'pointer',
           transition: 'all 0.15s ease',
           boxSizing: 'border-box',
+          boxShadow: '0 1px 3px rgba(15, 23, 42, 0.04)',
         }}
         onMouseEnter={(e) => {
-          e.currentTarget.style.backgroundColor = 'rgba(255, 255, 255, 0.1)';
-          e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.18)';
+          e.currentTarget.style.backgroundColor = '#f8fafc';
+          e.currentTarget.style.borderColor = '#94a3b8';
         }}
         onMouseLeave={(e) => {
-          e.currentTarget.style.backgroundColor = 'rgba(255, 255, 255, 0.06)';
-          e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.1)';
+          e.currentTarget.style.backgroundColor = '#ffffff';
+          e.currentTarget.style.borderColor = '#cbd5e1';
         }}
       >
+        <svg width="18" height="18" viewBox="0 0 24 24" style={{ flexShrink: 0 }}>
+          <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.66-5.17 3.66-9.17z"/>
+          <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.1-6.72-4.93H1.25v3.15C3.26 21.36 7.34 24 12 24z"/>
+          <path fill="#FBBC05" d="M5.28 14.27c-.25-.72-.38-1.49-.38-2.27s.13-1.55.38-2.27V6.58H1.25C.45 8.18 0 9.99 0 12s.45 3.82 1.25 5.42l4.03-3.15z"/>
+          <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.34 0 3.26 2.64 1.25 6.58l4.03 3.15c.95-2.83 3.6-4.98 6.72-4.98z"/>
+        </svg>
         <span>Continue with Google</span>
       </button>
 
@@ -200,27 +181,27 @@ export default function SignupForm({ onSuccess, redirectTo }: SignupFormProps) {
         style={{
           display: 'flex',
           alignItems: 'center',
-          margin: '22px 0 20px',
+          margin: '20px 0 18px',
         }}
       >
-        <div style={{ flex: 1, height: '1px', backgroundColor: 'rgba(255, 255, 255, 0.08)' }} />
+        <div style={{ flex: 1, height: '1px', backgroundColor: '#e2e8f0' }} />
         <span
           style={{
-            padding: '0 14px',
+            padding: '0 12px',
             fontSize: '0.7rem',
             fontWeight: 700,
-            color: '#64748b',
-            letterSpacing: '0.12em',
+            color: '#94a3b8',
+            letterSpacing: '0.1em',
             textTransform: 'uppercase',
           }}
         >
           OR
         </span>
-        <div style={{ flex: 1, height: '1px', backgroundColor: 'rgba(255, 255, 255, 0.08)' }} />
+        <div style={{ flex: 1, height: '1px', backgroundColor: '#e2e8f0' }} />
       </div>
 
       {/* ── Form ── */}
-      <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+      <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '15px' }}>
         {/* Full Name */}
         <div>
           <label
@@ -229,10 +210,10 @@ export default function SignupForm({ onSuccess, redirectTo }: SignupFormProps) {
               display: 'block',
               fontSize: '0.72rem',
               fontWeight: 700,
-              letterSpacing: '0.08em',
-              color: '#8e97a8',
+              letterSpacing: '0.06em',
+              color: '#475569',
               textTransform: 'uppercase',
-              marginBottom: '7px',
+              marginBottom: '6px',
             }}
           >
             FULL NAME
@@ -243,12 +224,12 @@ export default function SignupForm({ onSuccess, redirectTo }: SignupFormProps) {
               height: '48px',
               display: 'flex',
               alignItems: 'center',
-              backgroundColor: 'rgba(255, 255, 255, 0.05)',
-              border: '1px solid rgba(255, 255, 255, 0.1)',
+              backgroundColor: '#f8fafc',
+              border: '1px solid #e2e8f0',
               borderRadius: '12px',
               padding: '0 14px',
               boxSizing: 'border-box',
-              transition: 'border-color 0.15s ease, box-shadow 0.15s ease',
+              transition: 'border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease',
             }}
           >
             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#64748b" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}>
@@ -268,8 +249,8 @@ export default function SignupForm({ onSuccess, redirectTo }: SignupFormProps) {
                 border: 'none',
                 outline: 'none',
                 backgroundColor: 'transparent',
-                fontSize: '0.94rem',
-                color: '#ffffff',
+                fontSize: '0.92rem',
+                color: '#0f172a',
               }}
             />
           </div>
@@ -283,10 +264,10 @@ export default function SignupForm({ onSuccess, redirectTo }: SignupFormProps) {
               display: 'block',
               fontSize: '0.72rem',
               fontWeight: 700,
-              letterSpacing: '0.08em',
-              color: '#8e97a8',
+              letterSpacing: '0.06em',
+              color: '#475569',
               textTransform: 'uppercase',
-              marginBottom: '7px',
+              marginBottom: '6px',
             }}
           >
             EMAIL ADDRESS
@@ -297,12 +278,12 @@ export default function SignupForm({ onSuccess, redirectTo }: SignupFormProps) {
               height: '48px',
               display: 'flex',
               alignItems: 'center',
-              backgroundColor: 'rgba(255, 255, 255, 0.05)',
-              border: '1px solid rgba(255, 255, 255, 0.1)',
+              backgroundColor: '#f8fafc',
+              border: '1px solid #e2e8f0',
               borderRadius: '12px',
               padding: '0 14px',
               boxSizing: 'border-box',
-              transition: 'border-color 0.15s ease, box-shadow 0.15s ease',
+              transition: 'border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease',
             }}
           >
             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#64748b" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}>
@@ -322,8 +303,8 @@ export default function SignupForm({ onSuccess, redirectTo }: SignupFormProps) {
                 border: 'none',
                 outline: 'none',
                 backgroundColor: 'transparent',
-                fontSize: '0.94rem',
-                color: '#ffffff',
+                fontSize: '0.92rem',
+                color: '#0f172a',
               }}
             />
           </div>
@@ -337,10 +318,10 @@ export default function SignupForm({ onSuccess, redirectTo }: SignupFormProps) {
               display: 'block',
               fontSize: '0.72rem',
               fontWeight: 700,
-              letterSpacing: '0.08em',
-              color: '#8e97a8',
+              letterSpacing: '0.06em',
+              color: '#475569',
               textTransform: 'uppercase',
-              marginBottom: '7px',
+              marginBottom: '6px',
             }}
           >
             MOBILE NUMBER
@@ -351,15 +332,15 @@ export default function SignupForm({ onSuccess, redirectTo }: SignupFormProps) {
               height: '48px',
               display: 'flex',
               alignItems: 'center',
-              backgroundColor: 'rgba(255, 255, 255, 0.05)',
-              border: '1px solid rgba(255, 255, 255, 0.1)',
+              backgroundColor: '#f8fafc',
+              border: '1px solid #e2e8f0',
               borderRadius: '12px',
               padding: '0 14px',
               boxSizing: 'border-box',
-              transition: 'border-color 0.15s ease, box-shadow 0.15s ease',
+              transition: 'border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease',
             }}
           >
-            <span style={{ color: '#8e97a8', fontWeight: 650, fontSize: '0.86rem', marginRight: '6px' }}>+91</span>
+            <span style={{ color: '#64748b', fontWeight: 700, fontSize: '0.86rem', marginRight: '6px' }}>+91</span>
             <input
               id="signup-mobile"
               type="tel"
@@ -367,14 +348,15 @@ export default function SignupForm({ onSuccess, redirectTo }: SignupFormProps) {
               onChange={(e) => setMobile(e.target.value.replace(/[^0-9]/g, ''))}
               placeholder="Enter 10-digit number"
               maxLength={10}
+              autoComplete="tel"
               style={{
                 width: '100%',
-                padding: 0,
+                padding: '0',
                 border: 'none',
                 outline: 'none',
                 backgroundColor: 'transparent',
-                fontSize: '0.94rem',
-                color: '#ffffff',
+                fontSize: '0.92rem',
+                color: '#0f172a',
               }}
             />
           </div>
@@ -388,10 +370,10 @@ export default function SignupForm({ onSuccess, redirectTo }: SignupFormProps) {
               display: 'block',
               fontSize: '0.72rem',
               fontWeight: 700,
-              letterSpacing: '0.08em',
-              color: '#8e97a8',
+              letterSpacing: '0.06em',
+              color: '#475569',
               textTransform: 'uppercase',
-              marginBottom: '7px',
+              marginBottom: '6px',
             }}
           >
             PASSWORD
@@ -402,12 +384,12 @@ export default function SignupForm({ onSuccess, redirectTo }: SignupFormProps) {
               height: '48px',
               display: 'flex',
               alignItems: 'center',
-              backgroundColor: 'rgba(255, 255, 255, 0.05)',
-              border: '1px solid rgba(255, 255, 255, 0.1)',
+              backgroundColor: '#f8fafc',
+              border: '1px solid #e2e8f0',
               borderRadius: '12px',
               padding: '0 14px',
               boxSizing: 'border-box',
-              transition: 'border-color 0.15s ease, box-shadow 0.15s ease',
+              transition: 'border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease',
             }}
           >
             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#64748b" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}>
@@ -427,8 +409,8 @@ export default function SignupForm({ onSuccess, redirectTo }: SignupFormProps) {
                 border: 'none',
                 outline: 'none',
                 backgroundColor: 'transparent',
-                fontSize: '0.94rem',
-                color: '#ffffff',
+                fontSize: '0.92rem',
+                color: '#0f172a',
               }}
             />
             <button
@@ -463,7 +445,7 @@ export default function SignupForm({ onSuccess, redirectTo }: SignupFormProps) {
           </div>
         </div>
 
-        {/* ── Honey-Gold CTA Button (Create account) ── */}
+        {/* ── Orange Gradient Primary CTA Button (Create account) ── */}
         <button
           type="submit"
           disabled={loading}
@@ -472,33 +454,31 @@ export default function SignupForm({ onSuccess, redirectTo }: SignupFormProps) {
             width: '100%',
             height: '48px',
             background: loading
-              ? '#a38448'
-              : 'linear-gradient(180deg, #e5b96c 0%, #d4a04d 100%)',
-            color: '#15161d',
+              ? '#cbd5e1'
+              : 'linear-gradient(135deg, #ff7700 0%, #ea580c 100%)',
+            color: '#ffffff',
             border: 'none',
             borderRadius: '12px',
-            fontSize: '1rem',
-            fontWeight: 700,
+            fontSize: '0.96rem',
+            fontWeight: 800,
             cursor: loading ? 'not-allowed' : 'pointer',
             transition: 'all 0.15s ease',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
             gap: '8px',
-            boxShadow: '0 4px 18px rgba(212, 160, 77, 0.28)',
+            boxShadow: '0 4px 14px rgba(255, 119, 0, 0.28)',
           }}
           onMouseEnter={(e) => {
             if (!loading) {
-              e.currentTarget.style.filter = 'brightness(1.05)';
               e.currentTarget.style.transform = 'translateY(-1px)';
-              e.currentTarget.style.boxShadow = '0 6px 22px rgba(212, 160, 77, 0.38)';
+              e.currentTarget.style.boxShadow = '0 6px 18px rgba(255, 119, 0, 0.38)';
             }
           }}
           onMouseLeave={(e) => {
             if (!loading) {
-              e.currentTarget.style.filter = 'none';
               e.currentTarget.style.transform = 'translateY(0)';
-              e.currentTarget.style.boxShadow = '0 4px 18px rgba(212, 160, 77, 0.28)';
+              e.currentTarget.style.boxShadow = '0 4px 14px rgba(255, 119, 0, 0.28)';
             }
           }}
         >
@@ -512,34 +492,33 @@ export default function SignupForm({ onSuccess, redirectTo }: SignupFormProps) {
           marginTop: '22px',
           textAlign: 'center',
           fontSize: '0.88rem',
-          color: '#8e97a8',
+          color: '#64748b',
         }}
       >
         Already have an account?{' '}
         <Link
           href={`/login${searchParams.get('redirect') ? `?redirect=${encodeURIComponent(searchParams.get('redirect')!)}` : ''}`}
           style={{
-            color: '#dfb264',
+            color: '#ff7700',
             fontWeight: 700,
             textDecoration: 'none',
             transition: 'color 0.15s ease',
           }}
-          onMouseEnter={(e) => (e.currentTarget.style.color = '#efc77e')}
-          onMouseLeave={(e) => (e.currentTarget.style.color = '#dfb264')}
+          onMouseEnter={(e) => (e.currentTarget.style.color = '#ea580c')}
+          onMouseLeave={(e) => (e.currentTarget.style.color = '#ff7700')}
         >
           Log in
         </Link>
       </div>
 
       <style jsx global>{`
-        @import url('https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,600;0,6..72,700;1,6..72,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
-
         .glass-input-wrapper:focus-within {
-          border-color: #dfb264 !important;
-          box-shadow: 0 0 0 3px rgba(223, 178, 100, 0.15) !important;
+          border-color: #ff7700 !important;
+          background-color: #ffffff !important;
+          box-shadow: 0 0 0 3px rgba(255, 119, 0, 0.15) !important;
         }
         .glass-auth-card input::placeholder {
-          color: #64748b !important;
+          color: #94a3b8 !important;
         }
       `}</style>
     </div>

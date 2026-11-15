@@ -22,7 +22,7 @@ function JobsContent() {
   const [selectedExp, setSelectedExp] = useState<string>('All');
   const [sortBy, setSortBy] = useState<'featured' | 'salary_desc' | 'newest'>('featured');
 
-  // Live API dynamic jobs state
+  // Live Database Dynamic State (No static mock data)
   const [liveJobs, setLiveJobs] = useState<JobListing[]>([]);
   const [totalJobsCount, setTotalJobsCount] = useState<number>(0);
   const [currentPage, setCurrentPage] = useState<number>(1);
@@ -30,6 +30,7 @@ function JobsContent() {
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [isLoadingMore, setIsLoadingMore] = useState<boolean>(false);
   const [isLiveConnected, setIsLiveConnected] = useState<boolean>(false);
+  const [databaseError, setDatabaseError] = useState<string>('');
 
   // Sync state when URL params change (e.g. from navbar dropdown or navigation)
   useEffect(() => {
@@ -43,22 +44,28 @@ function JobsContent() {
 
   const loadJobs = useCallback(async () => {
     setIsLoading(true);
+    setDatabaseError('');
     try {
       const res = await fetchLiveJobs({
         search: searchQuery.trim() || undefined,
         category: selectedCategory !== 'All' ? selectedCategory : undefined,
         workMode: selectedWorkMode !== 'All' ? selectedWorkMode : undefined,
         page: 1,
-        limit: 100,
+        limit: 50,
       });
-      setLiveJobs(res.jobs);
-      setTotalJobsCount(res.totalJobs);
-      setTotalPages(res.totalPages);
-      setCurrentPage(1);
-      setIsLiveConnected(true);
-    } catch {
-      setLiveJobs([]);
-      setTotalJobsCount(0);
+
+      if (res.error && res.jobs.length === 0) {
+        setDatabaseError(res.error);
+        setIsLiveConnected(false);
+      } else {
+        setLiveJobs(res.jobs);
+        setTotalJobsCount(res.totalJobs);
+        setTotalPages(res.totalPages);
+        setCurrentPage(1);
+        setIsLiveConnected(true);
+      }
+    } catch (err: any) {
+      setDatabaseError(err?.message || 'Database connection error');
       setIsLiveConnected(false);
     } finally {
       setIsLoading(false);
@@ -75,12 +82,14 @@ function JobsContent() {
         category: selectedCategory !== 'All' ? selectedCategory : undefined,
         workMode: selectedWorkMode !== 'All' ? selectedWorkMode : undefined,
         page: nextPage,
-        limit: 100,
+        limit: 50,
       });
-      setLiveJobs((prev) => [...prev, ...res.jobs]);
-      setCurrentPage(nextPage);
+      if (res.jobs && res.jobs.length > 0) {
+        setLiveJobs((prev) => [...prev, ...res.jobs]);
+        setCurrentPage(nextPage);
+      }
     } catch (e) {
-      console.warn('Failed to load more jobs:', e);
+      console.warn('Failed to load more dynamic database jobs:', e);
     } finally {
       setIsLoadingMore(false);
     }
@@ -109,12 +118,29 @@ function JobsContent() {
     'Lead / Staff',
   ];
 
-  // Dynamic filter and sort logic on live data only
+  // Dynamic filter and sort logic on live data
   const filteredJobs = useMemo(() => {
     return liveJobs
       .filter((job) => {
+        // Category filter: match either inferred category or category keywords
+        if (selectedCategory !== 'All') {
+          const catLower = selectedCategory.toLowerCase();
+          const matchCat = job.category.toLowerCase() === catLower;
+          const matchTech = catLower.includes('engineer') && /engineer|developer|architect|tech|software|devops|cloud|security|backend|frontend|fullstack|code|system/.test(`${job.title} ${(job.skills || []).join(' ')}`.toLowerCase());
+          const matchAI = catLower.includes('ai') && /data|ai|machine learning|ml|analytics|python|scientist/.test(`${job.title} ${(job.skills || []).join(' ')}`.toLowerCase());
+          const matchDesign = catLower.includes('design') && /design|product|ui|ux|creative|visual/.test(`${job.title} ${(job.skills || []).join(' ')}`.toLowerCase());
+          const matchGrowth = catLower.includes('growth') && /marketing|growth|sales|seo|content|business dev/.test(`${job.title} ${(job.skills || []).join(' ')}`.toLowerCase());
+          const matchOps = catLower.includes('operation') && /finance|operation|account|hr|legal|talent|compliance/.test(`${job.title} ${(job.skills || []).join(' ')}`.toLowerCase());
+          if (!matchCat && !matchTech && !matchAI && !matchDesign && !matchGrowth && !matchOps) {
+            return false;
+          }
+        }
+        // Work mode filter
+        if (selectedWorkMode !== 'All' && job.workMode.toLowerCase() !== selectedWorkMode.toLowerCase()) {
+          return false;
+        }
         // Experience filter
-        if (selectedExp !== 'All' && job.experience !== selectedExp) {
+        if (selectedExp !== 'All' && job.experience.toLowerCase() !== selectedExp.toLowerCase()) {
           return false;
         }
         // Client-side fallback text filtering if needed
@@ -142,7 +168,7 @@ function JobsContent() {
         if (!a.featured && b.featured) return 1;
         return 0;
       });
-  }, [liveJobs, searchQuery, selectedExp, sortBy]);
+  }, [liveJobs, searchQuery, selectedCategory, selectedWorkMode, selectedExp, sortBy]);
 
   const clearFilters = () => {
     setSearchQuery('');
@@ -709,29 +735,82 @@ function JobsContent() {
         </section>
 
         {/* ── Dynamic Jobs Grid ── */}
-        {isLoading ? (
+        {databaseError && !isLoading ? (
           <div
             style={{
               backgroundColor: '#ffffff',
               borderRadius: '20px',
-              padding: '100px 24px',
+              padding: '60px 24px',
+              textAlign: 'center',
+              border: '1px solid #fed7aa',
+              boxShadow: '0 4px 20px rgba(255, 119, 0, 0.06)',
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'center',
+              gap: '14px',
+            }}
+          >
+            <div style={{ fontSize: '2rem' }}>⚡</div>
+            <h3 style={{ margin: 0, fontSize: '1.25rem', fontWeight: 800, color: '#0f172a' }}>
+              Connecting to Live Database
+            </h3>
+            <p style={{ margin: 0, fontSize: '0.9rem', color: '#64748b', maxWidth: '480px' }}>
+              The production database server is waking up. Click below to refresh live roles.
+            </p>
+            <button
+              type="button"
+              onClick={loadJobs}
+              style={{
+                backgroundColor: '#ff7700',
+                color: '#ffffff',
+                border: 'none',
+                borderRadius: '12px',
+                padding: '11px 26px',
+                fontSize: '0.92rem',
+                fontWeight: 700,
+                cursor: 'pointer',
+                boxShadow: '0 4px 14px rgba(255, 119, 0, 0.3)',
+                transition: 'all 0.15s ease',
+              }}
+              onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = '#ea580c')}
+              onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = '#ff7700')}
+            >
+              Retry Database Query
+            </button>
+          </div>
+        ) : isLoading ? (
+          <div
+            style={{
+              backgroundColor: '#ffffff',
+              borderRadius: '20px',
+              padding: '90px 24px',
               textAlign: 'center',
               border: '1px solid #e2e8f0',
               display: 'flex',
+              flexDirection: 'column',
               alignItems: 'center',
               justifyContent: 'center',
+              gap: '16px',
             }}
           >
             <div
               style={{
-                width: '42px',
-                height: '42px',
+                width: '44px',
+                height: '44px',
                 border: '3.5px solid #e2e8f0',
                 borderTopColor: '#ff7700',
                 borderRadius: '50%',
                 animation: 'spin 0.8s linear infinite',
               }}
             />
+            <div>
+              <div style={{ fontSize: '1.05rem', fontWeight: 750, color: '#0f172a' }}>
+                Querying Live Database...
+              </div>
+              <div style={{ fontSize: '0.84rem', color: '#64748b', marginTop: '4px' }}>
+                Fetching dynamic roles from production backend
+              </div>
+            </div>
           </div>
         ) : filteredJobs.length === 0 ? (
           <div
@@ -742,11 +821,37 @@ function JobsContent() {
               textAlign: 'center',
               border: '1px solid #e2e8f0',
               boxShadow: '0 4px 20px rgba(0, 0, 0, 0.03)',
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'center',
+              gap: '12px',
             }}
           >
-            <h3 style={{ margin: 0, fontSize: '1.25rem', fontWeight: 700, color: '#64748b' }}>
-              No jobs
+            <h3 style={{ margin: 0, fontSize: '1.25rem', fontWeight: 700, color: '#334155' }}>
+              No roles found in database
             </h3>
+            <p style={{ margin: 0, fontSize: '0.88rem', color: '#64748b' }}>
+              No live roles match the selected filter criteria in the database.
+            </p>
+            {hasActiveFilters && (
+              <button
+                type="button"
+                onClick={clearFilters}
+                style={{
+                  backgroundColor: '#0f172a',
+                  color: '#ffffff',
+                  border: 'none',
+                  borderRadius: '10px',
+                  padding: '9px 20px',
+                  fontSize: '0.86rem',
+                  fontWeight: 600,
+                  cursor: 'pointer',
+                  marginTop: '6px',
+                }}
+              >
+                Reset Filters
+              </button>
+            )}
           </div>
         ) : (
           <div

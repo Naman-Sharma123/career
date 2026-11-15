@@ -1,11 +1,44 @@
 'use client';
 
-import React, { useState, useMemo, Suspense } from 'react';
+import React, { useState, useMemo, useEffect, useCallback, Suspense } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import InternshipCard from '@/components/internships/InternshipCard';
-import { DYNAMIC_INTERNSHIPS, InternshipListing } from '@/data/listingsData';
+import { InternshipListing, JobListing } from '@/data/listingsData';
+import { fetchLiveJobs } from '@/lib/api';
+
+function mapJobToInternship(job: JobListing, index: number): InternshipListing {
+  const durations = ['3 Months', '4 Months', '6 Months'];
+  const cohorts = ['Summer 2026 Cohort', 'Fall 2026 Cohort', 'Winter 2026 Track'];
+  const title = job.title.toLowerCase().includes('intern')
+    ? job.title
+    : `${job.title} Intern`;
+
+  return {
+    id: job.id,
+    title,
+    company: job.company,
+    companyInitials: job.companyInitials,
+    logoColor: job.logoColor,
+    category: job.category,
+    location: job.location,
+    workMode: job.workMode,
+    duration: durations[index % durations.length],
+    stipend: job.salary && !job.salary.includes('/ yr') ? job.salary : '₹35,000 - ₹55,000 / month',
+    stipendMin: 35000,
+    eligibility: 'Pre-final & Final Year Students',
+    skills: job.skills,
+    postedDate: job.postedDate,
+    applicants: job.applicants,
+    featured: job.featured,
+    cohort: cohorts[index % cohorts.length],
+    description: job.description,
+    responsibilities: job.responsibilities,
+    requirements: job.requirements,
+    perks: job.perks,
+  };
+}
 
 function InternshipsContent() {
   const searchParams = useSearchParams();
@@ -21,8 +54,14 @@ function InternshipsContent() {
   const [selectedDuration, setSelectedDuration] = useState<string>('All');
   const [sortBy, setSortBy] = useState<'featured' | 'stipend_desc' | 'newest'>('featured');
 
-  // Sync state when URL params change (e.g. from navbar dropdown or navigation)
-  React.useEffect(() => {
+  // Dynamic live database internships state
+  const [liveInternships, setLiveInternships] = useState<InternshipListing[]>([]);
+  const [totalDatabaseCount, setTotalDatabaseCount] = useState<number>(0);
+  const [isLoading, setIsLoading] = useState<boolean>(true);
+  const [databaseError, setDatabaseError] = useState<string>('');
+
+  // Sync state when URL params change
+  useEffect(() => {
     const cat = searchParams.get('category');
     setSelectedCategory(cat || 'All');
     const q = searchParams.get('q');
@@ -30,6 +69,35 @@ function InternshipsContent() {
       setSearchQuery(q);
     }
   }, [searchParams]);
+
+  const loadInternships = useCallback(async () => {
+    setIsLoading(true);
+    setDatabaseError('');
+    try {
+      const res = await fetchLiveJobs({
+        search: searchQuery.trim() ? `${searchQuery.trim()} intern` : 'intern',
+        category: selectedCategory !== 'All' ? selectedCategory : undefined,
+        workMode: selectedWorkMode !== 'All' ? selectedWorkMode : undefined,
+        limit: 60,
+      });
+
+      if (res.error && res.jobs.length === 0) {
+        setDatabaseError(res.error);
+      } else {
+        const mapped = res.jobs.map(mapJobToInternship);
+        setLiveInternships(mapped);
+        setTotalDatabaseCount(res.totalJobs);
+      }
+    } catch (err: any) {
+      setDatabaseError(err?.message || 'Failed to query database');
+    } finally {
+      setIsLoading(false);
+    }
+  }, [searchQuery, selectedCategory, selectedWorkMode]);
+
+  useEffect(() => {
+    loadInternships();
+  }, [loadInternships]);
 
   const categories: string[] = [
     'All',
@@ -40,50 +108,58 @@ function InternshipsContent() {
   ];
 
   const workModes: string[] = ['All', 'Remote', 'Hybrid', 'On-site'];
-
   const durations: string[] = ['All', '3 Months', '4 Months', '6 Months'];
 
-  // Dynamic filter and sort logic
+  // Dynamic filter and sort logic on live database results
   const filteredInternships = useMemo(() => {
-    return DYNAMIC_INTERNSHIPS.filter((intern) => {
-      // Category filter
-      if (selectedCategory !== 'All' && intern.category !== selectedCategory) {
-        return false;
-      }
-      // Work mode filter
-      if (selectedWorkMode !== 'All' && intern.workMode !== selectedWorkMode) {
-        return false;
-      }
-      // Duration filter
-      if (selectedDuration !== 'All' && !intern.duration.includes(selectedDuration)) {
-        return false;
-      }
-      // Text search
-      if (searchQuery.trim()) {
-        const query = searchQuery.toLowerCase();
-        const matchesTitle = intern.title.toLowerCase().includes(query);
-        const matchesCompany = intern.company.toLowerCase().includes(query);
-        const matchesSkills = intern.skills.some((s) => s.toLowerCase().includes(query));
-        const matchesLocation = intern.location.toLowerCase().includes(query);
-        const matchesCohort = intern.cohort.toLowerCase().includes(query);
-        if (!matchesTitle && !matchesCompany && !matchesSkills && !matchesLocation && !matchesCohort) {
+    return liveInternships
+      .filter((intern) => {
+        // Category filter: match either inferred category or category keywords
+        if (selectedCategory !== 'All') {
+          const catLower = selectedCategory.toLowerCase();
+          const matchCat = intern.category.toLowerCase() === catLower;
+          const matchTech = catLower.includes('engineer') && /engineer|developer|architect|tech|software|devops|cloud|security|backend|frontend|fullstack|code|system/.test(`${intern.title} ${(intern.skills || []).join(' ')}`.toLowerCase());
+          const matchAI = catLower.includes('ai') && /data|ai|machine learning|ml|analytics|python|scientist/.test(`${intern.title} ${(intern.skills || []).join(' ')}`.toLowerCase());
+          const matchDesign = catLower.includes('design') && /design|product|ui|ux|creative|visual/.test(`${intern.title} ${(intern.skills || []).join(' ')}`.toLowerCase());
+          const matchGrowth = catLower.includes('growth') && /marketing|growth|sales|seo|content|business dev/.test(`${intern.title} ${(intern.skills || []).join(' ')}`.toLowerCase());
+          if (!matchCat && !matchTech && !matchAI && !matchDesign && !matchGrowth) {
+            return false;
+          }
+        }
+        // Work mode filter
+        if (selectedWorkMode !== 'All' && intern.workMode.toLowerCase() !== selectedWorkMode.toLowerCase()) {
           return false;
         }
-      }
-      return true;
-    }).sort((a, b) => {
-      if (sortBy === 'stipend_desc') {
-        return b.stipendMin - a.stipendMin;
-      }
-      if (sortBy === 'newest') {
-        return a.postedDate === 'Today' ? -1 : 1;
-      }
-      // Default: featured first
-      if (a.featured && !b.featured) return -1;
-      if (!a.featured && b.featured) return 1;
-      return 0;
-    });
-  }, [searchQuery, selectedCategory, selectedWorkMode, selectedDuration, sortBy]);
+        // Duration filter
+        if (selectedDuration !== 'All' && !intern.duration.toLowerCase().includes(selectedDuration.toLowerCase())) {
+          return false;
+        }
+        // Text search
+        if (searchQuery.trim()) {
+          const query = searchQuery.toLowerCase();
+          const matchesTitle = intern.title.toLowerCase().includes(query);
+          const matchesCompany = intern.company.toLowerCase().includes(query);
+          const matchesSkills = intern.skills.some((s) => s.toLowerCase().includes(query));
+          const matchesLocation = intern.location.toLowerCase().includes(query);
+          const matchesCohort = intern.cohort.toLowerCase().includes(query);
+          if (!matchesTitle && !matchesCompany && !matchesSkills && !matchesLocation && !matchesCohort) {
+            return false;
+          }
+        }
+        return true;
+      })
+      .sort((a, b) => {
+        if (sortBy === 'stipend_desc') {
+          return b.stipendMin - a.stipendMin;
+        }
+        if (sortBy === 'newest') {
+          return a.postedDate === 'Today' ? -1 : 1;
+        }
+        if (a.featured && !b.featured) return -1;
+        if (!a.featured && b.featured) return 1;
+        return 0;
+      });
+  }, [liveInternships, searchQuery, selectedCategory, selectedWorkMode, selectedDuration, sortBy]);
 
   const clearFilters = () => {
     setSearchQuery('');
@@ -112,8 +188,9 @@ function InternshipsContent() {
       {/* ── Fixed Floating Skye Navbar ── */}
       <Header
         onOpenJobs={(category) => {
-          if (category && category !== 'all') {
-            router.push(`/jobs?category=${encodeURIComponent(category)}`);
+          const cat = category && category !== 'all' ? category : 'All';
+          if (cat !== 'All') {
+            router.push(`/jobs?category=${encodeURIComponent(cat)}`);
           } else {
             router.push('/jobs');
           }
@@ -144,7 +221,7 @@ function InternshipsContent() {
           boxSizing: 'border-box',
         }}
       >
-        {/* ── Modern Professional Hero Header ── */}
+        {/* ── Hero Header ── */}
         <section
           style={{
             position: 'relative',
@@ -157,32 +234,6 @@ function InternshipsContent() {
             overflow: 'hidden',
           }}
         >
-          {/* Subtle Ambient Background Lighting */}
-          <div
-            style={{
-              position: 'absolute',
-              top: '-60px',
-              right: '-60px',
-              width: '320px',
-              height: '320px',
-              borderRadius: '50%',
-              background: 'radial-gradient(circle, rgba(16, 185, 129, 0.09) 0%, rgba(16, 185, 129, 0) 70%)',
-              pointerEvents: 'none',
-            }}
-          />
-          <div
-            style={{
-              position: 'absolute',
-              bottom: '-80px',
-              left: '20%',
-              width: '260px',
-              height: '260px',
-              borderRadius: '50%',
-              background: 'radial-gradient(circle, rgba(36, 107, 225, 0.06) 0%, rgba(36, 107, 225, 0) 70%)',
-              pointerEvents: 'none',
-            }}
-          />
-
           <div
             style={{
               position: 'relative',
@@ -194,9 +245,7 @@ function InternshipsContent() {
               gap: '28px',
             }}
           >
-            {/* Left Content: Title, Badge, Description & Trust Indicators */}
             <div style={{ flex: '1 1 540px', minWidth: '280px' }}>
-              {/* Live Signal Badge */}
               <div
                 style={{
                   display: 'inline-flex',
@@ -210,7 +259,6 @@ function InternshipsContent() {
                   backdropFilter: 'blur(8px)',
                 }}
               >
-                {/* Pulsing Beacon Dot */}
                 <span
                   style={{
                     width: '8px',
@@ -218,7 +266,6 @@ function InternshipsContent() {
                     borderRadius: '50%',
                     backgroundColor: '#10b981',
                     display: 'inline-block',
-                    animation: 'liveBeacon 2s cubic-bezier(0.4, 0, 0.6, 1) infinite',
                   }}
                 />
                 <span
@@ -230,15 +277,14 @@ function InternshipsContent() {
                     color: '#059669',
                   }}
                 >
-                  Summer &amp; Winter 2026 Cohorts
+                  Live Database Internships
                 </span>
                 <span style={{ width: '3px', height: '3px', borderRadius: '50%', backgroundColor: '#94a3b8' }} />
-                <span style={{ fontSize: '0.82rem', fontWeight: 500, color: '#64748b' }}>
-                  High PPO Conversion • Mentorship Tracks
+                <span style={{ fontSize: '0.82rem', fontWeight: 600, color: '#64748b' }}>
+                  {isLoading ? 'Querying database...' : `${totalDatabaseCount || liveInternships.length} Dynamic Roles Found`}
                 </span>
               </div>
 
-              {/* Main Headline */}
               <h1
                 style={{
                   margin: '0 0 12px',
@@ -250,199 +296,19 @@ function InternshipsContent() {
                   fontFamily: 'system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
                 }}
               >
-                Launch Your Career with{' '}
-                <span
-                  style={{
-                    background: 'linear-gradient(135deg, #059669 0%, #10b981 55%, #0284c7 100%)',
-                    WebkitBackgroundClip: 'text',
-                    WebkitTextFillColor: 'transparent',
-                    display: 'inline-block',
-                  }}
-                >
-                  Premier Internships
-                </span>
+                Launch Your Career with Premier Internships
               </h1>
-
-              {/* Subtitle Description */}
               <p
                 style={{
-                  margin: '0 0 18px',
-                  fontSize: '1.02rem',
-                  color: '#475569',
-                  maxWidth: '620px',
+                  margin: 0,
+                  fontSize: '1rem',
                   lineHeight: 1.6,
-                  fontWeight: 400,
+                  color: '#475569',
+                  maxWidth: '560px',
                 }}
               >
-                Gain hands-on industry experience building production software, training frontier models,
-                and designing modern products with top engineering teams.
+                Direct access to high-impact internships queried dynamically from our verified database with mentorship tracks and PPO conversion.
               </p>
-
-              {/* Trust Value Badges */}
-              <div
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '18px',
-                  flexWrap: 'wrap',
-                  fontSize: '0.82rem',
-                  fontWeight: 500,
-                  color: '#64748b',
-                }}
-              >
-                <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
-                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#10b981" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                    <polyline points="20 6 9 17 4 12" />
-                  </svg>
-                  <span>Guaranteed Paid Stipends</span>
-                </div>
-                <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
-                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#2563eb" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                    <polyline points="20 6 9 17 4 12" />
-                  </svg>
-                  <span>1-on-1 Senior Mentorship</span>
-                </div>
-                <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
-                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#8b5cf6" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                    <polyline points="20 6 9 17 4 12" />
-                  </svg>
-                  <span>Full-Time PPO Pathways</span>
-                </div>
-              </div>
-            </div>
-
-            {/* Right Side: Professional Metric KPI Cards */}
-            <div
-              style={{
-                display: 'flex',
-                gap: '14px',
-                flexWrap: 'wrap',
-                alignItems: 'center',
-                flex: '0 1 auto',
-              }}
-            >
-              {/* Metric 1 */}
-              <div
-                className="hero-stat-card"
-                style={{
-                  backgroundColor: 'rgba(255, 255, 255, 0.95)',
-                  border: '1px solid #e2e8f0',
-                  borderRadius: '18px',
-                  padding: '18px 22px',
-                  minWidth: '136px',
-                  boxShadow: '0 4px 16px rgba(15, 23, 42, 0.03)',
-                  backdropFilter: 'blur(10px)',
-                  position: 'relative',
-                  overflow: 'hidden',
-                }}
-              >
-                <div
-                  style={{
-                    position: 'absolute',
-                    top: 0,
-                    left: 0,
-                    right: 0,
-                    height: '3px',
-                    background: 'linear-gradient(90deg, #10b981, #34d399)',
-                  }}
-                />
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '6px' }}>
-                  <div style={{ fontSize: '0.74rem', fontWeight: 700, color: '#64748b', textTransform: 'uppercase', letterSpacing: '0.06em' }}>
-                    Top Stipend
-                  </div>
-                  <span style={{ fontSize: '0.65rem', fontWeight: 700, color: '#059669', backgroundColor: '#ecfdf5', padding: '2px 6px', borderRadius: '6px' }}>
-                    Monthly
-                  </span>
-                </div>
-                <div style={{ fontSize: '1.75rem', fontWeight: 800, color: '#059669', letterSpacing: '-0.03em', lineHeight: 1.1 }}>
-                  ₹60k/mo
-                </div>
-                <div style={{ fontSize: '0.75rem', color: '#10b981', fontWeight: 600, marginTop: '4px' }}>
-                  ▲ Avg: ₹35k/mo
-                </div>
-              </div>
-
-              {/* Metric 2 */}
-              <div
-                className="hero-stat-card"
-                style={{
-                  backgroundColor: 'rgba(255, 255, 255, 0.95)',
-                  border: '1px solid #e2e8f0',
-                  borderRadius: '18px',
-                  padding: '18px 22px',
-                  minWidth: '136px',
-                  boxShadow: '0 4px 16px rgba(15, 23, 42, 0.03)',
-                  backdropFilter: 'blur(10px)',
-                  position: 'relative',
-                  overflow: 'hidden',
-                }}
-              >
-                <div
-                  style={{
-                    position: 'absolute',
-                    top: 0,
-                    left: 0,
-                    right: 0,
-                    height: '3px',
-                    background: 'linear-gradient(90deg, #2563eb, #38bdf8)',
-                  }}
-                />
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '6px' }}>
-                  <div style={{ fontSize: '0.74rem', fontWeight: 700, color: '#64748b', textTransform: 'uppercase', letterSpacing: '0.06em' }}>
-                    PPO Rate
-                  </div>
-                  <span style={{ fontSize: '0.65rem', fontWeight: 700, color: '#2563eb', backgroundColor: '#eff6ff', padding: '2px 6px', borderRadius: '6px' }}>
-                    Conversion
-                  </span>
-                </div>
-                <div style={{ fontSize: '1.75rem', fontWeight: 800, color: '#2563eb', letterSpacing: '-0.03em', lineHeight: 1.1 }}>
-                  82%
-                </div>
-                <div style={{ fontSize: '0.75rem', color: '#2563eb', fontWeight: 500, marginTop: '4px' }}>
-                  Receive full-time offers
-                </div>
-              </div>
-
-              {/* Metric 3 */}
-              <div
-                className="hero-stat-card"
-                style={{
-                  backgroundColor: 'rgba(255, 255, 255, 0.95)',
-                  border: '1px solid #e2e8f0',
-                  borderRadius: '18px',
-                  padding: '18px 22px',
-                  minWidth: '136px',
-                  boxShadow: '0 4px 16px rgba(15, 23, 42, 0.03)',
-                  backdropFilter: 'blur(10px)',
-                  position: 'relative',
-                  overflow: 'hidden',
-                }}
-              >
-                <div
-                  style={{
-                    position: 'absolute',
-                    top: 0,
-                    left: 0,
-                    right: 0,
-                    height: '3px',
-                    background: 'linear-gradient(90deg, #0f172a, #475569)',
-                  }}
-                />
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '6px' }}>
-                  <div style={{ fontSize: '0.74rem', fontWeight: 700, color: '#64748b', textTransform: 'uppercase', letterSpacing: '0.06em' }}>
-                    Paid Placements
-                  </div>
-                  <span style={{ fontSize: '0.65rem', fontWeight: 700, color: '#0f172a', backgroundColor: '#f1f5f9', padding: '2px 6px', borderRadius: '6px' }}>
-                    Verified
-                  </span>
-                </div>
-                <div style={{ fontSize: '1.75rem', fontWeight: 800, color: '#0f172a', letterSpacing: '-0.03em', lineHeight: 1.1 }}>
-                  100%
-                </div>
-                <div style={{ fontSize: '0.75rem', color: '#64748b', fontWeight: 600, marginTop: '4px' }}>
-                  Zero unpaid roles
-                </div>
-              </div>
             </div>
           </div>
         </section>
@@ -463,7 +329,6 @@ function InternshipsContent() {
         >
           {/* Top Row: Search Input + Sort Dropdown */}
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: '14px', alignItems: 'center', justifyContent: 'space-between' }}>
-            {/* Search Input */}
             <div
               style={{
                 flex: '1 1 320px',
@@ -482,7 +347,7 @@ function InternshipsContent() {
               </svg>
               <input
                 type="text"
-                placeholder="Search internships by role, company, or stack (e.g. React, PyTorch, Go)..."
+                placeholder="Search internship titles, companies, or skills..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 style={{
@@ -504,7 +369,6 @@ function InternshipsContent() {
               )}
             </div>
 
-            {/* Sort Selector & Clear Filters */}
             <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                 <span style={{ fontSize: '0.86rem', color: '#64748b', fontWeight: 500 }}>Sort by:</span>
@@ -523,9 +387,9 @@ function InternshipsContent() {
                     cursor: 'pointer',
                   }}
                 >
-                  <option value="featured">Recommended Tracks</option>
-                  <option value="stipend_desc">Highest Monthly Stipend</option>
-                  <option value="newest">Recently Posted</option>
+                  <option value="featured">Featured & Recommended</option>
+                  <option value="stipend_desc">Highest Stipend</option>
+                  <option value="newest">Recently Added</option>
                 </select>
               </div>
 
@@ -552,7 +416,6 @@ function InternshipsContent() {
 
           {/* Bottom Row: Track Pills + WorkMode + Duration */}
           <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-            {/* Category Pills */}
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', overflowX: 'auto', paddingBottom: '4px' }}>
               <span style={{ fontSize: '0.82rem', fontWeight: 700, color: '#64748b', textTransform: 'uppercase', marginRight: '4px' }}>
                 Track:
@@ -583,9 +446,7 @@ function InternshipsContent() {
               })}
             </div>
 
-            {/* Secondary Row: Work Mode & Duration */}
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: '16px', alignItems: 'center', paddingTop: '4px' }}>
-              {/* Work Mode */}
               <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
                 <span style={{ fontSize: '0.82rem', fontWeight: 600, color: '#64748b' }}>Work Mode:</span>
                 <div style={{ display: 'flex', gap: '4px' }}>
@@ -614,7 +475,6 @@ function InternshipsContent() {
                 </div>
               </div>
 
-              {/* Duration */}
               <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
                 <span style={{ fontSize: '0.82rem', fontWeight: 600, color: '#64748b' }}>Duration:</span>
                 <select
@@ -640,7 +500,6 @@ function InternshipsContent() {
                 </select>
               </div>
 
-              {/* Results count indicator */}
               <div style={{ marginLeft: 'auto', fontSize: '0.86rem', color: '#64748b', fontWeight: 500 }}>
                 Showing <strong style={{ color: '#0f172a' }}>{filteredInternships.length}</strong> active programs
               </div>
@@ -648,8 +507,80 @@ function InternshipsContent() {
           </div>
         </section>
 
-        {/* ── Dynamic Internships Grid ── */}
-        {filteredInternships.length === 0 ? (
+        {/* ── Dynamic Database Internships Grid ── */}
+        {databaseError && !isLoading ? (
+          <div
+            style={{
+              backgroundColor: '#ffffff',
+              borderRadius: '20px',
+              padding: '60px 24px',
+              textAlign: 'center',
+              border: '1px solid #fed7aa',
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'center',
+              gap: '14px',
+            }}
+          >
+            <div style={{ fontSize: '2rem' }}>⚡</div>
+            <h3 style={{ margin: 0, fontSize: '1.25rem', fontWeight: 800, color: '#0f172a' }}>
+              Connecting to Live Database
+            </h3>
+            <p style={{ margin: 0, fontSize: '0.9rem', color: '#64748b', maxWidth: '480px' }}>
+              The live database is connecting. Click below to load dynamic internship programs.
+            </p>
+            <button
+              type="button"
+              onClick={loadInternships}
+              style={{
+                backgroundColor: '#10b981',
+                color: '#ffffff',
+                border: 'none',
+                borderRadius: '12px',
+                padding: '11px 26px',
+                fontSize: '0.92rem',
+                fontWeight: 700,
+                cursor: 'pointer',
+              }}
+            >
+              Retry Database Query
+            </button>
+          </div>
+        ) : isLoading ? (
+          <div
+            style={{
+              backgroundColor: '#ffffff',
+              borderRadius: '20px',
+              padding: '90px 24px',
+              textAlign: 'center',
+              border: '1px solid #e2e8f0',
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: '16px',
+            }}
+          >
+            <div
+              style={{
+                width: '44px',
+                height: '44px',
+                border: '3.5px solid #e2e8f0',
+                borderTopColor: '#10b981',
+                borderRadius: '50%',
+                animation: 'spin 0.8s linear infinite',
+              }}
+            />
+            <div>
+              <div style={{ fontSize: '1.05rem', fontWeight: 750, color: '#0f172a' }}>
+                Querying Live Database...
+              </div>
+              <div style={{ fontSize: '0.84rem', color: '#64748b', marginTop: '4px' }}>
+                Fetching dynamic internship programs from production database
+              </div>
+            </div>
+          </div>
+        ) : filteredInternships.length === 0 ? (
           <div
             style={{
               backgroundColor: '#ffffff',
@@ -664,7 +595,7 @@ function InternshipsContent() {
               No internships matching your active filters
             </h3>
             <p style={{ margin: '0 0 20px', color: '#64748b', fontSize: '0.96rem' }}>
-              Try clearing duration filters or selecting 'All' tracks to see all open internship cohorts.
+              Try clearing duration filters or selecting 'All' tracks.
             </p>
             <button
               onClick={clearFilters}
@@ -709,7 +640,7 @@ function InternshipsContent() {
 
 export default function InternshipsPage() {
   return (
-    <Suspense fallback={<div style={{ padding: '100px', textAlign: 'center' }}>Loading Internships...</div>}>
+    <Suspense fallback={<div style={{ padding: '100px', textAlign: 'center' }}>Loading Dynamic Internships...</div>}>
       <InternshipsContent />
     </Suspense>
   );

@@ -78,32 +78,31 @@ export default function VibrantHomepage({ onReplayIntro, showNavbar = true }: Vi
   const TechCareerLogo = ({ color = '#ff7700', text = 'SKYE CAREERS' }: { color?: string; text?: string }) => (
     <div
       onClick={() => router.push('/jobs')}
-      style={{ display: 'flex', alignItems: 'center', gap: '8px', userSelect: 'none', cursor: 'pointer' }}
+      style={{ display: 'flex', alignItems: 'center', gap: '9px', userSelect: 'none', cursor: 'pointer' }}
     >
       <div
         style={{
           width: '32px',
           height: '32px',
           borderRadius: '10px',
-          background: color,
+          background: 'linear-gradient(135deg, #ff7700 0%, #ea580c 100%)',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
-          border: '2px solid #000000',
-          boxShadow: '2px 2px 0px #000000',
+          boxShadow: '0 4px 12px rgba(255, 119, 0, 0.35)',
           color: '#ffffff',
           fontWeight: 900,
-          fontSize: '1rem',
+          fontSize: '0.95rem',
         }}
       >
         ⚡
       </div>
       <span
         style={{
-          fontWeight: 900,
-          fontSize: '1.2rem',
+          fontWeight: 800,
+          fontSize: '1.15rem',
           letterSpacing: '-0.03em',
-          color: '#000000',
+          color: '#0f172a',
         }}
       >
         {text}
@@ -113,22 +112,23 @@ export default function VibrantHomepage({ onReplayIntro, showNavbar = true }: Vi
 
   const QiwiLogo = TechCareerLogo;
 
-  // Pixel Badge Helper
+  // Modern Tag Helper
   const PixelBadge = ({ text = 'TECH' }: { text?: string }) => (
     <div
       style={{
-        background: '#ffffff',
-        border: '2.5px solid #000000',
-        borderRadius: '6px',
-        padding: '3px 8px',
+        background: 'rgba(255, 255, 255, 0.22)',
+        backdropFilter: 'blur(8px)',
+        border: '1px solid rgba(255, 255, 255, 0.35)',
+        borderRadius: '8px',
+        padding: '3px 9px',
         display: 'inline-flex',
         alignItems: 'center',
         justifyContent: 'center',
-        boxShadow: '2px 2px 0px #000000',
-        fontWeight: 900,
-        fontFamily: 'monospace',
-        fontSize: '0.8rem',
-        color: '#000000',
+        fontWeight: 800,
+        fontFamily: 'ui-monospace, SFMono-Regular, monospace',
+        fontSize: '0.75rem',
+        color: '#ffffff',
+        letterSpacing: '0.04em',
       }}
     >
       [{text}]
@@ -143,36 +143,60 @@ export default function VibrantHomepage({ onReplayIntro, showNavbar = true }: Vi
   const CardPurple = () => (
     <div
       style={{
-        width: '320px',
+        width: '330px',
         height: '346px',
-        background: '#7c3aed',
-        borderRadius: '32px',
+        background: 'linear-gradient(145deg, #6366f1 0%, #4f46e5 50%, #4338ca 100%)',
+        borderRadius: '26px',
         padding: '22px 20px',
         position: 'relative',
         display: 'flex',
         flexDirection: 'column',
         justifyContent: 'space-between',
         flexShrink: 0,
-        boxShadow: '0 20px 45px rgba(0, 0, 0, 0.15)',
-        border: '3px solid #000000',
+        boxShadow: '0 20px 45px -12px rgba(79, 70, 229, 0.35), 0 4px 16px rgba(15, 23, 42, 0.06), inset 0 1px 1px rgba(255, 255, 255, 0.3)',
+        border: '1px solid rgba(255, 255, 255, 0.22)',
         overflow: 'hidden',
         userSelect: 'none',
+        transition: 'transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s cubic-bezier(0.16, 1, 0.3, 1)',
+      }}
+      onMouseEnter={(e) => {
+        e.currentTarget.style.transform = 'translateY(-3px)';
+        e.currentTarget.style.boxShadow = '0 26px 50px -12px rgba(79, 70, 229, 0.45), 0 6px 20px rgba(15, 23, 42, 0.08), inset 0 1px 1px rgba(255, 255, 255, 0.4)';
+      }}
+      onMouseLeave={(e) => {
+        e.currentTarget.style.transform = 'translateY(0)';
+        e.currentTarget.style.boxShadow = '0 20px 45px -12px rgba(79, 70, 229, 0.35), 0 4px 16px rgba(15, 23, 42, 0.06), inset 0 1px 1px rgba(255, 255, 255, 0.3)';
       }}
     >
+      {/* Decorative ambient glow */}
+      <div
+        style={{
+          position: 'absolute',
+          top: '-40px',
+          right: '-40px',
+          width: '180px',
+          height: '180px',
+          borderRadius: '50%',
+          background: 'radial-gradient(circle, rgba(255, 255, 255, 0.16) 0%, transparent 70%)',
+          pointerEvents: 'none',
+        }}
+      />
+
       {/* Top stickers */}
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', position: 'relative', zIndex: 1 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <span style={{ fontSize: '1.6rem', filter: 'drop-shadow(1px 2px 0px rgba(0,0,0,0.3))' }}>💎</span>
+          <span style={{ fontSize: '1.4rem' }}>💎</span>
           <div
             style={{
-              background: '#ffffff',
+              background: 'rgba(255, 255, 255, 0.2)',
+              backdropFilter: 'blur(10px)',
               borderRadius: '999px',
-              border: '2px solid #000000',
+              border: '1px solid rgba(255, 255, 255, 0.35)',
               padding: '4px 12px',
               fontSize: '0.72rem',
-              fontWeight: 900,
-              color: '#000000',
-              boxShadow: '2px 2px 0px #000000',
+              fontWeight: 800,
+              color: '#ffffff',
+              letterSpacing: '0.04em',
             }}
           >
             TOP TIER TECH
@@ -180,13 +204,14 @@ export default function VibrantHomepage({ onReplayIntro, showNavbar = true }: Vi
         </div>
         <div
           style={{
-            background: '#ffdd00',
-            border: '2px solid #000000',
-            borderRadius: '8px',
-            padding: '3px 8px',
-            fontSize: '0.7rem',
-            fontWeight: 900,
-            boxShadow: '2px 2px 0px #000000',
+            background: 'linear-gradient(135deg, #fef08a 0%, #fde047 100%)',
+            border: '1px solid rgba(234, 179, 8, 0.4)',
+            borderRadius: '999px',
+            padding: '4px 10px',
+            fontSize: '0.72rem',
+            fontWeight: 800,
+            color: '#854d0e',
+            boxShadow: '0 2px 8px rgba(234, 179, 8, 0.25)',
           }}
         >
           ₹50+ LPA
@@ -198,15 +223,23 @@ export default function VibrantHomepage({ onReplayIntro, showNavbar = true }: Vi
         onClick={() => router.push('/jobs/job-2')}
         style={{
           background: '#ffffff',
-          borderRadius: '20px',
-          border: '2.5px solid #000000',
-          padding: '14px',
-          boxShadow: '3px 3px 0px #000000',
+          borderRadius: '18px',
+          border: '1px solid rgba(255, 255, 255, 0.9)',
+          padding: '16px',
+          boxShadow: '0 12px 28px -6px rgba(15, 23, 42, 0.14), 0 2px 6px rgba(15, 23, 42, 0.04)',
           cursor: 'pointer',
-          transition: 'transform 0.15s ease',
+          transition: 'transform 0.18s ease, box-shadow 0.18s ease',
+          position: 'relative',
+          zIndex: 1,
         }}
-        onMouseEnter={(e) => (e.currentTarget.style.transform = 'translateY(-2px)')}
-        onMouseLeave={(e) => (e.currentTarget.style.transform = 'translateY(0)')}
+        onMouseEnter={(e) => {
+          e.currentTarget.style.transform = 'translateY(-2px)';
+          e.currentTarget.style.boxShadow = '0 16px 32px -6px rgba(15, 23, 42, 0.18)';
+        }}
+        onMouseLeave={(e) => {
+          e.currentTarget.style.transform = 'translateY(0)';
+          e.currentTarget.style.boxShadow = '0 12px 28px -6px rgba(15, 23, 42, 0.14), 0 2px 6px rgba(15, 23, 42, 0.04)';
+        }}
       >
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
@@ -214,7 +247,7 @@ export default function VibrantHomepage({ onReplayIntro, showNavbar = true }: Vi
               style={{
                 width: '26px',
                 height: '26px',
-                borderRadius: '6px',
+                borderRadius: '7px',
                 background: '#0052CC',
                 color: '#ffffff',
                 fontWeight: 900,
@@ -222,11 +255,12 @@ export default function VibrantHomepage({ onReplayIntro, showNavbar = true }: Vi
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
+                boxShadow: '0 2px 6px rgba(0, 82, 204, 0.3)',
               }}
             >
               A
             </div>
-            <span style={{ fontWeight: 800, fontSize: '0.85rem', color: '#0f172a' }}>Atlassian</span>
+            <span style={{ fontWeight: 800, fontSize: '0.86rem', color: '#0f172a' }}>Atlassian</span>
           </div>
           <span
             style={{
@@ -234,7 +268,7 @@ export default function VibrantHomepage({ onReplayIntro, showNavbar = true }: Vi
               color: '#059669',
               fontSize: '0.65rem',
               fontWeight: 800,
-              padding: '2px 6px',
+              padding: '2px 8px',
               borderRadius: '999px',
               border: '1px solid #a7f3d0',
             }}
@@ -243,11 +277,11 @@ export default function VibrantHomepage({ onReplayIntro, showNavbar = true }: Vi
           </span>
         </div>
 
-        <h4 style={{ margin: '0 0 6px 0', fontSize: '0.92rem', fontWeight: 900, color: '#000000', lineHeight: 1.25 }}>
+        <h4 style={{ margin: '0 0 6px 0', fontSize: '0.92rem', fontWeight: 800, color: '#0f172a', lineHeight: 1.3 }}>
           Staff Distributed Systems Engineer
         </h4>
 
-        <div style={{ fontSize: '0.82rem', fontWeight: 900, color: '#ff7700', marginBottom: '8px' }}>
+        <div style={{ fontSize: '0.85rem', fontWeight: 800, color: '#ea580c', marginBottom: '10px' }}>
           ₹48,00,000 - ₹65,00,000 / yr
         </div>
 
@@ -259,8 +293,8 @@ export default function VibrantHomepage({ onReplayIntro, showNavbar = true }: Vi
                 fontSize: '0.62rem',
                 fontWeight: 700,
                 background: '#f1f5f9',
-                border: '1px solid #cbd5e1',
-                padding: '2px 6px',
+                border: '1px solid #e2e8f0',
+                padding: '2px 7px',
                 borderRadius: '6px',
                 color: '#334155',
               }}
@@ -272,12 +306,13 @@ export default function VibrantHomepage({ onReplayIntro, showNavbar = true }: Vi
       </div>
 
       {/* Bottom CTA / Metric */}
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', position: 'relative', zIndex: 1 }}>
         <div>
-          <div style={{ fontSize: '0.7rem', fontWeight: 800, color: '#ffffff', opacity: 0.9 }}>
-            ● 240+ PLACED THIS MONTH
+          <div style={{ fontSize: '0.72rem', fontWeight: 800, color: '#ffffff', display: 'flex', alignItems: 'center', gap: '6px' }}>
+            <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: '#34d399', display: 'inline-block', boxShadow: '0 0 8px #34d399' }} />
+            240+ PLACED THIS MONTH
           </div>
-          <div style={{ fontSize: '0.62rem', color: 'rgba(255,255,255,0.7)', fontWeight: 600 }}>
+          <div style={{ fontSize: '0.64rem', color: 'rgba(255, 255, 255, 0.75)', fontWeight: 500, marginTop: '2px' }}>
             Frontier AI & Cloud Infra
           </div>
         </div>
@@ -285,15 +320,24 @@ export default function VibrantHomepage({ onReplayIntro, showNavbar = true }: Vi
         <button
           onClick={() => router.push('/jobs')}
           style={{
-            background: '#ff7700',
-            color: '#ffffff',
-            border: '2px solid #000000',
+            background: '#ffffff',
+            color: '#4338ca',
+            border: 'none',
             borderRadius: '10px',
-            padding: '6px 12px',
+            padding: '7px 14px',
             fontSize: '0.75rem',
             fontWeight: 800,
             cursor: 'pointer',
-            boxShadow: '2px 2px 0px #000000',
+            boxShadow: '0 4px 12px rgba(0, 0, 0, 0.15)',
+            transition: 'all 0.18s ease',
+          }}
+          onMouseEnter={(e) => {
+            e.currentTarget.style.backgroundColor = '#f8fafc';
+            e.currentTarget.style.transform = 'translateY(-1px)';
+          }}
+          onMouseLeave={(e) => {
+            e.currentTarget.style.backgroundColor = '#ffffff';
+            e.currentTarget.style.transform = 'translateY(0)';
           }}
         >
           View Roles →
@@ -308,19 +352,28 @@ export default function VibrantHomepage({ onReplayIntro, showNavbar = true }: Vi
   const CardHero = () => (
     <div
       style={{
-        width: '702px',
+        width: '740px',
         height: '346px',
         background: '#ffffff',
-        borderRadius: '32px',
-        padding: '18px 22px 18px 24px',
+        borderRadius: '26px',
+        padding: '20px 24px',
         position: 'relative',
         display: 'flex',
         flexDirection: 'column',
         justifyContent: 'space-between',
         flexShrink: 0,
-        boxShadow: '0 20px 45px rgba(0, 0, 0, 0.12)',
-        border: '3px solid #000000',
+        boxShadow: '0 20px 45px -12px rgba(15, 23, 42, 0.08), 0 2px 8px rgba(15, 23, 42, 0.02)',
+        border: '1px solid rgba(226, 232, 240, 0.85)',
         overflow: 'hidden',
+        transition: 'transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s cubic-bezier(0.16, 1, 0.3, 1)',
+      }}
+      onMouseEnter={(e) => {
+        e.currentTarget.style.transform = 'translateY(-3px)';
+        e.currentTarget.style.boxShadow = '0 25px 50px -12px rgba(15, 23, 42, 0.12), 0 4px 12px rgba(15, 23, 42, 0.04)';
+      }}
+      onMouseLeave={(e) => {
+        e.currentTarget.style.transform = 'translateY(0)';
+        e.currentTarget.style.boxShadow = '0 20px 45px -12px rgba(15, 23, 42, 0.08), 0 2px 8px rgba(15, 23, 42, 0.02)';
       }}
     >
       {/* Top Navbar */}
@@ -330,47 +383,65 @@ export default function VibrantHomepage({ onReplayIntro, showNavbar = true }: Vi
           alignItems: 'center',
           justifyContent: 'space-between',
           width: '100%',
+          gap: '20px',
         }}
       >
-        <TechCareerLogo color="#ff7700" text="SKYE CAREERS" />
+        <div style={{ flexShrink: 0 }}>
+          <TechCareerLogo color="#ff7700" text="SKYE CAREERS" />
+        </div>
 
         {/* English Nav links */}
         <div
           style={{
             display: 'flex',
             alignItems: 'center',
-            gap: '14px',
-            fontSize: '0.78rem',
+            gap: '12px',
+            fontSize: '0.76rem',
             fontWeight: 700,
-            color: '#334155',
+            color: '#475569',
+            flexShrink: 0,
           }}
         >
-          <span style={{ cursor: 'pointer' }} onClick={() => router.push('/jobs?category=Engineering%20%26%20Tech')}>Engineering</span>
-          <span style={{ cursor: 'pointer' }} onClick={() => router.push('/jobs?category=AI%20%26%20Data%20Science')}>AI & Data</span>
-          <span style={{ cursor: 'pointer' }} onClick={() => router.push('/jobs?category=Product%20%26%20Design')}>Product</span>
-          <span style={{ cursor: 'pointer' }} onClick={() => router.push('/internships')}>Freshers</span>
-          <span style={{ cursor: 'pointer' }} onClick={() => router.push('/jobs')}>Remote</span>
+          <span style={{ cursor: 'pointer', transition: 'color 0.15s ease' }} onMouseEnter={(e) => (e.currentTarget.style.color = '#ff7700')} onMouseLeave={(e) => (e.currentTarget.style.color = '#475569')} onClick={() => router.push('/jobs?category=Engineering%20%26%20Tech')}>Engineering</span>
+          <span style={{ cursor: 'pointer', transition: 'color 0.15s ease' }} onMouseEnter={(e) => (e.currentTarget.style.color = '#ff7700')} onMouseLeave={(e) => (e.currentTarget.style.color = '#475569')} onClick={() => router.push('/jobs?category=AI%20%26%20Data%20Science')}>AI & Data</span>
+          <span style={{ cursor: 'pointer', transition: 'color 0.15s ease' }} onMouseEnter={(e) => (e.currentTarget.style.color = '#ff7700')} onMouseLeave={(e) => (e.currentTarget.style.color = '#475569')} onClick={() => router.push('/jobs?category=Product%20%26%20Design')}>Product</span>
+          <span style={{ cursor: 'pointer', transition: 'color 0.15s ease' }} onMouseEnter={(e) => (e.currentTarget.style.color = '#ff7700')} onMouseLeave={(e) => (e.currentTarget.style.color = '#475569')} onClick={() => router.push('/internships')}>Freshers</span>
+          <span style={{ cursor: 'pointer', transition: 'color 0.15s ease' }} onMouseEnter={(e) => (e.currentTarget.style.color = '#ff7700')} onMouseLeave={(e) => (e.currentTarget.style.color = '#475569')} onClick={() => router.push('/jobs')}>Remote</span>
         </div>
 
-        {/* Action button */}
+        {/* Action button with explicit gap & no-wrap */}
         <button
+          type="button"
           onClick={() => router.push('/jobs')}
           style={{
-            background: '#ff7700',
+            background: 'linear-gradient(135deg, #ff7700 0%, #ea580c 100%)',
             color: '#ffffff',
-            border: '2px solid #000000',
-            borderRadius: '10px',
-            padding: '7px 16px',
+            border: 'none',
+            borderRadius: '999px',
+            padding: '6px 14px',
             fontWeight: 800,
-            fontSize: '0.78rem',
+            fontSize: '0.75rem',
             cursor: 'pointer',
-            boxShadow: '2px 2px 0px #000000',
-            transition: 'transform 0.15s ease',
+            boxShadow: '0 3px 10px rgba(255, 119, 0, 0.28)',
+            transition: 'transform 0.15s ease, box-shadow 0.15s ease',
+            whiteSpace: 'nowrap',
+            flexShrink: 0,
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: '6px',
+            marginLeft: '14px',
           }}
-          onMouseDown={(e) => (e.currentTarget.style.transform = 'translate(1px, 1px)')}
-          onMouseUp={(e) => (e.currentTarget.style.transform = 'translate(0, 0)')}
+          onMouseEnter={(e) => {
+            e.currentTarget.style.transform = 'translateY(-1px)';
+            e.currentTarget.style.boxShadow = '0 6px 16px rgba(255, 119, 0, 0.35)';
+          }}
+          onMouseLeave={(e) => {
+            e.currentTarget.style.transform = 'translateY(0)';
+            e.currentTarget.style.boxShadow = '0 3px 10px rgba(255, 119, 0, 0.28)';
+          }}
         >
-          Explore 500+ Jobs →
+          <span>Explore 500+ Jobs</span>
+          <span>→</span>
         </button>
       </div>
 
@@ -381,13 +452,14 @@ export default function VibrantHomepage({ onReplayIntro, showNavbar = true }: Vi
           alignItems: 'center',
           justifyContent: 'space-between',
           height: '100%',
-          gap: '18px',
+          gap: '20px',
+          marginTop: '8px',
         }}
       >
         {/* Left Column Text */}
         <div
           style={{
-            maxWidth: '305px',
+            maxWidth: '315px',
             display: 'flex',
             flexDirection: 'column',
             gap: '10px',
@@ -397,14 +469,16 @@ export default function VibrantHomepage({ onReplayIntro, showNavbar = true }: Vi
           <div style={{ display: 'inline-flex', alignSelf: 'flex-start' }}>
             <span
               style={{
-                background: '#fffae5',
-                color: '#b45309',
-                border: '1.5px solid #000000',
+                background: '#fff7ed',
+                color: '#ea580c',
+                border: '1px solid #ffedd5',
                 padding: '3px 10px',
                 borderRadius: '999px',
                 fontSize: '0.68rem',
-                fontWeight: 900,
-                boxShadow: '1.5px 1.5px 0px #000000',
+                fontWeight: 800,
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '5px',
               }}
             >
               🚀 1,200+ TECH OPENINGS
@@ -413,11 +487,11 @@ export default function VibrantHomepage({ onReplayIntro, showNavbar = true }: Vi
 
           <h1
             style={{
-              fontSize: '1.85rem',
+              fontSize: '1.75rem',
               fontWeight: 900,
-              lineHeight: 1.05,
+              lineHeight: 1.12,
               letterSpacing: '-0.03em',
-              color: '#000000',
+              color: '#0f172a',
               textTransform: 'uppercase',
               margin: 0,
             }}
@@ -428,8 +502,8 @@ export default function VibrantHomepage({ onReplayIntro, showNavbar = true }: Vi
           <p
             style={{
               fontSize: '0.74rem',
-              lineHeight: 1.4,
-              color: '#475569',
+              lineHeight: 1.45,
+              color: '#64748b',
               fontWeight: 500,
               margin: 0,
             }}
@@ -439,13 +513,13 @@ export default function VibrantHomepage({ onReplayIntro, showNavbar = true }: Vi
 
           {/* Hiring company tags */}
           <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
-            <span style={{ fontSize: '0.66rem', fontWeight: 800, background: '#f1f5f9', border: '1px solid #cbd5e1', padding: '2px 8px', borderRadius: '6px' }}>
+            <span style={{ fontSize: '0.66rem', fontWeight: 700, background: '#f8fafc', border: '1px solid #e2e8f0', color: '#334155', padding: '2px 8px', borderRadius: '6px' }}>
               Google • 42 Roles
             </span>
-            <span style={{ fontSize: '0.66rem', fontWeight: 800, background: '#f1f5f9', border: '1px solid #cbd5e1', padding: '2px 8px', borderRadius: '6px' }}>
+            <span style={{ fontSize: '0.66rem', fontWeight: 700, background: '#f8fafc', border: '1px solid #e2e8f0', color: '#334155', padding: '2px 8px', borderRadius: '6px' }}>
               Stripe • 19 Roles
             </span>
-            <span style={{ fontSize: '0.66rem', fontWeight: 800, background: '#f1f5f9', border: '1px solid #cbd5e1', padding: '2px 8px', borderRadius: '6px' }}>
+            <span style={{ fontSize: '0.66rem', fontWeight: 700, background: '#f8fafc', border: '1px solid #e2e8f0', color: '#334155', padding: '2px 8px', borderRadius: '6px' }}>
               OpenAI • 14 Roles
             </span>
           </div>
@@ -454,19 +528,19 @@ export default function VibrantHomepage({ onReplayIntro, showNavbar = true }: Vi
             <button
               onClick={() => router.push('/jobs')}
               style={{
-                background: '#ff7700',
+                background: 'linear-gradient(135deg, #ff7700 0%, #ea580c 100%)',
                 color: '#ffffff',
-                border: '2px solid #000000',
+                border: 'none',
                 borderRadius: '10px',
                 padding: '8px 18px',
                 fontWeight: 800,
                 fontSize: '0.78rem',
                 cursor: 'pointer',
-                boxShadow: '2px 2px 0px #000000',
-                transition: 'transform 0.15s ease',
+                boxShadow: '0 4px 12px rgba(255, 119, 0, 0.28)',
+                transition: 'all 0.15s ease',
               }}
-              onMouseDown={(e) => (e.currentTarget.style.transform = 'translate(1px, 1px)')}
-              onMouseUp={(e) => (e.currentTarget.style.transform = 'translate(0, 0)')}
+              onMouseEnter={(e) => (e.currentTarget.style.transform = 'translateY(-1px)')}
+              onMouseLeave={(e) => (e.currentTarget.style.transform = 'translateY(0)')}
             >
               Browse Jobs ↗
             </button>
@@ -474,14 +548,23 @@ export default function VibrantHomepage({ onReplayIntro, showNavbar = true }: Vi
               onClick={() => router.push('/jobs?category=Engineering%20%26%20Tech')}
               style={{
                 background: '#ffffff',
-                color: '#000000',
-                border: '2px solid #000000',
+                color: '#334155',
+                border: '1px solid #cbd5e1',
                 borderRadius: '10px',
                 padding: '8px 14px',
                 fontWeight: 800,
                 fontSize: '0.78rem',
                 cursor: 'pointer',
-                boxShadow: '2px 2px 0px #000000',
+                boxShadow: '0 2px 6px rgba(15, 23, 42, 0.04)',
+                transition: 'all 0.15s ease',
+              }}
+              onMouseEnter={(e) => {
+                e.currentTarget.style.backgroundColor = '#f8fafc';
+                e.currentTarget.style.borderColor = '#94a3b8';
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.backgroundColor = '#ffffff';
+                e.currentTarget.style.borderColor = '#cbd5e1';
               }}
             >
               Top Companies
@@ -506,15 +589,23 @@ export default function VibrantHomepage({ onReplayIntro, showNavbar = true }: Vi
             onClick={() => router.push('/jobs/job-1')}
             style={{
               background: '#ffffff',
-              borderRadius: '18px',
-              border: '2.5px solid #000000',
-              padding: '12px 14px',
-              boxShadow: '3px 3px 0px #000000',
+              borderRadius: '16px',
+              border: '1px solid #e2e8f0',
+              padding: '14px 16px',
+              boxShadow: '0 6px 18px rgba(15, 23, 42, 0.04)',
               cursor: 'pointer',
-              transition: 'transform 0.15s ease',
+              transition: 'all 0.18s ease',
             }}
-            onMouseEnter={(e) => (e.currentTarget.style.transform = 'translateY(-2px)')}
-            onMouseLeave={(e) => (e.currentTarget.style.transform = 'translateY(0)')}
+            onMouseEnter={(e) => {
+              e.currentTarget.style.transform = 'translateY(-2px)';
+              e.currentTarget.style.boxShadow = '0 10px 24px -4px rgba(15, 23, 42, 0.1)';
+              e.currentTarget.style.borderColor = '#93c5fd';
+            }}
+            onMouseLeave={(e) => {
+              e.currentTarget.style.transform = 'translateY(0)';
+              e.currentTarget.style.boxShadow = '0 6px 18px rgba(15, 23, 42, 0.04)';
+              e.currentTarget.style.borderColor = '#e2e8f0';
+            }}
           >
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '6px' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
@@ -541,24 +632,24 @@ export default function VibrantHomepage({ onReplayIntro, showNavbar = true }: Vi
                   background: '#ecfdf5',
                   color: '#059669',
                   border: '1px solid #a7f3d0',
-                  padding: '2px 6px',
+                  padding: '2px 8px',
                   borderRadius: '999px',
                   fontSize: '0.62rem',
-                  fontWeight: 900,
+                  fontWeight: 800,
                 }}
               >
                 HIRING NOW
               </span>
             </div>
 
-            <h4 style={{ margin: '0 0 4px 0', fontSize: '0.88rem', fontWeight: 900, color: '#000000' }}>
+            <h4 style={{ margin: '0 0 4px 0', fontSize: '0.88rem', fontWeight: 800, color: '#0f172a' }}>
               Senior Frontend Architect
             </h4>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-              <span style={{ fontSize: '0.8rem', fontWeight: 900, color: '#ff7700' }}>
+              <span style={{ fontSize: '0.82rem', fontWeight: 800, color: '#ea580c' }}>
                 ₹32,00,000 - ₹45,00,000 / yr
               </span>
-              <span style={{ fontSize: '0.68rem', fontWeight: 700, color: '#64748b' }}>
+              <span style={{ fontSize: '0.68rem', fontWeight: 600, color: '#64748b' }}>
                 Hybrid • Bengaluru
               </span>
             </div>
@@ -569,15 +660,23 @@ export default function VibrantHomepage({ onReplayIntro, showNavbar = true }: Vi
             onClick={() => router.push('/jobs/job-2')}
             style={{
               background: '#f8fafc',
-              borderRadius: '18px',
-              border: '2.5px solid #000000',
-              padding: '12px 14px',
-              boxShadow: '3px 3px 0px #000000',
+              borderRadius: '16px',
+              border: '1px solid #e2e8f0',
+              padding: '14px 16px',
+              boxShadow: '0 6px 18px rgba(15, 23, 42, 0.03)',
               cursor: 'pointer',
-              transition: 'transform 0.15s ease',
+              transition: 'all 0.18s ease',
             }}
-            onMouseEnter={(e) => (e.currentTarget.style.transform = 'translateY(-2px)')}
-            onMouseLeave={(e) => (e.currentTarget.style.transform = 'translateY(0)')}
+            onMouseEnter={(e) => {
+              e.currentTarget.style.transform = 'translateY(-2px)';
+              e.currentTarget.style.boxShadow = '0 10px 24px -4px rgba(15, 23, 42, 0.1)';
+              e.currentTarget.style.borderColor = '#c7d2fe';
+            }}
+            onMouseLeave={(e) => {
+              e.currentTarget.style.transform = 'translateY(0)';
+              e.currentTarget.style.boxShadow = '0 6px 18px rgba(15, 23, 42, 0.03)';
+              e.currentTarget.style.borderColor = '#e2e8f0';
+            }}
           >
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '6px' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
@@ -604,24 +703,24 @@ export default function VibrantHomepage({ onReplayIntro, showNavbar = true }: Vi
                   background: '#fef3c7',
                   color: '#b45309',
                   border: '1px solid #fde68a',
-                  padding: '2px 6px',
+                  padding: '2px 8px',
                   borderRadius: '999px',
                   fontSize: '0.62rem',
-                  fontWeight: 900,
+                  fontWeight: 800,
                 }}
               >
                 🔥 TOP 1% PAY
               </span>
             </div>
 
-            <h4 style={{ margin: '0 0 4px 0', fontSize: '0.88rem', fontWeight: 900, color: '#000000' }}>
+            <h4 style={{ margin: '0 0 4px 0', fontSize: '0.88rem', fontWeight: 800, color: '#0f172a' }}>
               Staff Distributed Systems Engineer
             </h4>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-              <span style={{ fontSize: '0.8rem', fontWeight: 900, color: '#ff7700' }}>
+              <span style={{ fontSize: '0.82rem', fontWeight: 800, color: '#ea580c' }}>
                 ₹48,00,000 - ₹65,00,000 / yr
               </span>
-              <span style={{ fontSize: '0.68rem', fontWeight: 700, color: '#64748b' }}>
+              <span style={{ fontSize: '0.68rem', fontWeight: 600, color: '#64748b' }}>
                 100% Remote
               </span>
             </div>
@@ -637,27 +736,36 @@ export default function VibrantHomepage({ onReplayIntro, showNavbar = true }: Vi
   const CardOutline = () => (
     <div
       style={{
-        width: '320px',
+        width: '330px',
         height: '346px',
         background: '#ffffff',
-        borderRadius: '32px',
+        borderRadius: '26px',
         padding: '20px 22px',
         position: 'relative',
         display: 'flex',
         flexDirection: 'column',
         justifyContent: 'space-between',
         flexShrink: 0,
-        boxShadow: '0 20px 45px rgba(0, 0, 0, 0.12)',
-        border: '3px solid #000000',
+        boxShadow: '0 20px 45px -12px rgba(15, 23, 42, 0.08), 0 2px 8px rgba(15, 23, 42, 0.02)',
+        border: '1px solid rgba(226, 232, 240, 0.85)',
         overflow: 'hidden',
         userSelect: 'none',
+        transition: 'transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s cubic-bezier(0.16, 1, 0.3, 1)',
+      }}
+      onMouseEnter={(e) => {
+        e.currentTarget.style.transform = 'translateY(-3px)';
+        e.currentTarget.style.boxShadow = '0 25px 50px -12px rgba(15, 23, 42, 0.12), 0 4px 12px rgba(15, 23, 42, 0.04)';
+      }}
+      onMouseLeave={(e) => {
+        e.currentTarget.style.transform = 'translateY(0)';
+        e.currentTarget.style.boxShadow = '0 20px 45px -12px rgba(15, 23, 42, 0.08), 0 2px 8px rgba(15, 23, 42, 0.02)';
       }}
     >
       {/* Top Header */}
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-          <span style={{ fontSize: '1.2rem' }}>⭐</span>
-          <span style={{ fontWeight: 900, fontSize: '0.78rem', color: '#000000' }}>
+          <span style={{ fontSize: '1.1rem' }}>⭐</span>
+          <span style={{ fontWeight: 800, fontSize: '0.78rem', color: '#0f172a', letterSpacing: '0.02em' }}>
             TOP TECH LEADERS
           </span>
         </div>
@@ -665,30 +773,39 @@ export default function VibrantHomepage({ onReplayIntro, showNavbar = true }: Vi
           style={{
             background: '#ecfdf5',
             color: '#059669',
-            border: '1.5px solid #000000',
+            border: '1px solid #a7f3d0',
             borderRadius: '999px',
             fontSize: '0.62rem',
-            fontWeight: 900,
+            fontWeight: 800,
             padding: '2px 8px',
-            boxShadow: '1.5px 1.5px 0px #000000',
           }}
         >
           ACTIVE NOW
         </span>
       </div>
 
-      {/* Outlined / Bold Title */}
+      {/* Bold Modern Title */}
       <div>
-        <div className="text-outline-thick" style={{ fontSize: '2.1rem', fontWeight: 900, lineHeight: 1 }}>
+        <div
+          style={{
+            fontSize: '2rem',
+            fontWeight: 900,
+            lineHeight: 1,
+            letterSpacing: '-0.03em',
+            background: 'linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%)',
+            WebkitBackgroundClip: 'text',
+            WebkitTextFillColor: 'transparent',
+          }}
+        >
           TECH GIANTS
         </div>
-        <div style={{ fontSize: '0.72rem', fontWeight: 700, color: '#64748b', marginTop: '3px' }}>
+        <div style={{ fontSize: '0.72rem', fontWeight: 600, color: '#64748b', marginTop: '4px' }}>
           Direct hiring for SDE, AI & Product roles
         </div>
       </div>
 
       {/* 4 Company Spotlight Rows */}
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '7px' }}>
         {[
           { name: 'Google', roles: '38 Openings', pay: '₹35 - ₹65 LPA', color: '#4285F4', initial: 'G' },
           { name: 'Microsoft', roles: '52 Openings', pay: '₹30 - ₹55 LPA', color: '#00A4EF', initial: 'M' },
@@ -702,22 +819,30 @@ export default function VibrantHomepage({ onReplayIntro, showNavbar = true }: Vi
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'space-between',
-              padding: '6px 10px',
+              padding: '7px 10px',
               borderRadius: '12px',
-              border: '1.5px solid #000000',
+              border: '1px solid #e2e8f0',
               background: '#f8fafc',
               cursor: 'pointer',
-              transition: 'transform 0.15s ease',
+              transition: 'all 0.15s ease',
             }}
-            onMouseEnter={(e) => (e.currentTarget.style.transform = 'translateX(2px)')}
-            onMouseLeave={(e) => (e.currentTarget.style.transform = 'translateX(0)')}
+            onMouseEnter={(e) => {
+              e.currentTarget.style.transform = 'translateX(3px)';
+              e.currentTarget.style.background = '#f1f5f9';
+              e.currentTarget.style.borderColor = '#cbd5e1';
+            }}
+            onMouseLeave={(e) => {
+              e.currentTarget.style.transform = 'translateX(0)';
+              e.currentTarget.style.background = '#f8fafc';
+              e.currentTarget.style.borderColor = '#e2e8f0';
+            }}
           >
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
               <div
                 style={{
-                  width: '20px',
-                  height: '20px',
-                  borderRadius: '5px',
+                  width: '22px',
+                  height: '22px',
+                  borderRadius: '6px',
                   background: co.color,
                   color: '#ffffff',
                   fontWeight: 900,
@@ -729,11 +854,11 @@ export default function VibrantHomepage({ onReplayIntro, showNavbar = true }: Vi
               >
                 {co.initial}
               </div>
-              <span style={{ fontWeight: 800, fontSize: '0.78rem', color: '#0f172a' }}>{co.name}</span>
+              <span style={{ fontWeight: 800, fontSize: '0.8rem', color: '#0f172a' }}>{co.name}</span>
             </div>
             <div style={{ textAlign: 'right' }}>
-              <div style={{ fontSize: '0.7rem', fontWeight: 800, color: '#ff7700' }}>{co.pay}</div>
-              <div style={{ fontSize: '0.62rem', fontWeight: 600, color: '#64748b' }}>{co.roles}</div>
+              <div style={{ fontSize: '0.72rem', fontWeight: 800, color: '#ea580c' }}>{co.pay}</div>
+              <div style={{ fontSize: '0.62rem', fontWeight: 500, color: '#64748b' }}>{co.roles}</div>
             </div>
           </div>
         ))}
@@ -744,15 +869,24 @@ export default function VibrantHomepage({ onReplayIntro, showNavbar = true }: Vi
         onClick={() => router.push('/jobs')}
         style={{
           width: '100%',
-          background: '#ff7700',
+          background: 'linear-gradient(135deg, #ff7700 0%, #ea580c 100%)',
           color: '#ffffff',
-          border: '2px solid #000000',
+          border: 'none',
           borderRadius: '10px',
-          padding: '8px',
-          fontSize: '0.75rem',
-          fontWeight: 900,
+          padding: '9px',
+          fontSize: '0.76rem',
+          fontWeight: 800,
           cursor: 'pointer',
-          boxShadow: '2px 2px 0px #000000',
+          boxShadow: '0 4px 12px rgba(255, 119, 0, 0.25)',
+          transition: 'all 0.15s ease',
+        }}
+        onMouseEnter={(e) => {
+          e.currentTarget.style.transform = 'translateY(-1px)';
+          e.currentTarget.style.boxShadow = '0 6px 16px rgba(255, 119, 0, 0.35)';
+        }}
+        onMouseLeave={(e) => {
+          e.currentTarget.style.transform = 'translateY(0)';
+          e.currentTarget.style.boxShadow = '0 4px 12px rgba(255, 119, 0, 0.25)';
         }}
       >
         View All 150+ Tech Companies →
@@ -766,22 +900,31 @@ export default function VibrantHomepage({ onReplayIntro, showNavbar = true }: Vi
   const CardVacanciesComposite = () => (
     <div
       style={{
-        width: '702px',
+        width: '710px',
         height: '346px',
         background: '#ffffff',
-        borderRadius: '32px',
+        borderRadius: '26px',
         padding: '16px',
         position: 'relative',
         display: 'grid',
         gridTemplateColumns: '235px 1fr',
         gap: '14px',
         flexShrink: 0,
-        boxShadow: '0 20px 45px rgba(0, 0, 0, 0.12)',
-        border: '3px solid #000000',
+        boxShadow: '0 20px 45px -12px rgba(15, 23, 42, 0.08), 0 2px 8px rgba(15, 23, 42, 0.02)',
+        border: '1px solid rgba(226, 232, 240, 0.85)',
         overflow: 'hidden',
+        transition: 'transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s cubic-bezier(0.16, 1, 0.3, 1)',
+      }}
+      onMouseEnter={(e) => {
+        e.currentTarget.style.transform = 'translateY(-3px)';
+        e.currentTarget.style.boxShadow = '0 25px 50px -12px rgba(15, 23, 42, 0.12), 0 4px 12px rgba(15, 23, 42, 0.04)';
+      }}
+      onMouseLeave={(e) => {
+        e.currentTarget.style.transform = 'translateY(0)';
+        e.currentTarget.style.boxShadow = '0 20px 45px -12px rgba(15, 23, 42, 0.08), 0 2px 8px rgba(15, 23, 42, 0.02)';
       }}
     >
-      {/* Left Column: Blue Promo Block */}
+      {/* Left Column: Modern Blue Promo Block */}
       <div
         style={{
           display: 'flex',
@@ -790,31 +933,58 @@ export default function VibrantHomepage({ onReplayIntro, showNavbar = true }: Vi
           height: '100%',
         }}
       >
-        {/* Blue graphic container with stickers */}
+        {/* Blue graphic container */}
         <div
           style={{
             height: '175px',
-            background: '#1a73e8',
-            borderRadius: '20px',
+            background: 'linear-gradient(145deg, #1d4ed8 0%, #2563eb 55%, #38bdf8 100%)',
+            borderRadius: '18px',
             padding: '14px',
             position: 'relative',
             display: 'flex',
             flexDirection: 'column',
             justifyContent: 'space-between',
-            border: '2px solid #000000',
-            boxShadow: 'inset 0 2px 4px rgba(255,255,255,0.2)',
+            boxShadow: '0 10px 24px -6px rgba(37, 99, 235, 0.35), inset 0 1px 1px rgba(255, 255, 255, 0.35)',
+            overflow: 'hidden',
           }}
         >
+          {/* Subtle interior glow */}
+          <div
+            style={{
+              position: 'absolute',
+              top: '-30px',
+              right: '-30px',
+              width: '120px',
+              height: '120px',
+              borderRadius: '50%',
+              background: 'radial-gradient(circle, rgba(255, 255, 255, 0.2) 0%, transparent 70%)',
+              pointerEvents: 'none',
+            }}
+          />
+
           {/* Top tag */}
-          <div className="comic-tag" style={{ alignSelf: 'flex-start' }}>
+          <div
+            style={{
+              alignSelf: 'flex-start',
+              background: 'rgba(255, 255, 255, 0.22)',
+              backdropFilter: 'blur(8px)',
+              border: '1px solid rgba(255, 255, 255, 0.35)',
+              padding: '3px 9px',
+              borderRadius: '999px',
+              fontSize: '0.68rem',
+              fontWeight: 800,
+              color: '#ffffff',
+              letterSpacing: '0.04em',
+            }}
+          >
             #TECH_CAREERS
           </div>
 
           {/* Floating badges */}
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 6px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 4px', position: 'relative', zIndex: 1 }}>
             <PixelBadge text="CAREER" />
-            <span style={{ fontSize: '1.8rem', filter: 'drop-shadow(1px 2px 0px rgba(0,0,0,0.2))' }}>🚀</span>
-            <span style={{ fontSize: '1.8rem', filter: 'drop-shadow(1px 2px 0px rgba(0,0,0,0.2))' }}>🏆</span>
+            <span style={{ fontSize: '1.6rem', filter: 'drop-shadow(0 2px 6px rgba(0,0,0,0.25))' }}>🚀</span>
+            <span style={{ fontSize: '1.6rem', filter: 'drop-shadow(0 2px 6px rgba(0,0,0,0.25))' }}>🏆</span>
           </div>
         </div>
 
@@ -822,10 +992,11 @@ export default function VibrantHomepage({ onReplayIntro, showNavbar = true }: Vi
         <div style={{ padding: '8px 4px 4px 4px', display: 'flex', flexDirection: 'column', gap: '5px' }}>
           <h4
             style={{
-              fontSize: '1rem',
+              fontSize: '0.96rem',
               fontWeight: 900,
               textTransform: 'uppercase',
-              color: '#000000',
+              color: '#0f172a',
+              letterSpacing: '-0.02em',
               margin: 0,
             }}
           >
@@ -834,24 +1005,25 @@ export default function VibrantHomepage({ onReplayIntro, showNavbar = true }: Vi
           <p
             style={{
               fontSize: '0.68rem',
-              lineHeight: 1.35,
+              lineHeight: 1.4,
               color: '#64748b',
               margin: 0,
             }}
           >
             Direct recruiter connect with engineering leaders at high-growth tech companies.
           </p>
-          <div style={{ display: 'flex', gap: '5px', marginTop: '2px', flexWrap: 'wrap' }}>
+          <div style={{ display: 'flex', gap: '5px', marginTop: '3px', flexWrap: 'wrap' }}>
             {['Bengaluru', 'Remote', 'Hyderabad'].map((loc) => (
               <span
                 key={loc}
                 style={{
                   fontSize: '0.62rem',
-                  border: '1px solid #cbd5e1',
-                  padding: '2px 6px',
+                  border: '1px solid #e2e8f0',
+                  padding: '2px 7px',
                   borderRadius: '999px',
                   fontWeight: 700,
                   color: '#475569',
+                  background: '#f8fafc',
                 }}
               >
                 {loc}
@@ -867,7 +1039,7 @@ export default function VibrantHomepage({ onReplayIntro, showNavbar = true }: Vi
           display: 'grid',
           gridTemplateColumns: '1fr 1fr',
           gridTemplateRows: '1fr 1fr',
-          gap: '12px',
+          gap: '10px',
           height: '100%',
         }}
       >
@@ -875,38 +1047,40 @@ export default function VibrantHomepage({ onReplayIntro, showNavbar = true }: Vi
         <div
           onClick={() => router.push('/jobs/job-1')}
           style={{
-            border: '2px solid #000000',
-            borderRadius: '20px',
-            padding: '14px',
+            border: '1px solid #e2e8f0',
+            borderRadius: '16px',
+            padding: '12px 14px',
             display: 'flex',
             flexDirection: 'column',
             justifyContent: 'space-between',
             background: '#ffffff',
             cursor: 'pointer',
-            boxShadow: '2px 2px 0px #000000',
-            transition: 'transform 0.15s, box-shadow 0.15s',
+            boxShadow: '0 2px 8px rgba(15, 23, 42, 0.03)',
+            transition: 'all 0.18s ease',
           }}
           onMouseEnter={(e) => {
             e.currentTarget.style.transform = 'translateY(-2px)';
-            e.currentTarget.style.boxShadow = '3px 3px 0px #000000';
+            e.currentTarget.style.boxShadow = '0 8px 20px -4px rgba(15, 23, 42, 0.1)';
+            e.currentTarget.style.borderColor = '#93c5fd';
           }}
           onMouseLeave={(e) => {
             e.currentTarget.style.transform = 'translateY(0)';
-            e.currentTarget.style.boxShadow = '2px 2px 0px #000000';
+            e.currentTarget.style.boxShadow = '0 2px 8px rgba(15, 23, 42, 0.03)';
+            e.currentTarget.style.borderColor = '#e2e8f0';
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-              <div style={{ width: '18px', height: '18px', borderRadius: '4px', background: '#0c2340', color: '#fff', fontSize: '0.65rem', fontWeight: 900, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>R</div>
-              <span style={{ fontSize: '0.72rem', fontWeight: 800, color: '#0c2340' }}>Razorpay</span>
+              <div style={{ width: '20px', height: '20px', borderRadius: '5px', background: '#0c2340', color: '#fff', fontSize: '0.65rem', fontWeight: 900, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>R</div>
+              <span style={{ fontSize: '0.74rem', fontWeight: 800, color: '#0c2340' }}>Razorpay</span>
             </div>
-            <span style={{ fontSize: '0.62rem', fontWeight: 800, color: '#059669', background: '#ecfdf5', padding: '2px 6px', borderRadius: '999px' }}>Hybrid</span>
+            <span style={{ fontSize: '0.62rem', fontWeight: 800, color: '#059669', background: '#ecfdf5', padding: '2px 7px', borderRadius: '999px', border: '1px solid #a7f3d0' }}>Hybrid</span>
           </div>
           <div>
-            <h5 style={{ fontSize: '0.8rem', fontWeight: 900, color: '#000000', margin: '0 0 4px 0', lineHeight: 1.25 }}>
+            <h5 style={{ fontSize: '0.8rem', fontWeight: 800, color: '#0f172a', margin: '0 0 4px 0', lineHeight: 1.25 }}>
               Senior Backend Engineer (Go / Distributed)
             </h5>
-            <div style={{ fontSize: '0.75rem', fontWeight: 900, color: '#ff7700' }}>₹28 - ₹42 LPA</div>
+            <div style={{ fontSize: '0.75rem', fontWeight: 800, color: '#ea580c' }}>₹28 - ₹42 LPA</div>
           </div>
         </div>
 
@@ -914,38 +1088,40 @@ export default function VibrantHomepage({ onReplayIntro, showNavbar = true }: Vi
         <div
           onClick={() => router.push('/jobs/job-4')}
           style={{
-            border: '2px solid #000000',
-            borderRadius: '20px',
-            padding: '14px',
+            border: '1px solid #e2e8f0',
+            borderRadius: '16px',
+            padding: '12px 14px',
             display: 'flex',
             flexDirection: 'column',
             justifyContent: 'space-between',
             background: '#ffffff',
             cursor: 'pointer',
-            boxShadow: '2px 2px 0px #000000',
-            transition: 'transform 0.15s, box-shadow 0.15s',
+            boxShadow: '0 2px 8px rgba(15, 23, 42, 0.03)',
+            transition: 'all 0.18s ease',
           }}
           onMouseEnter={(e) => {
             e.currentTarget.style.transform = 'translateY(-2px)';
-            e.currentTarget.style.boxShadow = '3px 3px 0px #000000';
+            e.currentTarget.style.boxShadow = '0 8px 20px -4px rgba(15, 23, 42, 0.1)';
+            e.currentTarget.style.borderColor = '#fed7aa';
           }}
           onMouseLeave={(e) => {
             e.currentTarget.style.transform = 'translateY(0)';
-            e.currentTarget.style.boxShadow = '2px 2px 0px #000000';
+            e.currentTarget.style.boxShadow = '0 2px 8px rgba(15, 23, 42, 0.03)';
+            e.currentTarget.style.borderColor = '#e2e8f0';
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-              <div style={{ width: '18px', height: '18px', borderRadius: '4px', background: '#FC8019', color: '#fff', fontSize: '0.65rem', fontWeight: 900, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>S</div>
-              <span style={{ fontSize: '0.72rem', fontWeight: 800, color: '#FC8019' }}>Swiggy</span>
+              <div style={{ width: '20px', height: '20px', borderRadius: '5px', background: '#FC8019', color: '#fff', fontSize: '0.65rem', fontWeight: 900, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>S</div>
+              <span style={{ fontSize: '0.74rem', fontWeight: 800, color: '#FC8019' }}>Swiggy</span>
             </div>
-            <span style={{ fontSize: '0.62rem', fontWeight: 800, color: '#0284c7', background: '#f0f9ff', padding: '2px 6px', borderRadius: '999px' }}>Remote</span>
+            <span style={{ fontSize: '0.62rem', fontWeight: 800, color: '#0284c7', background: '#f0f9ff', padding: '2px 7px', borderRadius: '999px', border: '1px solid #bae6fd' }}>Remote</span>
           </div>
           <div>
-            <h5 style={{ fontSize: '0.8rem', fontWeight: 900, color: '#000000', margin: '0 0 4px 0', lineHeight: 1.25 }}>
+            <h5 style={{ fontSize: '0.8rem', fontWeight: 800, color: '#0f172a', margin: '0 0 4px 0', lineHeight: 1.25 }}>
               Staff Mobile Architect (iOS & Android)
             </h5>
-            <div style={{ fontSize: '0.75rem', fontWeight: 900, color: '#ff7700' }}>₹36 - ₹52 LPA</div>
+            <div style={{ fontSize: '0.75rem', fontWeight: 800, color: '#ea580c' }}>₹36 - ₹52 LPA</div>
           </div>
         </div>
 
@@ -953,59 +1129,67 @@ export default function VibrantHomepage({ onReplayIntro, showNavbar = true }: Vi
         <div
           onClick={() => router.push('/jobs/job-3')}
           style={{
-            border: '2px solid #000000',
-            borderRadius: '20px',
-            padding: '14px',
+            border: '1px solid #e2e8f0',
+            borderRadius: '16px',
+            padding: '12px 14px',
             display: 'flex',
             flexDirection: 'column',
             justifyContent: 'space-between',
             background: '#ffffff',
             cursor: 'pointer',
-            boxShadow: '2px 2px 0px #000000',
-            transition: 'transform 0.15s, box-shadow 0.15s',
+            boxShadow: '0 2px 8px rgba(15, 23, 42, 0.03)',
+            transition: 'all 0.18s ease',
           }}
           onMouseEnter={(e) => {
             e.currentTarget.style.transform = 'translateY(-2px)';
-            e.currentTarget.style.boxShadow = '3px 3px 0px #000000';
+            e.currentTarget.style.boxShadow = '0 8px 20px -4px rgba(15, 23, 42, 0.1)';
+            e.currentTarget.style.borderColor = '#ddd6fe';
           }}
           onMouseLeave={(e) => {
             e.currentTarget.style.transform = 'translateY(0)';
-            e.currentTarget.style.boxShadow = '2px 2px 0px #000000';
+            e.currentTarget.style.boxShadow = '0 2px 8px rgba(15, 23, 42, 0.03)';
+            e.currentTarget.style.borderColor = '#e2e8f0';
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-              <div style={{ width: '18px', height: '18px', borderRadius: '4px', background: '#FF9900', color: '#000', fontSize: '0.65rem', fontWeight: 900, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>A</div>
-              <span style={{ fontSize: '0.72rem', fontWeight: 800, color: '#0f172a' }}>Amazon AWS</span>
+              <div style={{ width: '20px', height: '20px', borderRadius: '5px', background: '#FF9900', color: '#000', fontSize: '0.65rem', fontWeight: 900, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>A</div>
+              <span style={{ fontSize: '0.74rem', fontWeight: 800, color: '#0f172a' }}>Amazon AWS</span>
             </div>
-            <span style={{ fontSize: '0.62rem', fontWeight: 800, color: '#7c3aed', background: '#f5f3ff', padding: '2px 6px', borderRadius: '999px' }}>Hyderabad</span>
+            <span style={{ fontSize: '0.62rem', fontWeight: 800, color: '#7c3aed', background: '#f5f3ff', padding: '2px 7px', borderRadius: '999px', border: '1px solid #ddd6fe' }}>Hyderabad</span>
           </div>
           <div>
-            <h5 style={{ fontSize: '0.8rem', fontWeight: 900, color: '#000000', margin: '0 0 4px 0', lineHeight: 1.25 }}>
+            <h5 style={{ fontSize: '0.8rem', fontWeight: 800, color: '#0f172a', margin: '0 0 4px 0', lineHeight: 1.25 }}>
               Senior DevOps & Kubernetes Architect
             </h5>
-            <div style={{ fontSize: '0.75rem', fontWeight: 900, color: '#ff7700' }}>₹40 - ₹60 LPA</div>
+            <div style={{ fontSize: '0.75rem', fontWeight: 800, color: '#ea580c' }}>₹40 - ₹60 LPA</div>
           </div>
         </div>
 
-        {/* Tile 4: Solid Bright Orange 450+ Tech Vacancies */}
+        {/* Tile 4: Solid Gradient 450+ Tech Vacancies */}
         <div
           onClick={() => router.push('/jobs')}
           style={{
-            background: '#ff7700',
-            borderRadius: '20px',
-            border: '2px solid #000000',
+            background: 'linear-gradient(135deg, #ff7700 0%, #ea580c 100%)',
+            borderRadius: '16px',
+            border: 'none',
             padding: '14px',
             display: 'flex',
             flexDirection: 'column',
             alignItems: 'center',
             justifyContent: 'center',
             cursor: 'pointer',
-            boxShadow: '3px 3px 0px #000000',
-            transition: 'transform 0.15s ease',
+            boxShadow: '0 8px 20px -4px rgba(255, 119, 0, 0.35)',
+            transition: 'all 0.18s ease',
           }}
-          onMouseEnter={(e) => (e.currentTarget.style.transform = 'scale(1.02)')}
-          onMouseLeave={(e) => (e.currentTarget.style.transform = 'scale(1)')}
+          onMouseEnter={(e) => {
+            e.currentTarget.style.transform = 'scale(1.02)';
+            e.currentTarget.style.boxShadow = '0 12px 24px -4px rgba(255, 119, 0, 0.45)';
+          }}
+          onMouseLeave={(e) => {
+            e.currentTarget.style.transform = 'scale(1)';
+            e.currentTarget.style.boxShadow = '0 8px 20px -4px rgba(255, 119, 0, 0.35)';
+          }}
         >
           <span
             style={{
@@ -1019,7 +1203,7 @@ export default function VibrantHomepage({ onReplayIntro, showNavbar = true }: Vi
           >
             450+ TECH JOBS ↗
           </span>
-          <span style={{ color: 'rgba(255,255,255,0.9)', fontSize: '0.68rem', fontWeight: 700, marginTop: '3px' }}>
+          <span style={{ color: 'rgba(255,255,255,0.92)', fontSize: '0.68rem', fontWeight: 700, marginTop: '3px' }}>
             Google, Stripe & 120+ more
           </span>
         </div>
@@ -1033,37 +1217,47 @@ export default function VibrantHomepage({ onReplayIntro, showNavbar = true }: Vi
   const CardOrangeHero = () => (
     <div
       style={{
-        width: '680px',
+        width: '690px',
         height: '346px',
-        background: '#ff7700',
-        borderRadius: '32px',
+        background: 'linear-gradient(145deg, #ff6b00 0%, #ff8533 50%, #ea580c 100%)',
+        borderRadius: '26px',
         position: 'relative',
         display: 'flex',
         flexDirection: 'column',
         justifyContent: 'space-between',
         flexShrink: 0,
-        boxShadow: '0 20px 45px rgba(0, 0, 0, 0.12)',
-        border: '3px solid #000000',
+        boxShadow: '0 20px 45px -12px rgba(234, 88, 12, 0.35), 0 4px 16px rgba(15, 23, 42, 0.06), inset 0 1px 1px rgba(255, 255, 255, 0.35)',
+        border: '1px solid rgba(255, 255, 255, 0.25)',
         overflow: 'hidden',
         userSelect: 'none',
+        transition: 'transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s cubic-bezier(0.16, 1, 0.3, 1)',
+      }}
+      onMouseEnter={(e) => {
+        e.currentTarget.style.transform = 'translateY(-3px)';
+        e.currentTarget.style.boxShadow = '0 26px 50px -12px rgba(234, 88, 12, 0.45), 0 6px 20px rgba(15, 23, 42, 0.08), inset 0 1px 1px rgba(255, 255, 255, 0.4)';
+      }}
+      onMouseLeave={(e) => {
+        e.currentTarget.style.transform = 'translateY(0)';
+        e.currentTarget.style.boxShadow = '0 20px 45px -12px rgba(234, 88, 12, 0.35), 0 4px 16px rgba(15, 23, 42, 0.06), inset 0 1px 1px rgba(255, 255, 255, 0.35)';
       }}
     >
       {/* Top White Strip Bar */}
       <div
         style={{
-          background: '#ffffff',
+          background: 'rgba(255, 255, 255, 0.95)',
+          backdropFilter: 'blur(10px)',
           padding: '12px 24px',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
           width: '100%',
-          borderBottom: '2.5px solid #000000',
+          borderBottom: '1px solid rgba(226, 232, 240, 0.8)',
         }}
       >
         <TechCareerLogo color="#ff7700" text="SKYE CAREERS" />
         <div style={{ display: 'flex', alignItems: 'center', gap: '16px', fontSize: '0.78rem', fontWeight: 800, color: '#334155' }}>
           <span>TECH TALENT NETWORK</span>
-          <span style={{ color: '#ff7700' }}>● 100% VERIFIED SALARIES</span>
+          <span style={{ color: '#ea580c' }}>● 100% VERIFIED SALARIES</span>
         </div>
       </div>
 
@@ -1081,13 +1275,14 @@ export default function VibrantHomepage({ onReplayIntro, showNavbar = true }: Vi
       >
         <h2
           style={{
-            fontSize: '2.1rem',
+            fontSize: '1.95rem',
             fontWeight: 900,
-            lineHeight: 1.05,
+            lineHeight: 1.08,
             letterSpacing: '-0.03em',
             color: '#ffffff',
             textTransform: 'uppercase',
             margin: 0,
+            textShadow: '0 2px 10px rgba(0, 0, 0, 0.1)',
           }}
         >
           JOIN 150+ WORLD-CLASS
@@ -1105,14 +1300,23 @@ export default function VibrantHomepage({ onReplayIntro, showNavbar = true }: Vi
               onClick={() => router.push('/jobs')}
               style={{
                 background: '#ffffff',
-                color: '#000000',
-                border: '2px solid #000000',
+                color: '#0f172a',
+                border: 'none',
                 borderRadius: '8px',
-                padding: '4px 10px',
-                fontWeight: 900,
+                padding: '5px 12px',
+                fontWeight: 800,
                 fontSize: '0.75rem',
                 cursor: 'pointer',
-                boxShadow: '2px 2px 0px #000000',
+                boxShadow: '0 2px 8px rgba(0, 0, 0, 0.1)',
+                transition: 'all 0.15s ease',
+              }}
+              onMouseEnter={(e) => {
+                e.currentTarget.style.transform = 'translateY(-2px)';
+                e.currentTarget.style.boxShadow = '0 6px 14px rgba(0, 0, 0, 0.15)';
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.transform = 'translateY(0)';
+                e.currentTarget.style.boxShadow = '0 2px 8px rgba(0, 0, 0, 0.1)';
               }}
             >
               {company}
@@ -1121,15 +1325,17 @@ export default function VibrantHomepage({ onReplayIntro, showNavbar = true }: Vi
         </div>
 
         {/* Freshers & Entry Level Callout */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginTop: '4px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginTop: '2px' }}>
           <span
             style={{
-              background: '#000000',
+              background: 'rgba(15, 23, 42, 0.75)',
+              backdropFilter: 'blur(8px)',
+              border: '1px solid rgba(255, 255, 255, 0.2)',
               color: '#ffffff',
               padding: '4px 10px',
               borderRadius: '8px',
               fontSize: '0.72rem',
-              fontWeight: 900,
+              fontWeight: 800,
             }}
           >
             🎓 FRESHERS & SDE-1
@@ -1139,33 +1345,35 @@ export default function VibrantHomepage({ onReplayIntro, showNavbar = true }: Vi
           </span>
         </div>
 
-        {/* Floating stickers */}
-        <div style={{ position: 'absolute', bottom: '65px', right: '120px', fontSize: '1.9rem' }}>
-          🔥
-        </div>
-        <div style={{ position: 'absolute', bottom: '26px', right: '175px', fontSize: '1.9rem' }}>
-          💪
-        </div>
-        <div style={{ position: 'absolute', bottom: '32px', right: '115px', fontSize: '1.7rem' }}>
-          🚀
-        </div>
-
-        {/* Action button */}
-        <div
+        {/* Modern Clean CTA button in bottom right */}
+        <button
           onClick={() => router.push('/jobs')}
-          className="speech-bubble"
           style={{
             position: 'absolute',
             bottom: '22px',
-            right: '20px',
+            right: '24px',
             fontSize: '0.82rem',
-            padding: '6px 14px',
+            padding: '9px 18px',
             cursor: 'pointer',
-            fontWeight: 900,
+            fontWeight: 800,
+            background: '#ffffff',
+            color: '#ea580c',
+            border: 'none',
+            borderRadius: '12px',
+            boxShadow: '0 6px 18px rgba(0, 0, 0, 0.15)',
+            transition: 'all 0.15s ease',
+          }}
+          onMouseEnter={(e) => {
+            e.currentTarget.style.transform = 'translateY(-2px)';
+            e.currentTarget.style.boxShadow = '0 10px 24px rgba(0, 0, 0, 0.2)';
+          }}
+          onMouseLeave={(e) => {
+            e.currentTarget.style.transform = 'translateY(0)';
+            e.currentTarget.style.boxShadow = '0 6px 18px rgba(0, 0, 0, 0.15)';
           }}
         >
           EXPLORE TECH JOBS ↗
-        </div>
+        </button>
       </div>
     </div>
   );
@@ -1174,7 +1382,13 @@ export default function VibrantHomepage({ onReplayIntro, showNavbar = true }: Vi
     <div
       style={{
         minHeight: '100vh',
-        backgroundColor: '#45b5eb',
+        backgroundColor: '#f8fafc',
+        backgroundImage: `
+          radial-gradient(circle at 50% 0%, rgba(56, 189, 248, 0.16) 0%, rgba(99, 102, 241, 0.08) 35%, transparent 70%),
+          radial-gradient(circle at 85% 30%, rgba(255, 119, 0, 0.05) 0%, transparent 45%),
+          radial-gradient(circle at 15% 65%, rgba(59, 130, 246, 0.06) 0%, transparent 45%)
+        `,
+        backgroundSize: '100% 100%, 100% 100%, 100% 100%',
         display: 'flex',
         flexDirection: 'column',
         position: 'relative',
@@ -1215,11 +1429,19 @@ export default function VibrantHomepage({ onReplayIntro, showNavbar = true }: Vi
         }}
       >
         {/* ── ROW 1 TRACK: Continuous Motion Moving Towards Left ── */}
-        <div style={{ overflow: 'hidden', width: '100%', position: 'relative' }}>
+        <div
+          style={{
+            overflow: 'hidden',
+            width: '100%',
+            position: 'relative',
+            maskImage: 'linear-gradient(to right, transparent, black 4%, black 96%, transparent)',
+            WebkitMaskImage: 'linear-gradient(to right, transparent, black 4%, black 96%, transparent)',
+          }}
+        >
           <div
             className="marquee-track-top"
             style={{
-              gap: '32px',
+              gap: '28px',
             }}
           >
             {/* Half 1 */}
@@ -1247,11 +1469,19 @@ export default function VibrantHomepage({ onReplayIntro, showNavbar = true }: Vi
         </div>
 
         {/* ── ROW 2 TRACK: Continuous Motion Moving Towards Left ── */}
-        <div style={{ overflow: 'hidden', width: '100%', position: 'relative' }}>
+        <div
+          style={{
+            overflow: 'hidden',
+            width: '100%',
+            position: 'relative',
+            maskImage: 'linear-gradient(to right, transparent, black 4%, black 96%, transparent)',
+            WebkitMaskImage: 'linear-gradient(to right, transparent, black 4%, black 96%, transparent)',
+          }}
+        >
           <div
             className="marquee-track-bottom"
             style={{
-              gap: '32px',
+              gap: '28px',
             }}
           >
             {/* Half 1 */}

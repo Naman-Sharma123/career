@@ -105,11 +105,7 @@ export default function AuthModal() {
     }
   };
 
-  const handleFillDemo = () => {
-    setEmail('demo@career.com');
-    setPassword('password123');
-    setErrorMessage('');
-  };
+
 
   return (
     <div
@@ -131,7 +127,7 @@ export default function AuthModal() {
         if (e.target === e.currentTarget) closeAuthModal();
       }}
     >
-      {/* Floating Glassmorphism Dialog Card */}
+      {/* Floating Dialog Card */}
       <div
         className="glass-auth-card"
         style={{
@@ -139,21 +135,19 @@ export default function AuthModal() {
           width: '100%',
           maxWidth: '430px',
           maxHeight: '92vh',
-          backgroundColor: 'rgba(20, 24, 40, 0.88)',
-          backdropFilter: 'blur(24px) saturate(140%)',
-          WebkitBackdropFilter: 'blur(24px) saturate(140%)',
+          backgroundColor: '#ffffff',
           borderRadius: '24px',
-          border: '1px solid rgba(255, 255, 255, 0.08)',
-          boxShadow: '0 25px 60px -15px rgba(0, 0, 0, 0.8), 0 10px 30px -5px rgba(0, 0, 0, 0.4), inset 0 1px 1px rgba(255, 255, 255, 0.12)',
-          padding: '38px 34px 34px',
+          border: '1px solid rgba(226, 232, 240, 0.9)',
+          boxShadow: '0 25px 60px -15px rgba(15, 23, 42, 0.14), 0 8px 24px -4px rgba(15, 23, 42, 0.06)',
+          padding: '36px 32px 32px',
           overflowY: 'auto',
           animation: 'scaleInModal 0.22s cubic-bezier(0.16, 1, 0.3, 1)',
           boxSizing: 'border-box',
-          color: '#ffffff',
-          fontFamily: '"Plus Jakarta Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
+          color: '#0f172a',
+          fontFamily: 'system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
         }}
       >
-        {/* Subtle Close Button (X) at Top Right */}
+        {/* Close Button (X) at Top Right */}
         <button
           type="button"
           onClick={closeAuthModal}
@@ -165,9 +159,9 @@ export default function AuthModal() {
             width: '32px',
             height: '32px',
             borderRadius: '50%',
-            backgroundColor: 'rgba(255, 255, 255, 0.06)',
-            border: '1px solid rgba(255, 255, 255, 0.1)',
-            color: '#94a3b8',
+            backgroundColor: '#f1f5f9',
+            border: '1px solid #e2e8f0',
+            color: '#64748b',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
@@ -176,12 +170,12 @@ export default function AuthModal() {
             transition: 'all 0.15s ease',
           }}
           onMouseEnter={(e) => {
-            e.currentTarget.style.backgroundColor = 'rgba(255, 255, 255, 0.12)';
-            e.currentTarget.style.color = '#ffffff';
+            e.currentTarget.style.backgroundColor = '#e2e8f0';
+            e.currentTarget.style.color = '#0f172a';
           }}
           onMouseLeave={(e) => {
-            e.currentTarget.style.backgroundColor = 'rgba(255, 255, 255, 0.06)';
-            e.currentTarget.style.color = '#94a3b8';
+            e.currentTarget.style.backgroundColor = '#f1f5f9';
+            e.currentTarget.style.color = '#64748b';
           }}
         >
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
@@ -190,53 +184,29 @@ export default function AuthModal() {
           </svg>
         </button>
 
-        {/* ── Brand Diamond Icon + Title ── */}
-        <div style={{ textAlign: 'center', marginBottom: '6px' }}>
-          <div
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              gap: '8px',
-              marginBottom: '14px',
-            }}
-          >
-            <span style={{ color: '#dfb264', fontSize: '0.86rem' }}>◆</span>
-            <span
-              style={{
-                fontSize: '0.88rem',
-                fontWeight: 800,
-                letterSpacing: '0.12em',
-                color: '#ffffff',
-                textTransform: 'uppercase',
-              }}
-            >
-              [BRAND]
-            </span>
-          </div>
-
-          {/* Headline in Serif Typography */}
+        {/* ── Title & Subtitle (Brand Removed) ── */}
+        <div style={{ textAlign: 'center', marginBottom: '4px' }}>
           <h1
             style={{
               margin: '0 0 6px 0',
-              fontFamily: '"Newsreader", "Playfair Display", Georgia, "Times New Roman", serif',
-              fontSize: '2.1rem',
-              fontWeight: 700,
-              color: '#ffffff',
-              letterSpacing: '-0.01em',
+              fontFamily: 'inherit',
+              fontSize: '1.85rem',
+              fontWeight: 800,
+              color: '#0f172a',
+              letterSpacing: '-0.03em',
               lineHeight: 1.2,
             }}
           >
             {authModalMode === 'login' ? 'Welcome back' : 'Create account'}
           </h1>
 
-          {/* Subtitle */}
           <p
             style={{
-              margin: '0 0 24px 0',
-              fontSize: '0.92rem',
-              color: '#8f9cae',
+              margin: '0 0 22px 0',
+              fontSize: '0.9rem',
+              color: '#64748b',
               lineHeight: 1.4,
+              fontWeight: 450,
             }}
           >
             Your next opportunity is waiting.
@@ -249,10 +219,10 @@ export default function AuthModal() {
             style={{
               marginBottom: '18px',
               padding: '10px 14px',
-              backgroundColor: 'rgba(239, 68, 68, 0.12)',
-              border: '1px solid rgba(239, 68, 68, 0.28)',
+              backgroundColor: '#fef2f2',
+              border: '1px solid #fecaca',
               borderRadius: '10px',
-              color: '#fca5a5',
+              color: '#dc2626',
               fontSize: '0.86rem',
               display: 'flex',
               alignItems: 'center',
@@ -273,12 +243,12 @@ export default function AuthModal() {
           style={{
             width: '100%',
             height: '46px',
-            backgroundColor: 'rgba(255, 255, 255, 0.06)',
-            border: '1px solid rgba(255, 255, 255, 0.1)',
+            backgroundColor: '#ffffff',
+            border: '1px solid #cbd5e1',
             borderRadius: '12px',
-            color: '#ffffff',
+            color: '#0f172a',
             fontSize: '0.92rem',
-            fontWeight: 600,
+            fontWeight: 650,
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
@@ -286,16 +256,23 @@ export default function AuthModal() {
             cursor: 'pointer',
             transition: 'all 0.15s ease',
             boxSizing: 'border-box',
+            boxShadow: '0 1px 3px rgba(15, 23, 42, 0.04)',
           }}
           onMouseEnter={(e) => {
-            e.currentTarget.style.backgroundColor = 'rgba(255, 255, 255, 0.1)';
-            e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.18)';
+            e.currentTarget.style.backgroundColor = '#f8fafc';
+            e.currentTarget.style.borderColor = '#94a3b8';
           }}
           onMouseLeave={(e) => {
-            e.currentTarget.style.backgroundColor = 'rgba(255, 255, 255, 0.06)';
-            e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.1)';
+            e.currentTarget.style.backgroundColor = '#ffffff';
+            e.currentTarget.style.borderColor = '#cbd5e1';
           }}
         >
+          <svg width="18" height="18" viewBox="0 0 24 24" style={{ flexShrink: 0 }}>
+            <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.66-5.17 3.66-9.17z"/>
+            <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.1-6.72-4.93H1.25v3.15C3.26 21.36 7.34 24 12 24z"/>
+            <path fill="#FBBC05" d="M5.28 14.27c-.25-.72-.38-1.49-.38-2.27s.13-1.55.38-2.27V6.58H1.25C.45 8.18 0 9.99 0 12s.45 3.82 1.25 5.42l4.03-3.15z"/>
+            <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.34 0 3.26 2.64 1.25 6.58l4.03 3.15c.95-2.83 3.6-4.98 6.72-4.98z"/>
+          </svg>
           <span>Continue with Google</span>
         </button>
 
@@ -304,27 +281,27 @@ export default function AuthModal() {
           style={{
             display: 'flex',
             alignItems: 'center',
-            margin: '22px 0 20px',
+            margin: '20px 0 18px',
           }}
         >
-          <div style={{ flex: 1, height: '1px', backgroundColor: 'rgba(255, 255, 255, 0.08)' }} />
+          <div style={{ flex: 1, height: '1px', backgroundColor: '#e2e8f0' }} />
           <span
             style={{
-              padding: '0 14px',
+              padding: '0 12px',
               fontSize: '0.7rem',
               fontWeight: 700,
-              color: '#64748b',
-              letterSpacing: '0.12em',
+              color: '#94a3b8',
+              letterSpacing: '0.1em',
               textTransform: 'uppercase',
             }}
           >
             OR
           </span>
-          <div style={{ flex: 1, height: '1px', backgroundColor: 'rgba(255, 255, 255, 0.08)' }} />
+          <div style={{ flex: 1, height: '1px', backgroundColor: '#e2e8f0' }} />
         </div>
 
         {/* ── Main Form ── */}
-        <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+        <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '15px' }}>
           {/* Full Name (Signup only) */}
           {authModalMode === 'signup' && (
             <div>
@@ -333,10 +310,10 @@ export default function AuthModal() {
                   display: 'block',
                   fontSize: '0.72rem',
                   fontWeight: 700,
-                  letterSpacing: '0.08em',
-                  color: '#8e97a8',
+                  letterSpacing: '0.06em',
+                  color: '#475569',
                   textTransform: 'uppercase',
-                  marginBottom: '7px',
+                  marginBottom: '6px',
                 }}
               >
                 FULL NAME
@@ -347,12 +324,12 @@ export default function AuthModal() {
                   height: '48px',
                   display: 'flex',
                   alignItems: 'center',
-                  backgroundColor: 'rgba(255, 255, 255, 0.05)',
-                  border: '1px solid rgba(255, 255, 255, 0.1)',
+                  backgroundColor: '#f8fafc',
+                  border: '1px solid #e2e8f0',
                   borderRadius: '12px',
                   padding: '0 14px',
                   boxSizing: 'border-box',
-                  transition: 'border-color 0.15s ease, box-shadow 0.15s ease',
+                  transition: 'border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease',
                 }}
               >
                 <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#64748b" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}>
@@ -370,8 +347,8 @@ export default function AuthModal() {
                     border: 'none',
                     outline: 'none',
                     backgroundColor: 'transparent',
-                    fontSize: '0.94rem',
-                    color: '#ffffff',
+                    fontSize: '0.92rem',
+                    color: '#0f172a',
                   }}
                 />
               </div>
@@ -385,10 +362,10 @@ export default function AuthModal() {
                 display: 'block',
                 fontSize: '0.72rem',
                 fontWeight: 700,
-                letterSpacing: '0.08em',
-                color: '#8e97a8',
+                letterSpacing: '0.06em',
+                color: '#475569',
                 textTransform: 'uppercase',
-                marginBottom: '7px',
+                marginBottom: '6px',
               }}
             >
               EMAIL ADDRESS
@@ -399,15 +376,14 @@ export default function AuthModal() {
                 height: '48px',
                 display: 'flex',
                 alignItems: 'center',
-                backgroundColor: 'rgba(255, 255, 255, 0.05)',
-                border: '1px solid rgba(255, 255, 255, 0.1)',
+                backgroundColor: '#f8fafc',
+                border: '1px solid #e2e8f0',
                 borderRadius: '12px',
                 padding: '0 14px',
                 boxSizing: 'border-box',
-                transition: 'border-color 0.15s ease, box-shadow 0.15s ease',
+                transition: 'border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease',
               }}
             >
-              {/* Envelope Outline SVG */}
               <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#64748b" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}>
                 <rect x="2" y="4" width="20" height="16" rx="2" />
                 <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
@@ -424,8 +400,8 @@ export default function AuthModal() {
                   border: 'none',
                   outline: 'none',
                   backgroundColor: 'transparent',
-                  fontSize: '0.94rem',
-                  color: '#ffffff',
+                  fontSize: '0.92rem',
+                  color: '#0f172a',
                 }}
               />
             </div>
@@ -439,10 +415,10 @@ export default function AuthModal() {
                   display: 'block',
                   fontSize: '0.72rem',
                   fontWeight: 700,
-                  letterSpacing: '0.08em',
-                  color: '#8e97a8',
+                  letterSpacing: '0.06em',
+                  color: '#475569',
                   textTransform: 'uppercase',
-                  marginBottom: '7px',
+                  marginBottom: '6px',
                 }}
               >
                 MOBILE NUMBER
@@ -453,15 +429,15 @@ export default function AuthModal() {
                   height: '48px',
                   display: 'flex',
                   alignItems: 'center',
-                  backgroundColor: 'rgba(255, 255, 255, 0.05)',
-                  border: '1px solid rgba(255, 255, 255, 0.1)',
+                  backgroundColor: '#f8fafc',
+                  border: '1px solid #e2e8f0',
                   borderRadius: '12px',
                   padding: '0 14px',
                   boxSizing: 'border-box',
-                  transition: 'border-color 0.15s ease, box-shadow 0.15s ease',
+                  transition: 'border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease',
                 }}
               >
-                <span style={{ color: '#8e97a8', fontWeight: 650, fontSize: '0.86rem', marginRight: '6px' }}>+91</span>
+                <span style={{ color: '#64748b', fontWeight: 700, fontSize: '0.86rem', marginRight: '6px' }}>+91</span>
                 <input
                   type="tel"
                   value={mobile}
@@ -474,8 +450,8 @@ export default function AuthModal() {
                     border: 'none',
                     outline: 'none',
                     backgroundColor: 'transparent',
-                    fontSize: '0.94rem',
-                    color: '#ffffff',
+                    fontSize: '0.92rem',
+                    color: '#0f172a',
                   }}
                 />
               </div>
@@ -489,10 +465,10 @@ export default function AuthModal() {
                 display: 'block',
                 fontSize: '0.72rem',
                 fontWeight: 700,
-                letterSpacing: '0.08em',
-                color: '#8e97a8',
+                letterSpacing: '0.06em',
+                color: '#475569',
                 textTransform: 'uppercase',
-                marginBottom: '7px',
+                marginBottom: '6px',
               }}
             >
               PASSWORD
@@ -503,15 +479,14 @@ export default function AuthModal() {
                 height: '48px',
                 display: 'flex',
                 alignItems: 'center',
-                backgroundColor: 'rgba(255, 255, 255, 0.05)',
-                border: '1px solid rgba(255, 255, 255, 0.1)',
+                backgroundColor: '#f8fafc',
+                border: '1px solid #e2e8f0',
                 borderRadius: '12px',
                 padding: '0 14px',
                 boxSizing: 'border-box',
-                transition: 'border-color 0.15s ease, box-shadow 0.15s ease',
+                transition: 'border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease',
               }}
             >
-              {/* Padlock Outline SVG */}
               <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#64748b" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}>
                 <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
                 <path d="M7 11V7a5 5 0 0 1 10 0v4" />
@@ -528,8 +503,8 @@ export default function AuthModal() {
                   border: 'none',
                   outline: 'none',
                   backgroundColor: 'transparent',
-                  fontSize: '0.94rem',
-                  color: '#ffffff',
+                  fontSize: '0.92rem',
+                  color: '#0f172a',
                 }}
               />
               <button
@@ -548,7 +523,6 @@ export default function AuthModal() {
                 title={showPassword ? 'Hide password' : 'Show password'}
               >
                 {showPassword ? (
-                  /* Eye Off SVG */
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#64748b" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                     <path d="M9.88 9.88a3 3 0 1 0 4.24 4.24" />
                     <path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68" />
@@ -556,7 +530,6 @@ export default function AuthModal() {
                     <line x1="2" y1="2" x2="22" y2="22" />
                   </svg>
                 ) : (
-                  /* Eye SVG */
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#64748b" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                     <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z" />
                     <circle cx="12" cy="12" r="3" />
@@ -567,18 +540,18 @@ export default function AuthModal() {
 
             {/* Forgot password */}
             {authModalMode === 'login' && (
-              <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: '10px' }}>
+              <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: '8px' }}>
                 <span
                   onClick={() => alert('Password reset link will be sent to your registered email.')}
                   style={{
-                    color: '#dfb264',
+                    color: '#ff7700',
                     fontSize: '0.84rem',
-                    fontWeight: 600,
+                    fontWeight: 650,
                     cursor: 'pointer',
                     transition: 'color 0.15s ease',
                   }}
-                  onMouseEnter={(e) => (e.currentTarget.style.color = '#efc77e')}
-                  onMouseLeave={(e) => (e.currentTarget.style.color = '#dfb264')}
+                  onMouseEnter={(e) => (e.currentTarget.style.color = '#ea580c')}
+                  onMouseLeave={(e) => (e.currentTarget.style.color = '#ff7700')}
                 >
                   Forgot password?
                 </span>
@@ -586,7 +559,7 @@ export default function AuthModal() {
             )}
           </div>
 
-          {/* ── Honey-Gold CTA Button (Log in / Create account) ── */}
+          {/* ── Orange Gradient Primary CTA Button (Log in / Create account) ── */}
           <button
             type="submit"
             disabled={loading}
@@ -595,33 +568,31 @@ export default function AuthModal() {
               width: '100%',
               height: '48px',
               background: loading
-                ? '#a38448'
-                : 'linear-gradient(180deg, #e5b96c 0%, #d4a04d 100%)',
-              color: '#15161d',
+                ? '#cbd5e1'
+                : 'linear-gradient(135deg, #ff7700 0%, #ea580c 100%)',
+              color: '#ffffff',
               border: 'none',
               borderRadius: '12px',
-              fontSize: '1rem',
-              fontWeight: 700,
+              fontSize: '0.96rem',
+              fontWeight: 800,
               cursor: loading ? 'not-allowed' : 'pointer',
               transition: 'all 0.15s ease',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
               gap: '8px',
-              boxShadow: '0 4px 18px rgba(212, 160, 77, 0.28)',
+              boxShadow: '0 4px 14px rgba(255, 119, 0, 0.28)',
             }}
             onMouseEnter={(e) => {
               if (!loading) {
-                e.currentTarget.style.filter = 'brightness(1.05)';
                 e.currentTarget.style.transform = 'translateY(-1px)';
-                e.currentTarget.style.boxShadow = '0 6px 22px rgba(212, 160, 77, 0.38)';
+                e.currentTarget.style.boxShadow = '0 6px 18px rgba(255, 119, 0, 0.38)';
               }
             }}
             onMouseLeave={(e) => {
               if (!loading) {
-                e.currentTarget.style.filter = 'none';
                 e.currentTarget.style.transform = 'translateY(0)';
-                e.currentTarget.style.boxShadow = '0 4px 18px rgba(212, 160, 77, 0.28)';
+                e.currentTarget.style.boxShadow = '0 4px 14px rgba(255, 119, 0, 0.28)';
               }
             }}
           >
@@ -633,56 +604,15 @@ export default function AuthModal() {
           </button>
         </form>
 
-        {/* ── Demo Credentials Shortcut ── */}
-        {authModalMode === 'login' && (
-          <div
-            style={{
-              marginTop: '16px',
-              padding: '7px 12px',
-              backgroundColor: 'rgba(255, 255, 255, 0.03)',
-              borderRadius: '8px',
-              border: '1px dashed rgba(255, 255, 255, 0.12)',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-            }}
-          >
-            <div style={{ fontSize: '0.74rem', color: '#8e97a8' }}>
-              <strong>Demo:</strong> demo@career.com
-            </div>
-            <button
-              type="button"
-              onClick={handleFillDemo}
-              style={{
-                backgroundColor: 'rgba(223, 178, 100, 0.15)',
-                border: '1px solid rgba(223, 178, 100, 0.3)',
-                color: '#dfb264',
-                padding: '2px 8px',
-                borderRadius: '5px',
-                fontSize: '0.72rem',
-                fontWeight: 650,
-                cursor: 'pointer',
-                transition: 'all 0.15s ease',
-              }}
-              onMouseEnter={(e) => {
-                e.currentTarget.style.backgroundColor = 'rgba(223, 178, 100, 0.28)';
-              }}
-              onMouseLeave={(e) => {
-                e.currentTarget.style.backgroundColor = 'rgba(223, 178, 100, 0.15)';
-              }}
-            >
-              Fill Demo
-            </button>
-          </div>
-        )}
 
-        {/* ── Bottom Switch Link (New here? Create an account / Already have an account? Log in) ── */}
+
+        {/* ── Bottom Switch Link ── */}
         <div
           style={{
             marginTop: '22px',
             textAlign: 'center',
             fontSize: '0.88rem',
-            color: '#8e97a8',
+            color: '#64748b',
           }}
         >
           {authModalMode === 'login' ? (
@@ -694,15 +624,15 @@ export default function AuthModal() {
                 style={{
                   background: 'none',
                   border: 'none',
-                  color: '#dfb264',
+                  color: '#ff7700',
                   fontWeight: 700,
                   cursor: 'pointer',
                   padding: 0,
                   fontSize: '0.88rem',
                   transition: 'color 0.15s ease',
                 }}
-                onMouseEnter={(e) => (e.currentTarget.style.color = '#efc77e')}
-                onMouseLeave={(e) => (e.currentTarget.style.color = '#dfb264')}
+                onMouseEnter={(e) => (e.currentTarget.style.color = '#ea580c')}
+                onMouseLeave={(e) => (e.currentTarget.style.color = '#ff7700')}
               >
                 Create an account
               </button>
@@ -716,15 +646,15 @@ export default function AuthModal() {
                 style={{
                   background: 'none',
                   border: 'none',
-                  color: '#dfb264',
+                  color: '#ff7700',
                   fontWeight: 700,
                   cursor: 'pointer',
                   padding: 0,
                   fontSize: '0.88rem',
                   transition: 'color 0.15s ease',
                 }}
-                onMouseEnter={(e) => (e.currentTarget.style.color = '#efc77e')}
-                onMouseLeave={(e) => (e.currentTarget.style.color = '#dfb264')}
+                onMouseEnter={(e) => (e.currentTarget.style.color = '#ea580c')}
+                onMouseLeave={(e) => (e.currentTarget.style.color = '#ff7700')}
               >
                 Log in
               </button>
@@ -734,8 +664,6 @@ export default function AuthModal() {
       </div>
 
       <style jsx global>{`
-        @import url('https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,600;0,6..72,700;1,6..72,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
-
         @keyframes fadeInOverlay {
           from { opacity: 0; }
           to { opacity: 1; }
@@ -745,11 +673,12 @@ export default function AuthModal() {
           to { opacity: 1; transform: scale(1); }
         }
         .glass-input-wrapper:focus-within {
-          border-color: #dfb264 !important;
-          box-shadow: 0 0 0 3px rgba(223, 178, 100, 0.15) !important;
+          border-color: #ff7700 !important;
+          background-color: #ffffff !important;
+          box-shadow: 0 0 0 3px rgba(255, 119, 0, 0.15) !important;
         }
         .glass-auth-card input::placeholder {
-          color: #64748b !important;
+          color: #94a3b8 !important;
         }
       `}</style>
     </div>

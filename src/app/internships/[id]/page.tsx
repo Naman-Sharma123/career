@@ -1,18 +1,59 @@
 'use client';
 
-import React, { useState, useMemo } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
-import { getInternshipById, DYNAMIC_INTERNSHIPS, InternshipListing } from '@/data/listingsData';
+import type { InternshipListing } from '@/data/listingsData';
+import { fetchLiveJobById } from '@/lib/api';
 
 export default function InternshipDetailPage() {
   const params = useParams();
   const router = useRouter();
   const id = params?.id as string;
 
-  const internship = useMemo(() => {
-    return getInternshipById(id) || DYNAMIC_INTERNSHIPS[0];
+  const [internship, setInternship] = useState<InternshipListing | null>(null);
+  const [isLoading, setIsLoading] = useState<boolean>(true);
+
+  useEffect(() => {
+    let mounted = true;
+    (async () => {
+      if (!id) return;
+      setIsLoading(true);
+      try {
+        const live = await fetchLiveJobById(id);
+        if (mounted && live) {
+          setInternship({
+            id: live.id,
+            title: live.title.toLowerCase().includes('intern') ? live.title : `${live.title} Intern`,
+            company: live.company,
+            companyInitials: live.companyInitials,
+            logoColor: live.logoColor,
+            category: live.category,
+            location: live.location,
+            workMode: live.workMode,
+            duration: '6 Months',
+            stipend: live.salary && !live.salary.includes('/ yr') ? live.salary : '₹35,000 - ₹55,000 / month',
+            stipendMin: 35000,
+            eligibility: 'Pre-final & Final Year Students',
+            skills: live.skills,
+            postedDate: live.postedDate,
+            applicants: live.applicants,
+            featured: live.featured,
+            cohort: 'Summer 2026 Cohort',
+            description: live.description,
+            responsibilities: live.responsibilities,
+            requirements: live.requirements,
+            perks: live.perks,
+          });
+        }
+      } catch (err) {
+        console.error('Failed to load dynamic internship details:', err);
+      } finally {
+        if (mounted) setIsLoading(false);
+      }
+    })();
+    return () => { mounted = false; };
   }, [id]);
 
   const [bookmarked, setBookmarked] = useState(false);
@@ -59,6 +100,63 @@ export default function InternshipDetailPage() {
         return { bg: '#eff6ff', text: '#2563eb', border: '#bfdbfe' };
     }
   };
+
+  if (isLoading) {
+    return (
+      <div style={{ minHeight: '100vh', backgroundColor: '#f8fafc', display: 'flex', flexDirection: 'column' }}>
+        <Header
+          onOpenJobs={(category) => router.push(category && category !== 'all' ? `/jobs?category=${encodeURIComponent(category)}` : '/jobs')}
+          onOpenInternships={(category) => router.push(category && category !== 'all' ? `/internships?category=${encodeURIComponent(category)}` : '/internships')}
+          onOpenSearch={(q) => router.push(q ? `/internships?q=${encodeURIComponent(q)}` : '/internships')}
+        />
+        <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', paddingTop: 94 }}>
+          <div style={{ textAlign: 'center' }}>
+            <div style={{ width: 44, height: 44, border: '3.5px solid #e2e8f0', borderTopColor: '#059669', borderRadius: '50%', margin: '0 auto 16px', animation: 'spin 0.7s linear infinite' }} />
+            <p style={{ color: '#0f172a', fontWeight: 750, fontSize: '1.05rem', margin: '0 0 6px' }}>Querying Dynamic Database…</p>
+            <p style={{ color: '#64748b', fontSize: '0.85rem', margin: 0 }}>Fetching internship #{id?.slice(0, 8)}</p>
+          </div>
+        </div>
+        <Footer />
+      </div>
+    );
+  }
+
+  if (!internship) {
+    return (
+      <div style={{ minHeight: '100vh', backgroundColor: '#f8fafc', display: 'flex', flexDirection: 'column' }}>
+        <Header
+          onOpenJobs={(category) => router.push(category && category !== 'all' ? `/jobs?category=${encodeURIComponent(category)}` : '/jobs')}
+          onOpenInternships={(category) => router.push(category && category !== 'all' ? `/internships?category=${encodeURIComponent(category)}` : '/internships')}
+          onOpenSearch={(q) => router.push(q ? `/internships?q=${encodeURIComponent(q)}` : '/internships')}
+        />
+        <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '94px 24px' }}>
+          <div style={{ textAlign: 'center', maxWidth: 440 }}>
+            <div style={{ fontSize: '2.5rem', marginBottom: 12 }}>🎓</div>
+            <h2 style={{ fontSize: '1.35rem', fontWeight: 800, color: '#0f172a', margin: '0 0 8px' }}>Role Not Found in Database</h2>
+            <p style={{ fontSize: '0.9rem', color: '#64748b', margin: '0 0 20px', lineHeight: 1.5 }}>
+              This internship is no longer active in the production database or the ID is invalid.
+            </p>
+            <button
+              onClick={() => router.push('/internships')}
+              style={{
+                backgroundColor: '#059669',
+                color: '#fff',
+                border: 'none',
+                borderRadius: 12,
+                padding: '11px 22px',
+                fontSize: '0.92rem',
+                fontWeight: 700,
+                cursor: 'pointer',
+              }}
+            >
+              ← Back to Live Internships
+            </button>
+          </div>
+        </div>
+        <Footer />
+      </div>
+    );
+  }
 
   const modeBadge = getWorkModeBadgeColor(internship.workMode);
 

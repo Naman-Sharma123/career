@@ -4,8 +4,8 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
-import { getJobById, DYNAMIC_JOBS, JobListing } from '@/data/listingsData';
-import { fetchLiveJobById } from '@/lib/api';
+import type { JobListing } from '@/data/listingsData';
+import { fetchLiveJobById, fetchLiveJobs } from '@/lib/api';
 
 /* ── Global Styles injected once ── */
 const GLOBAL_CSS = `
@@ -496,29 +496,50 @@ export default function JobDetailPage() {
   const router = useRouter();
   const id = params?.id as string;
 
-  const [job, setJob] = useState<JobListing>(() => getJobById(id) || DYNAMIC_JOBS[0]);
+  const [job, setJob] = useState<JobListing | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [bookmarked, setBookmarked] = useState(false);
   const [copied, setCopied] = useState(false);
   const [activeTab, setActiveTab] = useState<Tab>('details');
   const [showModal, setShowModal] = useState(false);
   const [descExpanded, setDescExpanded] = useState(false);
+  const [similarJobs, setSimilarJobs] = useState<JobListing[]>([]);
 
   useEffect(() => {
     let mounted = true;
     (async () => {
       if (!id) return;
+      setIsLoading(true);
       try {
         const live = await fetchLiveJobById(id);
-        if (mounted) setJob(live || getJobById(id) || DYNAMIC_JOBS[0]);
-      } catch {
-        if (mounted) setJob(getJobById(id) || DYNAMIC_JOBS[0]);
+        if (mounted) {
+          setJob(live);
+        }
+      } catch (err) {
+        console.error('Failed to query dynamic job from database:', err);
       } finally {
         if (mounted) setIsLoading(false);
       }
     })();
     return () => { mounted = false; };
   }, [id]);
+
+  useEffect(() => {
+    if (!job) return;
+    let mounted = true;
+    (async () => {
+      try {
+        const keyword = job.skills?.[0] || job.title.split(' ')[0] || 'engineer';
+        const res = await fetchLiveJobs({ search: keyword, limit: 6 });
+        if (mounted && res.jobs) {
+          setSimilarJobs(res.jobs.filter(j => j.id !== job.id).slice(0, 5));
+        }
+      } catch (e) {
+        console.warn('Failed to load similar jobs from db:', e);
+      }
+    })();
+    return () => { mounted = false; };
+  }, [job]);
 
   const handleShare = () => {
     if (typeof window !== 'undefined') {
@@ -528,7 +549,61 @@ export default function JobDetailPage() {
     }
   };
 
-  /* ─ Data ─ */
+  /* ─────── Loading State ─────── */
+  if (isLoading) {
+    return (
+      <div className="jd-root" style={{ minHeight: '100vh', background: '#f8fafc', display: 'flex', flexDirection: 'column' }}>
+        <style>{GLOBAL_CSS}</style>
+        <Header onOpenJobs={c => router.push(c && c !== 'all' ? `/jobs?category=${encodeURIComponent(c)}` : '/jobs')} onOpenInternships={c => router.push(c && c !== 'all' ? `/internships?category=${encodeURIComponent(c)}` : '/internships')} onOpenSearch={q => router.push(q ? `/jobs?q=${encodeURIComponent(q)}` : '/jobs')} />
+        <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', paddingTop: 94 }}>
+          <div style={{ textAlign: 'center' }}>
+            <div style={{ width: 44, height: 44, border: '3.5px solid #e2e8f0', borderTopColor: '#ff7700', borderRadius: '50%', margin: '0 auto 16px', animation: 'spin 0.7s linear infinite' }} />
+            <p style={{ color: '#0f172a', fontWeight: 700, fontSize: '1rem', margin: '0 0 6px' }}>Querying Dynamic Database…</p>
+            <p style={{ color: '#64748b', fontSize: '0.85rem', margin: 0 }}>Fetching role #{id?.slice(0, 8)}</p>
+          </div>
+        </div>
+        <Footer />
+      </div>
+    );
+  }
+
+  /* ─────── Not Found State ─────── */
+  if (!job) {
+    return (
+      <div className="jd-root" style={{ minHeight: '100vh', background: '#f8fafc', display: 'flex', flexDirection: 'column' }}>
+        <style>{GLOBAL_CSS}</style>
+        <Header onOpenJobs={c => router.push(c && c !== 'all' ? `/jobs?category=${encodeURIComponent(c)}` : '/jobs')} onOpenInternships={c => router.push(c && c !== 'all' ? `/internships?category=${encodeURIComponent(c)}` : '/internships')} onOpenSearch={q => router.push(q ? `/jobs?q=${encodeURIComponent(q)}` : '/jobs')} />
+        <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', paddingTop: 94 }}>
+          <div style={{ textAlign: 'center', padding: '40px 24px', maxWidth: '440px' }}>
+            <div style={{ fontSize: '2.5rem', marginBottom: 12 }}>🔍</div>
+            <h2 style={{ color: '#0f172a', fontWeight: 800, margin: '0 0 8px' }}>Role Not Found</h2>
+            <p style={{ color: '#64748b', fontSize: '0.9rem', lineHeight: 1.5, margin: '0 0 20px' }}>
+              This role could not be located in the live database. It may have expired or been filled.
+            </p>
+            <button
+              onClick={() => router.push('/jobs')}
+              style={{
+                background: '#ff7700',
+                color: '#ffffff',
+                border: 'none',
+                borderRadius: '12px',
+                padding: '12px 24px',
+                fontWeight: 700,
+                fontSize: '0.9rem',
+                cursor: 'pointer',
+                boxShadow: '0 4px 14px rgba(255, 119, 0, 0.3)',
+              }}
+            >
+              Browse Live Database Roles
+            </button>
+          </div>
+        </div>
+        <Footer />
+      </div>
+    );
+  }
+
+  /* ─ Data (Calculated only when job is non-null) ─ */
   const RATING = 4.4;
   const REVIEWS = '12,384';
   const EMP_COUNT = '10,000+';
@@ -559,23 +634,6 @@ export default function JobDetailPage() {
     { key: 'reviews', label: 'Reviews' },
     { key: 'similar', label: 'Similar Jobs' },
   ];
-
-  /* ─────── Loading State ─────── */
-  if (isLoading) {
-    return (
-      <div className="jd-root" style={{ minHeight: '100vh', background: '#f8fafc', display: 'flex', flexDirection: 'column' }}>
-        <style>{GLOBAL_CSS}</style>
-        <Header onOpenJobs={c => router.push(c && c !== 'all' ? `/jobs?category=${encodeURIComponent(c)}` : '/jobs')} onOpenInternships={c => router.push(c && c !== 'all' ? `/internships?category=${encodeURIComponent(c)}` : '/internships')} onOpenSearch={q => router.push(q ? `/jobs?q=${encodeURIComponent(q)}` : '/jobs')} />
-        <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', paddingTop: 94 }}>
-          <div style={{ textAlign: 'center' }}>
-            <div style={{ width: 44, height: 44, border: '3px solid #e2e8f0', borderTopColor: '#246BE1', borderRadius: '50%', margin: '0 auto 16px', animation: 'spin 0.7s linear infinite' }} />
-            <p style={{ color: '#64748b', fontWeight: 500, fontSize: '0.9rem', margin: 0 }}>Loading job details…</p>
-          </div>
-        </div>
-        <Footer />
-      </div>
-    );
-  }
 
   /* ─────── Sidebar ─────── */
   const Sidebar = () => (
@@ -800,16 +858,22 @@ export default function JobDetailPage() {
   /* ─────── Tab: Similar Jobs ─────── */
   const SimilarTab = () => (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-      {DYNAMIC_JOBS.filter(j => j.id !== job.id).slice(0, 5).map(j => (
-        <div key={j.id} className="jd-similar-row" onClick={() => router.push(`/jobs/${j.id}`)}>
-          <CompanyAvatar initials={j.companyInitials} logoColor={j.logoColor} size={42} radius={12} fontSize="0.86rem" />
-          <div style={{ flex: 1, minWidth: 0 }}>
-            <div style={{ fontWeight: 700, color: '#0f172a', fontSize: '0.93rem', marginBottom: 3, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{j.title}</div>
-            <div style={{ fontSize: '0.8rem', color: '#64748b' }}>{j.company} · {j.workMode} · {j.experience}</div>
+      {similarJobs.length > 0 ? (
+        similarJobs.map(j => (
+          <div key={j.id} className="jd-similar-row" onClick={() => router.push(`/jobs/${j.id}`)}>
+            <CompanyAvatar initials={j.companyInitials} logoColor={j.logoColor} size={42} radius={12} fontSize="0.86rem" />
+            <div style={{ flex: 1, minWidth: 0 }}>
+              <div style={{ fontWeight: 700, color: '#0f172a', fontSize: '0.93rem', marginBottom: 3, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{j.title}</div>
+              <div style={{ fontSize: '0.8rem', color: '#64748b' }}>{j.company} · {j.workMode} · {j.experience}</div>
+            </div>
+            <div style={{ color: '#246BE1', flexShrink: 0, opacity: 0.7 }}><Icon.ArrowRight /></div>
           </div>
-          <div style={{ color: '#246BE1', flexShrink: 0, opacity: 0.7 }}><Icon.ArrowRight /></div>
+        ))
+      ) : (
+        <div style={{ padding: '24px', textAlign: 'center', color: '#64748b', fontSize: '0.88rem' }}>
+          Loading similar roles from database...
         </div>
-      ))}
+      )}
     </div>
   );
 

@@ -44,7 +44,7 @@ export default function HomeClient({ initialHasSeenIntro }: HomeClientProps) {
         position: 'relative',
         width: '100%',
         minHeight: '100vh',
-        backgroundColor: animationCompleted ? '#45b5eb' : '#000000',
+        backgroundColor: animationCompleted ? '#f8fafc' : '#000000',
         overflow: 'hidden',
       }}
     >

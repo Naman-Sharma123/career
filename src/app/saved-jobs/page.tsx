@@ -7,13 +7,16 @@ import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import JobCard from '@/components/jobs/JobCard';
 import { useAuth } from '@/components/authentations/AuthContext';
-import { DYNAMIC_JOBS, JobListing } from '@/data/listingsData';
+import type { JobListing } from '@/data/listingsData';
+import { fetchLiveJobById } from '@/lib/api';
 
 export default function SavedJobsPage() {
   const router = useRouter();
   const { user, loading, savedJobIds, toggleSaveJob } = useAuth();
   const [filterQuery, setFilterQuery] = useState('');
   const [isRefreshing, setIsRefreshing] = useState(false);
+  const [savedJobsList, setSavedJobsList] = useState<JobListing[]>([]);
+  const [isLoadingJobs, setIsLoadingJobs] = useState(false);
 
   useEffect(() => {
     if (!loading && !user) {
@@ -21,10 +24,33 @@ export default function SavedJobsPage() {
     }
   }, [user, loading, router]);
 
-  // Match savedJobIds to actual listings
-  const savedJobsList: JobListing[] = savedJobIds
-    .map((id) => DYNAMIC_JOBS.find((j) => j.id === id))
-    .filter((j): j is JobListing => Boolean(j));
+  useEffect(() => {
+    let mounted = true;
+    if (savedJobIds.length === 0) {
+      setSavedJobsList([]);
+      return;
+    }
+    setIsLoadingJobs(true);
+    (async () => {
+      try {
+        const fetched = await Promise.all(
+          savedJobIds.map(async (id) => {
+            try {
+              return await fetchLiveJobById(id);
+            } catch {
+              return null;
+            }
+          })
+        );
+        if (mounted) {
+          setSavedJobsList(fetched.filter((j): j is JobListing => Boolean(j)));
+        }
+      } finally {
+        if (mounted) setIsLoadingJobs(false);
+      }
+    })();
+    return () => { mounted = false; };
+  }, [savedJobIds]);
 
   const filteredJobs = savedJobsList.filter((job) => {
     if (!filterQuery.trim()) return true;
