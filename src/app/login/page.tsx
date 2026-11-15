@@ -12,7 +12,7 @@ function LoginContent() {
         minHeight: '100vh',
         display: 'flex',
         flexDirection: 'column',
-        backgroundColor: '#f8fafc',
+        backgroundColor: '#080915',
       }}
     >
       <Header />
@@ -24,7 +24,7 @@ function LoginContent() {
           alignItems: 'center',
           justifyContent: 'center',
           padding: '60px 20px',
-          background: 'linear-gradient(180deg, #f0f4f9 0%, #f8fafc 100%)',
+          background: '#0b0f19',
         }}
       >
         <LoginForm />
@@ -39,7 +39,7 @@ export default function LoginPage() {
   return (
     <Suspense
       fallback={
-        <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '100vh' }}>
+        <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '100vh', backgroundColor: '#080915', color: '#ffffff' }}>
           Loading...
         </div>
       }
