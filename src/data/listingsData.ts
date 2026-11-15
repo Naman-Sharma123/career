@@ -34,6 +34,7 @@ export interface JobListing {
   responsibilities: string[];
   requirements: string[];
   perks: string[];
+  sourceUrl?: string;
 }
 
 export interface InternshipListing {

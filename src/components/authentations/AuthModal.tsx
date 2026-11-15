@@ -120,710 +120,622 @@ export default function AuthModal() {
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
-        backgroundColor: 'rgba(10, 15, 30, 0.65)',
+        backgroundColor: 'rgba(15, 23, 42, 0.65)',
         backdropFilter: 'blur(10px)',
         WebkitBackdropFilter: 'blur(10px)',
         padding: '20px',
-        animation: 'fadeInOverlay 0.2s ease-out',
+        animation: 'fadeInOverlay 0.22s ease-out',
+        boxSizing: 'border-box',
       }}
       onClick={(e) => {
         if (e.target === e.currentTarget) closeAuthModal();
       }}
     >
-      {/* Modal Dialog Card */}
+      {/* Floating Glassmorphism Dialog Card */}
       <div
+        className="glass-auth-card"
         style={{
           position: 'relative',
           width: '100%',
-          maxWidth: '860px',
-          maxHeight: '90vh',
-          backgroundColor: '#ffffff',
+          maxWidth: '430px',
+          maxHeight: '92vh',
+          backgroundColor: 'rgba(20, 24, 40, 0.88)',
+          backdropFilter: 'blur(24px) saturate(140%)',
+          WebkitBackdropFilter: 'blur(24px) saturate(140%)',
           borderRadius: '24px',
-          boxShadow: '0 25px 60px -15px rgba(0, 0, 0, 0.35), 0 10px 25px -5px rgba(0, 0, 0, 0.1)',
-          display: 'grid',
-          gridTemplateColumns: '360px 1fr',
-          overflow: 'hidden',
+          border: '1px solid rgba(255, 255, 255, 0.08)',
+          boxShadow: '0 25px 60px -15px rgba(0, 0, 0, 0.8), 0 10px 30px -5px rgba(0, 0, 0, 0.4), inset 0 1px 1px rgba(255, 255, 255, 0.12)',
+          padding: '38px 34px 34px',
+          overflowY: 'auto',
           animation: 'scaleInModal 0.22s cubic-bezier(0.16, 1, 0.3, 1)',
+          boxSizing: 'border-box',
+          color: '#ffffff',
+          fontFamily: '"Plus Jakarta Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
         }}
-        className="auth-modal-window"
       >
-        {/* Circular Close Button (X) at Top Right */}
+        {/* Subtle Close Button (X) at Top Right */}
         <button
           type="button"
           onClick={closeAuthModal}
           title="Close"
           style={{
             position: 'absolute',
-            top: '16px',
-            right: '16px',
-            width: '36px',
-            height: '36px',
+            top: '18px',
+            right: '18px',
+            width: '32px',
+            height: '32px',
             borderRadius: '50%',
-            backgroundColor: '#f1f5f9',
-            border: 'none',
-            color: '#64748b',
+            backgroundColor: 'rgba(255, 255, 255, 0.06)',
+            border: '1px solid rgba(255, 255, 255, 0.1)',
+            color: '#94a3b8',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
             cursor: 'pointer',
-            zIndex: 20,
+            zIndex: 10,
             transition: 'all 0.15s ease',
           }}
           onMouseEnter={(e) => {
-            e.currentTarget.style.backgroundColor = '#e2e8f0';
-            e.currentTarget.style.color = '#0f172a';
+            e.currentTarget.style.backgroundColor = 'rgba(255, 255, 255, 0.12)';
+            e.currentTarget.style.color = '#ffffff';
           }}
           onMouseLeave={(e) => {
-            e.currentTarget.style.backgroundColor = '#f1f5f9';
-            e.currentTarget.style.color = '#64748b';
+            e.currentTarget.style.backgroundColor = 'rgba(255, 255, 255, 0.06)';
+            e.currentTarget.style.color = '#94a3b8';
           }}
         >
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
             <line x1="18" y1="6" x2="6" y2="18" />
             <line x1="6" y1="6" x2="18" y2="18" />
           </svg>
         </button>
 
-        {/* ── Left Side: Deep Night Graphic & Community Branding ── */}
-        <div
-          className="auth-modal-sidebar"
-          style={{
-            background: 'linear-gradient(180deg, #0d1e3d 0%, #08142b 100%)',
-            padding: '40px 32px',
-            display: 'flex',
-            flexDirection: 'column',
-            justifyContent: 'space-between',
-            position: 'relative',
-            overflow: 'hidden',
-            color: '#ffffff',
-          }}
-        >
-          {/* Subtle Ambient Night Glows */}
+        {/* ── Brand Diamond Icon + Title ── */}
+        <div style={{ textAlign: 'center', marginBottom: '6px' }}>
           <div
             style={{
-              position: 'absolute',
-              top: '-10%',
-              left: '-20%',
-              width: '260px',
-              height: '260px',
-              borderRadius: '50%',
-              background: 'radial-gradient(circle, rgba(37, 99, 235, 0.25) 0%, transparent 70%)',
-              pointerEvents: 'none',
+              display: 'inline-flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: '8px',
+              marginBottom: '14px',
             }}
-          />
+          >
+            <span style={{ color: '#dfb264', fontSize: '0.86rem' }}>◆</span>
+            <span
+              style={{
+                fontSize: '0.88rem',
+                fontWeight: 800,
+                letterSpacing: '0.12em',
+                color: '#ffffff',
+                textTransform: 'uppercase',
+              }}
+            >
+              [BRAND]
+            </span>
+          </div>
 
-          {/* Top Branding */}
-          <div style={{ position: 'relative', zIndex: 2 }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <div
+          {/* Headline in Serif Typography */}
+          <h1
+            style={{
+              margin: '0 0 6px 0',
+              fontFamily: '"Newsreader", "Playfair Display", Georgia, "Times New Roman", serif',
+              fontSize: '2.1rem',
+              fontWeight: 700,
+              color: '#ffffff',
+              letterSpacing: '-0.01em',
+              lineHeight: 1.2,
+            }}
+          >
+            {authModalMode === 'login' ? 'Welcome back' : 'Create account'}
+          </h1>
+
+          {/* Subtitle */}
+          <p
+            style={{
+              margin: '0 0 24px 0',
+              fontSize: '0.92rem',
+              color: '#8f9cae',
+              lineHeight: 1.4,
+            }}
+          >
+            Your next opportunity is waiting.
+          </p>
+        </div>
+
+        {/* ── Error Banner ── */}
+        {errorMessage && (
+          <div
+            style={{
+              marginBottom: '18px',
+              padding: '10px 14px',
+              backgroundColor: 'rgba(239, 68, 68, 0.12)',
+              border: '1px solid rgba(239, 68, 68, 0.28)',
+              borderRadius: '10px',
+              color: '#fca5a5',
+              fontSize: '0.86rem',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '8px',
+            }}
+          >
+            <span>⚠️</span>
+            <span>{errorMessage}</span>
+          </div>
+        )}
+
+        {/* ── Continue with Google Button ── */}
+        <button
+          type="button"
+          onClick={() => {
+            alert('Google login is enabled for production. Use credentials or demo login below!');
+          }}
+          style={{
+            width: '100%',
+            height: '46px',
+            backgroundColor: 'rgba(255, 255, 255, 0.06)',
+            border: '1px solid rgba(255, 255, 255, 0.1)',
+            borderRadius: '12px',
+            color: '#ffffff',
+            fontSize: '0.92rem',
+            fontWeight: 600,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            gap: '10px',
+            cursor: 'pointer',
+            transition: 'all 0.15s ease',
+            boxSizing: 'border-box',
+          }}
+          onMouseEnter={(e) => {
+            e.currentTarget.style.backgroundColor = 'rgba(255, 255, 255, 0.1)';
+            e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.18)';
+          }}
+          onMouseLeave={(e) => {
+            e.currentTarget.style.backgroundColor = 'rgba(255, 255, 255, 0.06)';
+            e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.1)';
+          }}
+        >
+          <span>Continue with Google</span>
+        </button>
+
+        {/* ── OR Divider ── */}
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            margin: '22px 0 20px',
+          }}
+        >
+          <div style={{ flex: 1, height: '1px', backgroundColor: 'rgba(255, 255, 255, 0.08)' }} />
+          <span
+            style={{
+              padding: '0 14px',
+              fontSize: '0.7rem',
+              fontWeight: 700,
+              color: '#64748b',
+              letterSpacing: '0.12em',
+              textTransform: 'uppercase',
+            }}
+          >
+            OR
+          </span>
+          <div style={{ flex: 1, height: '1px', backgroundColor: 'rgba(255, 255, 255, 0.08)' }} />
+        </div>
+
+        {/* ── Main Form ── */}
+        <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+          {/* Full Name (Signup only) */}
+          {authModalMode === 'signup' && (
+            <div>
+              <label
                 style={{
-                  width: '32px',
-                  height: '32px',
-                  borderRadius: '10px',
-                  backgroundColor: 'rgba(255, 255, 255, 0.12)',
+                  display: 'block',
+                  fontSize: '0.72rem',
+                  fontWeight: 700,
+                  letterSpacing: '0.08em',
+                  color: '#8e97a8',
+                  textTransform: 'uppercase',
+                  marginBottom: '7px',
+                }}
+              >
+                FULL NAME
+              </label>
+              <div
+                className="glass-input-wrapper"
+                style={{
+                  height: '48px',
+                  display: 'flex',
+                  alignItems: 'center',
+                  backgroundColor: 'rgba(255, 255, 255, 0.05)',
+                  border: '1px solid rgba(255, 255, 255, 0.1)',
+                  borderRadius: '12px',
+                  padding: '0 14px',
+                  boxSizing: 'border-box',
+                  transition: 'border-color 0.15s ease, box-shadow 0.15s ease',
+                }}
+              >
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#64748b" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}>
+                  <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                  <circle cx="12" cy="7" r="4" />
+                </svg>
+                <input
+                  type="text"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  placeholder="Enter your full name"
+                  style={{
+                    width: '100%',
+                    padding: '0 0 0 10px',
+                    border: 'none',
+                    outline: 'none',
+                    backgroundColor: 'transparent',
+                    fontSize: '0.94rem',
+                    color: '#ffffff',
+                  }}
+                />
+              </div>
+            </div>
+          )}
+
+          {/* Email Address */}
+          <div>
+            <label
+              style={{
+                display: 'block',
+                fontSize: '0.72rem',
+                fontWeight: 700,
+                letterSpacing: '0.08em',
+                color: '#8e97a8',
+                textTransform: 'uppercase',
+                marginBottom: '7px',
+              }}
+            >
+              EMAIL ADDRESS
+            </label>
+            <div
+              className="glass-input-wrapper"
+              style={{
+                height: '48px',
+                display: 'flex',
+                alignItems: 'center',
+                backgroundColor: 'rgba(255, 255, 255, 0.05)',
+                border: '1px solid rgba(255, 255, 255, 0.1)',
+                borderRadius: '12px',
+                padding: '0 14px',
+                boxSizing: 'border-box',
+                transition: 'border-color 0.15s ease, box-shadow 0.15s ease',
+              }}
+            >
+              {/* Envelope Outline SVG */}
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#64748b" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}>
+                <rect x="2" y="4" width="20" height="16" rx="2" />
+                <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+              </svg>
+              <input
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="you@example.com"
+                autoComplete="email"
+                style={{
+                  width: '100%',
+                  padding: '0 0 0 10px',
+                  border: 'none',
+                  outline: 'none',
+                  backgroundColor: 'transparent',
+                  fontSize: '0.94rem',
+                  color: '#ffffff',
+                }}
+              />
+            </div>
+          </div>
+
+          {/* Mobile (Signup only) */}
+          {authModalMode === 'signup' && (
+            <div>
+              <label
+                style={{
+                  display: 'block',
+                  fontSize: '0.72rem',
+                  fontWeight: 700,
+                  letterSpacing: '0.08em',
+                  color: '#8e97a8',
+                  textTransform: 'uppercase',
+                  marginBottom: '7px',
+                }}
+              >
+                MOBILE NUMBER
+              </label>
+              <div
+                className="glass-input-wrapper"
+                style={{
+                  height: '48px',
+                  display: 'flex',
+                  alignItems: 'center',
+                  backgroundColor: 'rgba(255, 255, 255, 0.05)',
+                  border: '1px solid rgba(255, 255, 255, 0.1)',
+                  borderRadius: '12px',
+                  padding: '0 14px',
+                  boxSizing: 'border-box',
+                  transition: 'border-color 0.15s ease, box-shadow 0.15s ease',
+                }}
+              >
+                <span style={{ color: '#8e97a8', fontWeight: 650, fontSize: '0.86rem', marginRight: '6px' }}>+91</span>
+                <input
+                  type="tel"
+                  value={mobile}
+                  onChange={(e) => setMobile(e.target.value.replace(/[^0-9]/g, ''))}
+                  placeholder="Enter 10-digit number"
+                  maxLength={10}
+                  style={{
+                    width: '100%',
+                    padding: '0',
+                    border: 'none',
+                    outline: 'none',
+                    backgroundColor: 'transparent',
+                    fontSize: '0.94rem',
+                    color: '#ffffff',
+                  }}
+                />
+              </div>
+            </div>
+          )}
+
+          {/* Password */}
+          <div>
+            <label
+              style={{
+                display: 'block',
+                fontSize: '0.72rem',
+                fontWeight: 700,
+                letterSpacing: '0.08em',
+                color: '#8e97a8',
+                textTransform: 'uppercase',
+                marginBottom: '7px',
+              }}
+            >
+              PASSWORD
+            </label>
+            <div
+              className="glass-input-wrapper"
+              style={{
+                height: '48px',
+                display: 'flex',
+                alignItems: 'center',
+                backgroundColor: 'rgba(255, 255, 255, 0.05)',
+                border: '1px solid rgba(255, 255, 255, 0.1)',
+                borderRadius: '12px',
+                padding: '0 14px',
+                boxSizing: 'border-box',
+                transition: 'border-color 0.15s ease, box-shadow 0.15s ease',
+              }}
+            >
+              {/* Padlock Outline SVG */}
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#64748b" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}>
+                <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+                <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+              </svg>
+              <input
+                type={showPassword ? 'text' : 'password'}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="Enter your password"
+                autoComplete={authModalMode === 'login' ? 'current-password' : 'new-password'}
+                style={{
+                  width: '100%',
+                  padding: '0 10px',
+                  border: 'none',
+                  outline: 'none',
+                  backgroundColor: 'transparent',
+                  fontSize: '0.94rem',
+                  color: '#ffffff',
+                }}
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword(!showPassword)}
+                style={{
+                  background: 'none',
+                  border: 'none',
+                  color: '#64748b',
+                  cursor: 'pointer',
+                  padding: '4px',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  fontSize: '1.1rem',
-                  backdropFilter: 'blur(4px)',
                 }}
+                title={showPassword ? 'Hide password' : 'Show password'}
               >
-                ✨
-              </div>
-              <span
-                style={{
-                  fontSize: '1.28rem',
-                  fontWeight: 750,
-                  letterSpacing: '-0.02em',
-                  color: '#ffffff',
-                }}
-              >
-                Skye Careers
-              </span>
-            </div>
-          </div>
-
-          {/* Center Graphic: Night Windows / City Illustration */}
-          <div
-            style={{
-              position: 'relative',
-              zIndex: 2,
-              margin: '30px 0',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-            }}
-          >
-            <div
-              style={{
-                width: '100%',
-                maxWidth: '220px',
-                height: '190px',
-                borderRadius: '18px',
-                background: 'linear-gradient(180deg, rgba(19, 39, 77, 0.8) 0%, rgba(13, 27, 54, 0.95) 100%)',
-                border: '1px solid rgba(255, 255, 255, 0.1)',
-                padding: '16px',
-                display: 'flex',
-                flexDirection: 'column',
-                justifyContent: 'space-between',
-                boxShadow: '0 12px 30px rgba(0, 0, 0, 0.35)',
-                position: 'relative',
-                overflow: 'hidden',
-              }}
-            >
-              {/* Star dots */}
-              <div style={{ position: 'absolute', top: 18, left: 24, width: 2, height: 2, backgroundColor: '#ffffff', borderRadius: '50%', opacity: 0.8 }} />
-              <div style={{ position: 'absolute', top: 32, right: 38, width: 3, height: 3, backgroundColor: '#93c5fd', borderRadius: '50%', opacity: 0.9 }} />
-              <div style={{ position: 'absolute', top: 60, left: 80, width: 2, height: 2, backgroundColor: '#ffffff', borderRadius: '50%', opacity: 0.6 }} />
-
-              {/* Lit windows representing careers */}
-              <div style={{ display: 'flex', justifyContent: 'space-between', gap: '12px', marginTop: '10px' }}>
-                {/* Window 1 */}
-                <div
-                  style={{
-                    flex: 1,
-                    height: '80px',
-                    borderRadius: '10px',
-                    background: 'linear-gradient(180deg, #fef08a 0%, #fde047 100%)',
-                    boxShadow: '0 0 20px rgba(253, 224, 71, 0.35)',
-                    padding: '8px',
-                    display: 'flex',
-                    flexDirection: 'column',
-                    justifyContent: 'space-between',
-                  }}
-                >
-                  <div style={{ fontSize: '0.9rem' }}>💼</div>
-                  <div style={{ height: '4px', width: '60%', backgroundColor: '#ca8a04', borderRadius: '2px' }} />
-                </div>
-                {/* Window 2 */}
-                <div
-                  style={{
-                    flex: 1,
-                    height: '80px',
-                    borderRadius: '10px',
-                    background: 'linear-gradient(180deg, #bfdbfe 0%, #60a5fa 100%)',
-                    boxShadow: '0 0 20px rgba(96, 165, 250, 0.35)',
-                    padding: '8px',
-                    display: 'flex',
-                    flexDirection: 'column',
-                    justifyContent: 'space-between',
-                  }}
-                >
-                  <div style={{ fontSize: '0.9rem' }}>🚀</div>
-                  <div style={{ height: '4px', width: '75%', backgroundColor: '#1d4ed8', borderRadius: '2px' }} />
-                </div>
-              </div>
-
-              {/* Bottom tag */}
-              <div
-                style={{
-                  padding: '6px 10px',
-                  backgroundColor: 'rgba(255, 255, 255, 0.08)',
-                  borderRadius: '8px',
-                  fontSize: '0.74rem',
-                  fontWeight: 600,
-                  color: '#93c5fd',
-                  textAlign: 'center',
-                }}
-              >
-                10,000+ Opportunities Open
-              </div>
-            </div>
-          </div>
-
-          {/* Bottom Headline */}
-          <div style={{ position: 'relative', zIndex: 2 }}>
-            <div
-              style={{
-                fontSize: '0.72rem',
-                fontWeight: 750,
-                letterSpacing: '0.08em',
-                color: '#93c5fd',
-                textTransform: 'uppercase',
-                marginBottom: '6px',
-              }}
-            >
-              JOIN THE COMMUNITY
-            </div>
-            <h2
-              style={{
-                margin: 0,
-                fontSize: '1.5rem',
-                fontWeight: 800,
-                lineHeight: 1.25,
-                color: '#ffffff',
-                letterSpacing: '-0.02em',
-              }}
-            >
-              Find your dream career
-            </h2>
-          </div>
-        </div>
-
-        {/* ── Right Side: Dynamic Form (Login or Signup) ── */}
-        <div
-          style={{
-            padding: '38px 36px 32px',
-            overflowY: 'auto',
-            maxHeight: '85vh',
-            display: 'flex',
-            flexDirection: 'column',
-          }}
-        >
-          {/* Header */}
-          <div style={{ marginBottom: '22px' }}>
-            <h2
-              style={{
-                margin: '0 0 6px 0',
-                fontSize: '1.75rem',
-                fontWeight: 800,
-                color: '#0f172a',
-                letterSpacing: '-0.025em',
-              }}
-            >
-              {authModalMode === 'login' ? 'Welcome Back' : 'Create an Account'}
-            </h2>
-            <p
-              style={{
-                margin: 0,
-                fontSize: '0.92rem',
-                color: '#64748b',
-              }}
-            >
-              {authModalMode === 'login'
-                ? 'Log in to your account.'
-                : 'Join Skye Careers to apply & save opportunities.'}
-            </p>
-          </div>
-
-          {/* Error Banner */}
-          {errorMessage && (
-            <div
-              style={{
-                marginBottom: '16px',
-                padding: '10px 14px',
-                backgroundColor: '#fef2f2',
-                border: '1px solid #fecaca',
-                borderRadius: '10px',
-                color: '#b91c1c',
-                fontSize: '0.86rem',
-                display: 'flex',
-                alignItems: 'center',
-                gap: '8px',
-              }}
-            >
-              <span>⚠️</span>
-              <span>{errorMessage}</span>
-            </div>
-          )}
-
-          {/* Continue with Google Button */}
-          <button
-            type="button"
-            onClick={() => {
-              alert('Google login is enabled for production. Use credentials or demo login below!');
-            }}
-            style={{
-              width: '100%',
-              padding: '11px 16px',
-              backgroundColor: '#ffffff',
-              border: '1px solid #e2e8f0',
-              borderRadius: '10px',
-              color: '#334155',
-              fontSize: '0.92rem',
-              fontWeight: 600,
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              gap: '10px',
-              cursor: 'pointer',
-              transition: 'all 0.15s ease',
-              boxShadow: '0 1px 2px rgba(0, 0, 0, 0.03)',
-            }}
-            onMouseEnter={(e) => {
-              e.currentTarget.style.backgroundColor = '#f8fafc';
-              e.currentTarget.style.borderColor = '#cbd5e1';
-            }}
-            onMouseLeave={(e) => {
-              e.currentTarget.style.backgroundColor = '#ffffff';
-              e.currentTarget.style.borderColor = '#e2e8f0';
-            }}
-          >
-            <svg width="18" height="18" viewBox="0 0 24 24">
-              <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.8-2.4 3.66v3.05h3.88c2.27-2.09 3.66-5.17 3.66-9.15z" />
-              <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.1-6.72-4.93H1.24v3.15C3.26 21.36 7.33 24 12 24z" />
-              <path fill="#FBBC05" d="M5.28 14.27c-.25-.72-.38-1.49-.38-2.27s.13-1.55.38-2.27V6.58H1.24C.45 8.15 0 9.92 0 12s.45 3.85 1.24 5.42l4.04-3.15z" />
-              <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.33 0 3.26 2.64 1.24 6.58l4.04 3.15c.95-2.83 3.6-4.98 6.72-4.98z" />
-            </svg>
-            <span>Continue with Google</span>
-          </button>
-
-          {/* Divider */}
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              margin: '20px 0 18px',
-            }}
-          >
-            <div style={{ flex: 1, height: '1px', backgroundColor: '#e2e8f0' }} />
-            <span
-              style={{
-                padding: '0 12px',
-                fontSize: '0.74rem',
-                fontWeight: 700,
-                color: '#94a3b8',
-                letterSpacing: '0.06em',
-                textTransform: 'uppercase',
-              }}
-            >
-              {authModalMode === 'login' ? 'OR LOGIN WITH EMAIL' : 'OR SIGN UP WITH EMAIL'}
-            </span>
-            <div style={{ flex: 1, height: '1px', backgroundColor: '#e2e8f0' }} />
-          </div>
-
-          {/* Form */}
-          <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '15px' }}>
-            {/* Full Name (Signup only) */}
-            {authModalMode === 'signup' && (
-              <div>
-                <label
-                  style={{
-                    display: 'block',
-                    fontSize: '0.74rem',
-                    fontWeight: 700,
-                    letterSpacing: '0.04em',
-                    color: '#334155',
-                    textTransform: 'uppercase',
-                    marginBottom: '6px',
-                  }}
-                >
-                  FULL NAME
-                </label>
-                <div
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    backgroundColor: '#f8fafc',
-                    border: '1px solid #e2e8f0',
-                    borderRadius: '10px',
-                    padding: '0 12px',
-                  }}
-                >
-                  <span style={{ color: '#94a3b8', marginRight: '8px', fontSize: '0.95rem' }}>👤</span>
-                  <input
-                    type="text"
-                    value={name}
-                    onChange={(e) => setName(e.target.value)}
-                    placeholder="Enter your full name"
-                    style={{
-                      width: '100%',
-                      padding: '11px 0',
-                      border: 'none',
-                      outline: 'none',
-                      backgroundColor: 'transparent',
-                      fontSize: '0.92rem',
-                      color: '#0f172a',
-                    }}
-                  />
-                </div>
-              </div>
-            )}
-
-            {/* Email Address */}
-            <div>
-              <label
-                style={{
-                  display: 'block',
-                  fontSize: '0.74rem',
-                  fontWeight: 700,
-                  letterSpacing: '0.04em',
-                  color: '#334155',
-                  textTransform: 'uppercase',
-                  marginBottom: '6px',
-                }}
-              >
-                EMAIL ADDRESS
-              </label>
-              <div
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  backgroundColor: '#f8fafc',
-                  border: '1px solid #e2e8f0',
-                  borderRadius: '10px',
-                  padding: '0 12px',
-                }}
-              >
-                <span style={{ color: '#94a3b8', marginRight: '8px', fontSize: '0.95rem' }}>✉️</span>
-                <input
-                  type="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="email@example.com"
-                  autoComplete="email"
-                  style={{
-                    width: '100%',
-                    padding: '11px 0',
-                    border: 'none',
-                    outline: 'none',
-                    backgroundColor: 'transparent',
-                    fontSize: '0.92rem',
-                    color: '#0f172a',
-                  }}
-                />
-              </div>
-            </div>
-
-            {/* Mobile (Signup only) */}
-            {authModalMode === 'signup' && (
-              <div>
-                <label
-                  style={{
-                    display: 'block',
-                    fontSize: '0.74rem',
-                    fontWeight: 700,
-                    letterSpacing: '0.04em',
-                    color: '#334155',
-                    textTransform: 'uppercase',
-                    marginBottom: '6px',
-                  }}
-                >
-                  MOBILE NUMBER
-                </label>
-                <div
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    backgroundColor: '#f8fafc',
-                    border: '1px solid #e2e8f0',
-                    borderRadius: '10px',
-                    padding: '0 12px',
-                  }}
-                >
-                  <span style={{ color: '#475569', fontWeight: 650, fontSize: '0.86rem', marginRight: '8px' }}>+91</span>
-                  <input
-                    type="tel"
-                    value={mobile}
-                    onChange={(e) => setMobile(e.target.value.replace(/[^0-9]/g, ''))}
-                    placeholder="Enter 10-digit number"
-                    maxLength={10}
-                    style={{
-                      width: '100%',
-                      padding: '11px 0',
-                      border: 'none',
-                      outline: 'none',
-                      backgroundColor: 'transparent',
-                      fontSize: '0.92rem',
-                      color: '#0f172a',
-                    }}
-                  />
-                </div>
-              </div>
-            )}
-
-            {/* Password */}
-            <div>
-              <label
-                style={{
-                  display: 'block',
-                  fontSize: '0.74rem',
-                  fontWeight: 700,
-                  letterSpacing: '0.04em',
-                  color: '#334155',
-                  textTransform: 'uppercase',
-                  marginBottom: '6px',
-                }}
-              >
-                PASSWORD
-              </label>
-              <div
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  backgroundColor: '#f8fafc',
-                  border: '1px solid #e2e8f0',
-                  borderRadius: '10px',
-                  padding: '0 12px',
-                }}
-              >
-                <span style={{ color: '#94a3b8', marginRight: '8px', fontSize: '0.95rem' }}>🔒</span>
-                <input
-                  type={showPassword ? 'text' : 'password'}
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="••••••••"
-                  autoComplete={authModalMode === 'login' ? 'current-password' : 'new-password'}
-                  style={{
-                    width: '100%',
-                    padding: '11px 0',
-                    border: 'none',
-                    outline: 'none',
-                    backgroundColor: 'transparent',
-                    fontSize: '0.92rem',
-                    color: '#0f172a',
-                  }}
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword(!showPassword)}
-                  style={{
-                    background: 'none',
-                    border: 'none',
-                    color: '#64748b',
-                    fontSize: '0.92rem',
-                    cursor: 'pointer',
-                    padding: '4px',
-                  }}
-                >
-                  {showPassword ? '🙈' : '👁️'}
-                </button>
-              </div>
-
-              {/* Forgot password */}
-              {authModalMode === 'login' && (
-                <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: '6px' }}>
-                  <span
-                    onClick={() => alert('Password reset link will be sent to your registered email.')}
-                    style={{
-                      color: '#2563eb',
-                      fontSize: '0.82rem',
-                      fontWeight: 600,
-                      cursor: 'pointer',
-                    }}
-                  >
-                    Forgot password?
-                  </span>
-                </div>
-              )}
-            </div>
-
-            {/* Big Dark Blue Continue Button */}
-            <button
-              type="submit"
-              disabled={loading}
-              style={{
-                marginTop: '6px',
-                width: '100%',
-                padding: '13px 20px',
-                backgroundColor: loading ? '#64748b' : '#1e2b6a',
-                color: '#ffffff',
-                border: 'none',
-                borderRadius: '10px',
-                fontSize: '1rem',
-                fontWeight: 700,
-                cursor: loading ? 'not-allowed' : 'pointer',
-                transition: 'background-color 0.15s ease, transform 0.1s ease',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                gap: '8px',
-                boxShadow: '0 4px 14px rgba(30, 43, 106, 0.25)',
-              }}
-              onMouseEnter={(e) => {
-                if (!loading) e.currentTarget.style.backgroundColor = '#162256';
-              }}
-              onMouseLeave={(e) => {
-                if (!loading) e.currentTarget.style.backgroundColor = '#1e2b6a';
-              }}
-            >
-              {loading ? (
-                <span>Please wait...</span>
-              ) : (
-                'Continue'
-              )}
-            </button>
-          </form>
-
-          {/* Quick Demo Credentials shortcut (in Login mode) */}
-          {authModalMode === 'login' && (
-            <div
-              style={{
-                marginTop: '16px',
-                padding: '8px 12px',
-                backgroundColor: '#f8fafc',
-                borderRadius: '8px',
-                border: '1px dashed #cbd5e1',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-              }}
-            >
-              <div style={{ fontSize: '0.76rem', color: '#475569' }}>
-                <strong>Demo:</strong> demo@career.com
-              </div>
-              <button
-                type="button"
-                onClick={handleFillDemo}
-                style={{
-                  backgroundColor: '#eff6ff',
-                  border: '1px solid #bfdbfe',
-                  color: '#1d4ed8',
-                  padding: '3px 8px',
-                  borderRadius: '6px',
-                  fontSize: '0.72rem',
-                  fontWeight: 650,
-                  cursor: 'pointer',
-                }}
-              >
-                Fill Demo
+                {showPassword ? (
+                  /* Eye Off SVG */
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#64748b" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M9.88 9.88a3 3 0 1 0 4.24 4.24" />
+                    <path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68" />
+                    <path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61" />
+                    <line x1="2" y1="2" x2="22" y2="22" />
+                  </svg>
+                ) : (
+                  /* Eye SVG */
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#64748b" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z" />
+                    <circle cx="12" cy="12" r="3" />
+                  </svg>
+                )}
               </button>
             </div>
-          )}
 
-          {/* Bottom Switch between Login and Signup */}
-          <div
-            style={{
-              marginTop: '18px',
-              textAlign: 'center',
-              fontSize: '0.88rem',
-              color: '#64748b',
-            }}
-          >
-            {authModalMode === 'login' ? (
-              <>
-                Don&apos;t have an account?{' '}
-                <button
-                  type="button"
-                  onClick={() => setAuthModalMode('signup')}
+            {/* Forgot password */}
+            {authModalMode === 'login' && (
+              <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: '10px' }}>
+                <span
+                  onClick={() => alert('Password reset link will be sent to your registered email.')}
                   style={{
-                    background: 'none',
-                    border: 'none',
-                    color: '#2563eb',
-                    fontWeight: 700,
+                    color: '#dfb264',
+                    fontSize: '0.84rem',
+                    fontWeight: 600,
                     cursor: 'pointer',
-                    padding: 0,
-                    fontSize: '0.88rem',
+                    transition: 'color 0.15s ease',
                   }}
+                  onMouseEnter={(e) => (e.currentTarget.style.color = '#efc77e')}
+                  onMouseLeave={(e) => (e.currentTarget.style.color = '#dfb264')}
                 >
-                  signup
-                </button>
-              </>
-            ) : (
-              <>
-                Already have an account?{' '}
-                <button
-                  type="button"
-                  onClick={() => setAuthModalMode('login')}
-                  style={{
-                    background: 'none',
-                    border: 'none',
-                    color: '#2563eb',
-                    fontWeight: 700,
-                    cursor: 'pointer',
-                    padding: 0,
-                    fontSize: '0.88rem',
-                  }}
-                >
-                  login
-                </button>
-              </>
+                  Forgot password?
+                </span>
+              </div>
             )}
           </div>
+
+          {/* ── Honey-Gold CTA Button (Log in / Create account) ── */}
+          <button
+            type="submit"
+            disabled={loading}
+            style={{
+              marginTop: authModalMode === 'login' ? '4px' : '8px',
+              width: '100%',
+              height: '48px',
+              background: loading
+                ? '#a38448'
+                : 'linear-gradient(180deg, #e5b96c 0%, #d4a04d 100%)',
+              color: '#15161d',
+              border: 'none',
+              borderRadius: '12px',
+              fontSize: '1rem',
+              fontWeight: 700,
+              cursor: loading ? 'not-allowed' : 'pointer',
+              transition: 'all 0.15s ease',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: '8px',
+              boxShadow: '0 4px 18px rgba(212, 160, 77, 0.28)',
+            }}
+            onMouseEnter={(e) => {
+              if (!loading) {
+                e.currentTarget.style.filter = 'brightness(1.05)';
+                e.currentTarget.style.transform = 'translateY(-1px)';
+                e.currentTarget.style.boxShadow = '0 6px 22px rgba(212, 160, 77, 0.38)';
+              }
+            }}
+            onMouseLeave={(e) => {
+              if (!loading) {
+                e.currentTarget.style.filter = 'none';
+                e.currentTarget.style.transform = 'translateY(0)';
+                e.currentTarget.style.boxShadow = '0 4px 18px rgba(212, 160, 77, 0.28)';
+              }
+            }}
+          >
+            {loading ? (
+              <span>Please wait...</span>
+            ) : (
+              authModalMode === 'login' ? 'Log in' : 'Create account'
+            )}
+          </button>
+        </form>
+
+        {/* ── Demo Credentials Shortcut ── */}
+        {authModalMode === 'login' && (
+          <div
+            style={{
+              marginTop: '16px',
+              padding: '7px 12px',
+              backgroundColor: 'rgba(255, 255, 255, 0.03)',
+              borderRadius: '8px',
+              border: '1px dashed rgba(255, 255, 255, 0.12)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+            }}
+          >
+            <div style={{ fontSize: '0.74rem', color: '#8e97a8' }}>
+              <strong>Demo:</strong> demo@career.com
+            </div>
+            <button
+              type="button"
+              onClick={handleFillDemo}
+              style={{
+                backgroundColor: 'rgba(223, 178, 100, 0.15)',
+                border: '1px solid rgba(223, 178, 100, 0.3)',
+                color: '#dfb264',
+                padding: '2px 8px',
+                borderRadius: '5px',
+                fontSize: '0.72rem',
+                fontWeight: 650,
+                cursor: 'pointer',
+                transition: 'all 0.15s ease',
+              }}
+              onMouseEnter={(e) => {
+                e.currentTarget.style.backgroundColor = 'rgba(223, 178, 100, 0.28)';
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.backgroundColor = 'rgba(223, 178, 100, 0.15)';
+              }}
+            >
+              Fill Demo
+            </button>
+          </div>
+        )}
+
+        {/* ── Bottom Switch Link (New here? Create an account / Already have an account? Log in) ── */}
+        <div
+          style={{
+            marginTop: '22px',
+            textAlign: 'center',
+            fontSize: '0.88rem',
+            color: '#8e97a8',
+          }}
+        >
+          {authModalMode === 'login' ? (
+            <>
+              New here?{' '}
+              <button
+                type="button"
+                onClick={() => setAuthModalMode('signup')}
+                style={{
+                  background: 'none',
+                  border: 'none',
+                  color: '#dfb264',
+                  fontWeight: 700,
+                  cursor: 'pointer',
+                  padding: 0,
+                  fontSize: '0.88rem',
+                  transition: 'color 0.15s ease',
+                }}
+                onMouseEnter={(e) => (e.currentTarget.style.color = '#efc77e')}
+                onMouseLeave={(e) => (e.currentTarget.style.color = '#dfb264')}
+              >
+                Create an account
+              </button>
+            </>
+          ) : (
+            <>
+              Already have an account?{' '}
+              <button
+                type="button"
+                onClick={() => setAuthModalMode('login')}
+                style={{
+                  background: 'none',
+                  border: 'none',
+                  color: '#dfb264',
+                  fontWeight: 700,
+                  cursor: 'pointer',
+                  padding: 0,
+                  fontSize: '0.88rem',
+                  transition: 'color 0.15s ease',
+                }}
+                onMouseEnter={(e) => (e.currentTarget.style.color = '#efc77e')}
+                onMouseLeave={(e) => (e.currentTarget.style.color = '#dfb264')}
+              >
+                Log in
+              </button>
+            </>
+          )}
         </div>
       </div>
 
       <style jsx global>{`
+        @import url('https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,600;0,6..72,700;1,6..72,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
         @keyframes fadeInOverlay {
           from { opacity: 0; }
           to { opacity: 1; }
@@ -832,14 +744,12 @@ export default function AuthModal() {
           from { opacity: 0; transform: scale(0.96); }
           to { opacity: 1; transform: scale(1); }
         }
-        @media (max-width: 768px) {
-          .auth-modal-window {
-            grid-template-columns: 1fr !important;
-            max-width: 440px !important;
-          }
-          .auth-modal-sidebar {
-            display: none !important;
-          }
+        .glass-input-wrapper:focus-within {
+          border-color: #dfb264 !important;
+          box-shadow: 0 0 0 3px rgba(223, 178, 100, 0.15) !important;
+        }
+        .glass-auth-card input::placeholder {
+          color: #64748b !important;
         }
       `}</style>
     </div>
