@@ -170,7 +170,35 @@ export function mapApiJobToJobListing(raw: any): JobListing {
       ? raw.perks
       : ['Competitive Compensation', 'Flexible Work Options', 'Health Benefits'],
     sourceUrl: raw.sourceUrl || raw.sourceJobId || raw.applyUrl || raw.applicationUrl || undefined,
+    resolvedUrl: raw.resolvedUrl || undefined,
+    atsProvider: raw.atsProvider || undefined,
   };
+}
+
+export async function resolveJobApplyUrl(id: string): Promise<{
+  resolvedUrl: string | null;
+  atsProvider: string;
+  internalApplyUrl: string;
+} | null> {
+  try {
+    const res = await fetch(`/api/jobs/${encodeURIComponent(id)}/resolve`, {
+      method: 'GET',
+      headers: { Accept: 'application/json' },
+      cache: 'no-store',
+    });
+    if (!res.ok) return null;
+    const json = await res.json();
+    if (json?.success && json?.data) {
+      return {
+        resolvedUrl: json.data.resolvedUrl || json.data.sourceUrl || null,
+        atsProvider: json.data.atsProvider || 'Direct',
+        internalApplyUrl: `/api/jobs/${encodeURIComponent(id)}/apply`,
+      };
+    }
+    return null;
+  } catch {
+    return null;
+  }
 }
 
 export interface FetchLiveJobsResult {

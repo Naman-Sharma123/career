@@ -1,58 +1,29 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
-import MacbookAnimation from '@/components/MacbookAnimation';
+import React from 'react';
 import VibrantHomepage from '@/components/VibrantHomepage';
 
 interface HomeClientProps {
-  initialHasSeenIntro: boolean;
+  initialHasSeenIntro?: boolean;
 }
 
-export default function HomeClient({ initialHasSeenIntro }: HomeClientProps) {
-  const [animationCompleted, setAnimationCompleted] = useState(initialHasSeenIntro);
-
-  useEffect(() => {
-    // Check client-side storage as a fallback
-    if (!initialHasSeenIntro && typeof window !== 'undefined') {
-      const seenInSession = sessionStorage.getItem('career_intro_seen') === 'true';
-      if (seenInSession) {
-        setAnimationCompleted(true);
-      }
-    }
-  }, [initialHasSeenIntro]);
-
-  const handleAnimationComplete = () => {
-    setAnimationCompleted(true);
-    if (typeof window !== 'undefined') {
-      // Set session cookie so server knows intro was seen on refresh
-      document.cookie = 'career_intro_seen=true; path=/; SameSite=Lax';
-      sessionStorage.setItem('career_intro_seen', 'true');
-    }
-  };
-
+export default function HomeClient({ initialHasSeenIntro: _initialHasSeenIntro }: HomeClientProps) {
   const handleReplayIntro = () => {
-    setAnimationCompleted(false);
     if (typeof window !== 'undefined') {
-      document.cookie = 'career_intro_seen=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT';
-      sessionStorage.removeItem('career_intro_seen');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
   };
 
   return (
-    <main
+    <div
       style={{
         position: 'relative',
         width: '100%',
         minHeight: '100vh',
-        backgroundColor: animationCompleted ? '#f8fafc' : '#000000',
-        overflow: 'hidden',
+        backgroundColor: '#0B0D0E',
       }}
     >
-      {!animationCompleted ? (
-        <MacbookAnimation onComplete={handleAnimationComplete} />
-      ) : (
-        <VibrantHomepage onReplayIntro={handleReplayIntro} />
-      )}
-    </main>
+      <VibrantHomepage onReplayIntro={handleReplayIntro} />
+    </div>
   );
 }

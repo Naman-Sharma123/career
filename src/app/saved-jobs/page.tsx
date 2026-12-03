@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { Search, Bookmark } from 'lucide-react';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import JobCard from '@/components/jobs/JobCard';
@@ -12,9 +13,8 @@ import { fetchLiveJobById } from '@/lib/api';
 
 export default function SavedJobsPage() {
   const router = useRouter();
-  const { user, loading, savedJobIds, toggleSaveJob } = useAuth();
+  const { user, loading, savedJobIds } = useAuth();
   const [filterQuery, setFilterQuery] = useState('');
-  const [isRefreshing, setIsRefreshing] = useState(false);
   const [savedJobsList, setSavedJobsList] = useState<JobListing[]>([]);
   const [isLoadingJobs, setIsLoadingJobs] = useState(false);
 
@@ -49,7 +49,9 @@ export default function SavedJobsPage() {
         if (mounted) setIsLoadingJobs(false);
       }
     })();
-    return () => { mounted = false; };
+    return () => {
+      mounted = false;
+    };
   }, [savedJobIds]);
 
   const filteredJobs = savedJobsList.filter((job) => {
@@ -64,68 +66,10 @@ export default function SavedJobsPage() {
 
   if (loading) {
     return (
-      <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', backgroundColor: '#f8fafc' }}>
+      <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', backgroundColor: '#F5F4EF', color: '#171B18' }}>
         <Header />
-        <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-          <div style={{ textAlign: 'center', color: '#64748b' }}>
-            <div
-              style={{
-                width: '32px',
-                height: '32px',
-                border: '3px solid #cbd5e1',
-                borderTopColor: '#2563eb',
-                borderRadius: '50%',
-                animation: 'spin 0.8s linear infinite',
-                margin: '0 auto 12px',
-              }}
-            />
-            <p>Verifying authentication...</p>
-          </div>
-        </div>
-        <Footer />
-      </div>
-    );
-  }
-
-  if (!user) {
-    return (
-      <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', backgroundColor: '#f8fafc' }}>
-        <Header />
-        <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '40px 20px' }}>
-          <div
-            style={{
-              maxWidth: '460px',
-              backgroundColor: '#ffffff',
-              borderRadius: '20px',
-              padding: '36px',
-              textAlign: 'center',
-              boxShadow: '0 20px 40px rgba(0,0,0,0.06)',
-              border: '1px solid #e2e8f0',
-            }}
-          >
-            <div style={{ fontSize: '2.5rem', marginBottom: '16px' }}>🔒</div>
-            <h2 style={{ margin: '0 0 10px', fontSize: '1.4rem', color: '#171A40', fontWeight: 700 }}>
-              Login Required
-            </h2>
-            <p style={{ margin: '0 0 24px', color: '#64748b', fontSize: '0.94rem', lineHeight: 1.5 }}>
-              This route is protected. Please sign in to your Skye Careers account to view your saved opportunities.
-            </p>
-            <Link
-              href="/login?redirect=/saved-jobs"
-              style={{
-                display: 'inline-block',
-                padding: '12px 28px',
-                backgroundColor: '#2563eb',
-                color: '#ffffff',
-                borderRadius: '10px',
-                fontWeight: 650,
-                textDecoration: 'none',
-                boxShadow: '0 4px 12px rgba(37, 99, 235, 0.25)',
-              }}
-            >
-              Sign In to Continue
-            </Link>
-          </div>
+        <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#555E57' }}>
+          Verifying session...
         </div>
         <Footer />
       </div>
@@ -133,135 +77,90 @@ export default function SavedJobsPage() {
   }
 
   return (
-    <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', backgroundColor: '#f8fafc' }}>
+    <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', backgroundColor: '#F5F4EF', color: '#171B18' }}>
       <Header />
 
-      <main style={{ flex: 1, padding: '40px 20px 60px' }}>
-        <div style={{ maxWidth: '1160px', margin: '0 auto' }}>
-          {/* Header Banner */}
-          <div
-            style={{
-              display: 'flex',
-              flexWrap: 'wrap',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              gap: '20px',
-              marginBottom: '32px',
-              backgroundColor: '#ffffff',
-              padding: '28px 32px',
-              borderRadius: '20px',
-              border: '1px solid #e2e8f0',
-              boxShadow: '0 4px 20px rgba(0,0,0,0.03)',
-            }}
-          >
-            <div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                <h1 style={{ margin: 0, fontSize: '1.8rem', fontWeight: 750, color: '#171A40' }}>
-                  Saved Opportunities
-                </h1>
-                <span
-                  style={{
-                    backgroundColor: '#eff6ff',
-                    color: '#2563eb',
-                    fontWeight: 700,
-                    fontSize: '0.86rem',
-                    padding: '4px 10px',
-                    borderRadius: '9999px',
-                    border: '1px solid #bfdbfe',
-                  }}
-                >
-                  {savedJobsList.length} saved
-                </span>
-              </div>
-              <p style={{ margin: '6px 0 0', color: '#64748b', fontSize: '0.94rem' }}>
-                Welcome back, <strong>{user.name}</strong> ({user.email}). Keep track of your bookmarked roles.
-              </p>
-            </div>
-
-            <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-              <input
-                type="text"
-                placeholder="Search saved jobs..."
-                value={filterQuery}
-                onChange={(e) => setFilterQuery(e.target.value)}
-                style={{
-                  padding: '10px 16px',
-                  borderRadius: '10px',
-                  border: '1px solid #cbd5e1',
-                  fontSize: '0.9rem',
-                  outline: 'none',
-                  minWidth: '220px',
-                }}
-              />
-              <Link
-                href="/jobs"
-                style={{
-                  padding: '10px 18px',
-                  backgroundColor: '#f1f5f9',
-                  color: '#1e293b',
-                  borderRadius: '10px',
-                  fontSize: '0.9rem',
-                  fontWeight: 600,
-                  textDecoration: 'none',
-                  border: '1px solid #e2e8f0',
-                }}
-              >
-                + Browse More
-              </Link>
-            </div>
+      <main className="sig-mobile-pad" style={{ flex: 1, maxWidth: '1320px', width: '100%', margin: '0 auto', padding: '44px 24px 72px' }}>
+        <div
+          style={{
+            display: 'flex',
+            flexWrap: 'wrap',
+            alignItems: 'flex-end',
+            justifyContent: 'space-between',
+            gap: '16px',
+            paddingBottom: '24px',
+            borderBottom: '1px solid #E5E7E1',
+            marginBottom: '24px',
+          }}
+        >
+          <div>
+            <span className="sig-mono" style={{ fontSize: '0.78rem', color: '#555E57', fontWeight: 600, textTransform: 'uppercase' }}>
+              Bookmarked · {savedJobIds.length} Saved
+            </span>
+            <h1 className="sig-display" style={{ fontSize: 'clamp(2.1rem, 3.6vw, 2.75rem)', fontWeight: 700, letterSpacing: '-0.03em', color: '#171B18', marginTop: '4px' }}>
+              Saved Opportunities
+            </h1>
           </div>
 
-          {/* Job Listings Grid */}
-          {filteredJobs.length === 0 ? (
+          {savedJobsList.length > 0 && (
             <div
               style={{
-                backgroundColor: '#ffffff',
-                borderRadius: '20px',
-                border: '1px dashed #cbd5e1',
-                padding: '60px 20px',
-                textAlign: 'center',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '8px',
+                backgroundColor: '#FFFFFF',
+                border: '1px solid #D2D6CE',
+                borderRadius: '10px',
+                padding: '9px 12px',
+                minWidth: '250px',
               }}
             >
-              <div style={{ fontSize: '3rem', marginBottom: '14px' }}>⭐</div>
-              <h3 style={{ margin: '0 0 8px', fontSize: '1.25rem', color: '#171A40', fontWeight: 700 }}>
-                {filterQuery ? 'No matching saved jobs found' : 'No saved jobs yet'}
-              </h3>
-              <p style={{ margin: '0 0 24px', color: '#64748b', fontSize: '0.94rem' }}>
-                {filterQuery
-                  ? 'Try adjusting your search query'
-                  : 'Bookmark interesting positions while browsing to apply or review them later.'}
-              </p>
-              <Link
-                href="/jobs"
-                style={{
-                  display: 'inline-block',
-                  padding: '12px 24px',
-                  backgroundColor: '#2563eb',
-                  color: '#ffffff',
-                  borderRadius: '10px',
-                  fontWeight: 650,
-                  textDecoration: 'none',
-                }}
-              >
-                Explore All Jobs
-              </Link>
-            </div>
-          ) : (
-            <div
-              style={{
-                display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fill, minmax(360px, 1fr))',
-                gap: '24px',
-              }}
-            >
-              {filteredJobs.map((job) => (
-                <div key={job.id} style={{ position: 'relative' }}>
-                  <JobCard job={job} />
-                </div>
-              ))}
+              <Search size={15} color="#555E57" />
+              <input
+                type="text"
+                value={filterQuery}
+                onChange={(e) => setFilterQuery(e.target.value)}
+                placeholder="Filter saved roles..."
+                style={{ border: 'none', outline: 'none', background: 'transparent', width: '100%', fontSize: '0.9rem', color: '#171B18' }}
+              />
             </div>
           )}
         </div>
+
+        {isLoadingJobs ? (
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))', gap: '16px' }}>
+            {Array.from({ length: 3 }).map((_, i) => (
+              <div key={i} className="sig-skeleton" style={{ height: '190px', borderRadius: '14px' }} />
+            ))}
+          </div>
+        ) : filteredJobs.length === 0 ? (
+          <div
+            style={{
+              backgroundColor: '#FFFFFF',
+              border: '1px solid #E5E7E1',
+              borderRadius: '16px',
+              padding: '56px 24px',
+              textAlign: 'center',
+            }}
+          >
+            <Bookmark size={28} color="#171B18" style={{ margin: '0 auto 12px' }} />
+            <h2 className="sig-display" style={{ fontSize: '1.3rem', fontWeight: 700, color: '#171B18', marginBottom: '6px' }}>
+              {savedJobIds.length === 0 ? 'No saved opportunities yet' : 'No saved roles match your filter'}
+            </h2>
+            <p style={{ fontSize: '0.94rem', color: '#555E57', marginBottom: '18px' }}>
+              Bookmark any role while exploring to keep track of it here.
+            </p>
+            <Link href="/jobs" className="sig-btn-primary" style={{ display: 'inline-block', padding: '11px 20px', fontSize: '0.9rem' }}>
+              Explore jobs →
+            </Link>
+          </div>
+        ) : (
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))', gap: '16px' }}>
+            {filteredJobs.map((job) => (
+              <JobCard key={job.id} job={job} />
+            ))}
+          </div>
+        )}
       </main>
 
       <Footer />

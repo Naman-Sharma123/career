@@ -35,6 +35,8 @@ export interface JobListing {
   requirements: string[];
   perks: string[];
   sourceUrl?: string;
+  resolvedUrl?: string;
+  atsProvider?: string;
 }
 
 export interface InternshipListing {

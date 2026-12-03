@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import { X, MapPin, Briefcase, Clock, CheckCircle2 } from 'lucide-react';
 import type { JobListing, InternshipListing } from '@/data/listingsData';
 
 interface ListingDetailDrawerProps {
@@ -31,7 +32,18 @@ export default function ListingDetailDrawer({ listing, onClose, type }: ListingD
     setFormSubmitted(true);
     setTimeout(() => {
       setApplied(true);
-    }, 600);
+    }, 500);
+  };
+
+  const inputStyle: React.CSSProperties = {
+    width: '100%',
+    padding: '11px 13px',
+    borderRadius: '10px',
+    border: '1px solid #D2D6CE',
+    backgroundColor: '#FFFFFF',
+    color: '#171B18',
+    fontSize: '0.92rem',
+    outline: 'none',
   };
 
   return (
@@ -42,10 +54,9 @@ export default function ListingDetailDrawer({ listing, onClose, type }: ListingD
         zIndex: 2000,
         display: 'flex',
         justifyContent: 'flex-end',
-        backgroundColor: 'rgba(9, 11, 28, 0.45)',
-        backdropFilter: 'blur(8px)',
-        WebkitBackdropFilter: 'blur(8px)',
-        animation: 'fadeInOverlay 0.2s ease',
+        backgroundColor: 'rgba(11, 13, 14, 0.55)',
+        backdropFilter: 'blur(6px)',
+        animation: 'fadeInOverlay 0.18s ease',
       }}
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
@@ -54,392 +65,160 @@ export default function ListingDetailDrawer({ listing, onClose, type }: ListingD
       <div
         style={{
           width: '100%',
-          maxWidth: '680px',
+          maxWidth: '640px',
           height: '100%',
-          backgroundColor: '#ffffff',
-          boxShadow: '-10px 0 40px rgba(0, 0, 0, 0.15)',
-          display: 'flex',
-          flexDirection: 'column',
-          overflow: 'hidden',
-          animation: 'slideInRight 0.25s cubic-bezier(0.16, 1, 0.3, 1)',
+          backgroundColor: '#FFFFFF',
+          borderLeft: '1px solid #E5E7E1',
+          overflowY: 'auto',
+          padding: '28px',
+          color: '#171B18',
         }}
       >
-        {/* Drawer Header */}
         <div
           style={{
-            padding: '24px 28px',
-            borderBottom: '1px solid #f1f5f9',
             display: 'flex',
-            alignItems: 'center',
+            alignItems: 'flex-start',
             justifyContent: 'space-between',
-            backgroundColor: '#ffffff',
-            position: 'sticky',
-            top: 0,
-            zIndex: 10,
+            gap: '16px',
+            paddingBottom: '18px',
+            borderBottom: '1px solid #E5E7E1',
+            marginBottom: '22px',
           }}
         >
-          <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
-            <div
-              style={{
-                width: '48px',
-                height: '48px',
-                borderRadius: '12px',
-                background: listing.logoColor,
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                color: '#ffffff',
-                fontWeight: 700,
-                fontSize: '1.2rem',
-                boxShadow: '0 4px 12px rgba(0,0,0,0.1)',
-                flexShrink: 0,
-              }}
-            >
-              {listing.companyInitials}
-            </div>
-            <div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <span style={{ fontSize: '0.92rem', color: '#64748b', fontWeight: 500 }}>{listing.company}</span>
-                <span style={{ color: '#cbd5e1' }}>•</span>
-                <span style={{ fontSize: '0.86rem', color: '#246BE1', fontWeight: 600 }}>{listing.category}</span>
-              </div>
-              <h2 style={{ margin: 0, fontSize: '1.28rem', fontWeight: 700, color: '#0f172a', letterSpacing: '-0.02em' }}>
-                {listing.title}
-              </h2>
+          <div>
+            <span className="sig-mono" style={{ fontSize: '0.75rem', color: '#555E57', fontWeight: 600, textTransform: 'uppercase' }}>
+              {isJob ? 'Job Specification' : 'Internship Track'}
+            </span>
+            <h2 className="sig-display" style={{ fontSize: '1.6rem', fontWeight: 700, letterSpacing: '-0.02em', marginTop: '4px', color: '#171B18' }}>
+              {listing.title}
+            </h2>
+            <div style={{ fontSize: '0.96rem', color: '#555E57', fontWeight: 600, marginTop: '2px' }}>
+              {listing.company}
             </div>
           </div>
-
           <button
+            type="button"
             onClick={onClose}
+            aria-label="Close drawer"
             style={{
-              background: '#f8fafc',
-              border: '1px solid #e2e8f0',
-              borderRadius: '9999px',
-              width: '36px',
-              height: '36px',
+              width: '34px',
+              height: '34px',
+              borderRadius: '8px',
+              border: '1px solid #E5E7E1',
+              backgroundColor: '#FAFAF7',
+              color: '#555E57',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
               cursor: 'pointer',
-              color: '#64748b',
-              fontSize: '1.2rem',
-              transition: 'all 0.15s ease',
-            }}
-            onMouseEnter={(e) => {
-              e.currentTarget.style.backgroundColor = '#f1f5f9';
-              e.currentTarget.style.color = '#0f172a';
-            }}
-            onMouseLeave={(e) => {
-              e.currentTarget.style.backgroundColor = '#f8fafc';
-              e.currentTarget.style.color = '#64748b';
+              flexShrink: 0,
             }}
           >
-            ✕
+            <X size={16} />
           </button>
         </div>
 
-        {/* Drawer Scrollable Body */}
-        <div
-          style={{
-            flex: 1,
-            overflowY: 'auto',
-            padding: '28px',
-            display: 'flex',
-            flexDirection: 'column',
-            gap: '24px',
-          }}
-        >
-          {/* Key Facts Pill Grid */}
-          <div
-            style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))',
-              gap: '12px',
-              backgroundColor: '#f8fafc',
-              padding: '16px',
-              borderRadius: '16px',
-              border: '1px solid #e2e8f0',
-            }}
-          >
-            <div>
-              <div style={{ fontSize: '0.74rem', color: '#64748b', textTransform: 'uppercase', fontWeight: 700 }}>
-                {isJob ? 'Compensation' : 'Stipend'}
-              </div>
-              <div style={{ fontSize: '0.98rem', fontWeight: 700, color: '#0f172a', marginTop: '2px' }}>
-                {isJob ? job.salary : intern.stipend}
-              </div>
-            </div>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', marginBottom: '22px' }}>
+          <span className="sig-mono" style={{ fontSize: '0.82rem', padding: '5px 10px', borderRadius: '7px', backgroundColor: '#FAFAF7', border: '1px solid #E5E7E1', display: 'inline-flex', alignItems: 'center', gap: '5px', color: '#171B18' }}>
+            <MapPin size={13} /> {listing.location} · {listing.workMode}
+          </span>
+          <span className="sig-mono" style={{ fontSize: '0.82rem', padding: '5px 10px', borderRadius: '7px', backgroundColor: '#C5FF65', color: '#171B18', fontWeight: 700 }}>
+            {isJob ? job.salary : intern.stipend}
+          </span>
+          <span className="sig-mono" style={{ fontSize: '0.82rem', padding: '5px 10px', borderRadius: '7px', backgroundColor: '#FAFAF7', border: '1px solid #E5E7E1', display: 'inline-flex', alignItems: 'center', gap: '5px', color: '#555E57' }}>
+            {isJob ? <Briefcase size={13} /> : <Clock size={13} />}
+            {isJob ? job.experience : intern.duration}
+          </span>
+        </div>
 
-            <div>
-              <div style={{ fontSize: '0.74rem', color: '#64748b', textTransform: 'uppercase', fontWeight: 700 }}>Work Mode</div>
-              <div style={{ fontSize: '0.94rem', fontWeight: 600, color: '#0f172a', marginTop: '2px' }}>
-                {listing.workMode} ({listing.location})
-              </div>
-            </div>
+        <div style={{ marginBottom: '22px' }}>
+          <h3 style={{ fontSize: '1rem', fontWeight: 700, marginBottom: '8px', color: '#171B18' }}>Overview</h3>
+          <p style={{ fontSize: '0.96rem', color: '#555E57', lineHeight: 1.7 }}>{listing.description}</p>
+        </div>
 
-            <div>
-              <div style={{ fontSize: '0.74rem', color: '#64748b', textTransform: 'uppercase', fontWeight: 700 }}>
-                {isJob ? 'Experience' : 'Duration'}
-              </div>
-              <div style={{ fontSize: '0.94rem', fontWeight: 600, color: '#0f172a', marginTop: '2px' }}>
-                {isJob ? job.experience : intern.duration}
-              </div>
-            </div>
-
-            <div>
-              <div style={{ fontSize: '0.74rem', color: '#64748b', textTransform: 'uppercase', fontWeight: 700 }}>Applicants</div>
-              <div style={{ fontSize: '0.94rem', fontWeight: 600, color: '#0f172a', marginTop: '2px' }}>
-                {listing.applicants} Applied
-              </div>
-            </div>
-          </div>
-
-          {/* Skills Required */}
-          <div>
-            <h4 style={{ margin: '0 0 10px', fontSize: '0.92rem', fontWeight: 700, color: '#334155', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
-              Required Stack & Tools
-            </h4>
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
-              {listing.skills.map((skill) => (
+        {listing.skills?.length > 0 && (
+          <div style={{ marginBottom: '22px' }}>
+            <h3 style={{ fontSize: '1rem', fontWeight: 700, marginBottom: '8px', color: '#171B18' }}>Skills</h3>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
+              {listing.skills.map((s) => (
                 <span
-                  key={skill}
+                  key={s}
                   style={{
-                    backgroundColor: '#eff6ff',
-                    color: '#1d4ed8',
-                    border: '1px solid #bfdbfe',
-                    padding: '4px 12px',
-                    borderRadius: '9999px',
-                    fontSize: '0.84rem',
-                    fontWeight: 600,
+                    fontSize: '0.82rem',
+                    padding: '4px 10px',
+                    borderRadius: '6px',
+                    backgroundColor: '#F5F4EF',
+                    border: '1px solid #E5E7E1',
+                    color: '#171B18',
                   }}
                 >
-                  {skill}
+                  {s}
                 </span>
               ))}
             </div>
           </div>
+        )}
 
-          {/* Overview */}
-          <div>
-            <h4 style={{ margin: '0 0 8px', fontSize: '0.92rem', fontWeight: 700, color: '#334155', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
-              Role Overview
-            </h4>
-            <p style={{ margin: 0, fontSize: '0.96rem', lineHeight: 1.6, color: '#475569' }}>
-              {listing.description}
-            </p>
-          </div>
-
-          {/* Responsibilities */}
-          <div>
-            <h4 style={{ margin: '0 0 10px', fontSize: '0.92rem', fontWeight: 700, color: '#334155', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
-              Key Responsibilities
-            </h4>
-            <ul style={{ margin: 0, paddingLeft: '20px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
-              {listing.responsibilities.map((r, i) => (
-                <li key={i} style={{ fontSize: '0.94rem', color: '#475569', lineHeight: 1.5 }}>
-                  {r}
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          {/* Requirements */}
-          <div>
-            <h4 style={{ margin: '0 0 10px', fontSize: '0.92rem', fontWeight: 700, color: '#334155', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
-              Candidate Profile & Requirements
-            </h4>
-            <ul style={{ margin: 0, paddingLeft: '20px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
-              {listing.requirements.map((r, i) => (
-                <li key={i} style={{ fontSize: '0.94rem', color: '#475569', lineHeight: 1.5 }}>
-                  {r}
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          {/* Perks & Benefits */}
-          <div>
-            <h4 style={{ margin: '0 0 10px', fontSize: '0.92rem', fontWeight: 700, color: '#334155', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
-              Benefits & Perks
-            </h4>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '10px' }}>
-              {listing.perks.map((perk, i) => (
-                <div
-                  key={i}
-                  style={{
-                    backgroundColor: '#f8fafc',
-                    padding: '10px 14px',
-                    borderRadius: '10px',
-                    border: '1px solid #e2e8f0',
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '8px',
-                    fontSize: '0.88rem',
-                    color: '#334155',
-                    fontWeight: 500,
-                  }}
-                >
-                  <span style={{ color: '#10b981' }}>✓</span>
-                  <span>{perk}</span>
-                </div>
-              ))}
+        <div
+          style={{
+            marginTop: '28px',
+            padding: '22px',
+            backgroundColor: '#F5F4EF',
+            border: '1px solid #E5E7E1',
+            borderRadius: '14px',
+          }}
+        >
+          {applied ? (
+            <div style={{ textAlign: 'center', padding: '16px 8px' }}>
+              <CheckCircle2 size={32} color="#15803D" style={{ margin: '0 auto 8px' }} />
+              <div style={{ fontSize: '1.1rem', fontWeight: 700, marginBottom: '4px', color: '#171B18' }}>Application submitted</div>
+              <p style={{ fontSize: '0.9rem', color: '#555E57' }}>
+                Your profile has been sent to {listing.company}.
+              </p>
             </div>
-          </div>
-
-          {/* One-Click Apply Section */}
-          <div
-            style={{
-              marginTop: '12px',
-              padding: '24px',
-              backgroundColor: '#f8fafc',
-              borderRadius: '16px',
-              border: '1px solid #e2e8f0',
-            }}
-          >
-            {applied ? (
-              <div
-                style={{
-                  textAlign: 'center',
-                  padding: '24px',
-                  backgroundColor: '#f0fdf4',
-                  borderRadius: '12px',
-                  border: '1px solid #bbf7d0',
-                }}
+          ) : (
+            <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+              <div style={{ fontSize: '1.05rem', fontWeight: 700, marginBottom: '4px', color: '#171B18' }}>Quick Apply</div>
+              <input
+                type="text"
+                required
+                placeholder="Full name"
+                value={formData.fullName}
+                onChange={(e) => setFormData({ ...formData, fullName: e.target.value })}
+                style={inputStyle}
+              />
+              <input
+                type="email"
+                required
+                placeholder="Email address"
+                value={formData.email}
+                onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                style={inputStyle}
+              />
+              <input
+                type="url"
+                placeholder="Portfolio / LinkedIn / GitHub URL"
+                value={formData.portfolioUrl}
+                onChange={(e) => setFormData({ ...formData, portfolioUrl: e.target.value })}
+                style={inputStyle}
+              />
+              <textarea
+                rows={3}
+                placeholder="Short note (optional)"
+                value={formData.notes}
+                onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
+                style={{ ...inputStyle, resize: 'vertical' }}
+              />
+              <button
+                type="submit"
+                disabled={formSubmitted}
+                className="sig-btn-primary"
+                style={{ padding: '12px 16px', fontSize: '0.94rem' }}
               >
-                <div style={{ fontSize: '2rem', marginBottom: '8px' }}>🎉</div>
-                <h3 style={{ margin: '0 0 6px', color: '#166534', fontSize: '1.2rem', fontWeight: 700 }}>
-                  Application Submitted!
-                </h3>
-                <p style={{ margin: 0, color: '#15803d', fontSize: '0.92rem' }}>
-                  Your profile has been forwarded to the hiring team at <strong>{listing.company}</strong>. We will contact you at {formData.email || 'your email'}.
-                </p>
-              </div>
-            ) : (
-              <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                  <h3 style={{ margin: 0, fontSize: '1.1rem', fontWeight: 700, color: '#0f172a' }}>
-                    Quick Apply for this Position
-                  </h3>
-                  <span style={{ fontSize: '0.78rem', color: '#64748b', fontWeight: 500 }}>
-                    ⚡ Direct to {listing.company} Recruiters
-                  </span>
-                </div>
-
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
-                  <div>
-                    <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 600, color: '#475569', marginBottom: '4px' }}>
-                      Full Name *
-                    </label>
-                    <input
-                      type="text"
-                      required
-                      placeholder="e.g. Navneet Singh"
-                      value={formData.fullName}
-                      onChange={(e) => setFormData({ ...formData, fullName: e.target.value })}
-                      style={{
-                        width: '100%',
-                        padding: '9px 12px',
-                        borderRadius: '8px',
-                        border: '1px solid #cbd5e1',
-                        fontSize: '0.9rem',
-                        outline: 'none',
-                        boxSizing: 'border-box',
-                      }}
-                    />
-                  </div>
-
-                  <div>
-                    <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 600, color: '#475569', marginBottom: '4px' }}>
-                      Email Address *
-                    </label>
-                    <input
-                      type="email"
-                      required
-                      placeholder="name@example.com"
-                      value={formData.email}
-                      onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                      style={{
-                        width: '100%',
-                        padding: '9px 12px',
-                        borderRadius: '8px',
-                        border: '1px solid #cbd5e1',
-                        fontSize: '0.9rem',
-                        outline: 'none',
-                        boxSizing: 'border-box',
-                      }}
-                    />
-                  </div>
-                </div>
-
-                <div>
-                  <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 600, color: '#475569', marginBottom: '4px' }}>
-                    Portfolio / GitHub / LinkedIn URL *
-                  </label>
-                  <input
-                    type="url"
-                    required
-                    placeholder="https://github.com/username or https://linkedin.com/in/..."
-                    value={formData.portfolioUrl}
-                    onChange={(e) => setFormData({ ...formData, portfolioUrl: e.target.value })}
-                    style={{
-                      width: '100%',
-                      padding: '9px 12px',
-                      borderRadius: '8px',
-                      border: '1px solid #cbd5e1',
-                      fontSize: '0.9rem',
-                      outline: 'none',
-                      boxSizing: 'border-box',
-                    }}
-                  />
-                </div>
-
-                <div>
-                  <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 600, color: '#475569', marginBottom: '4px' }}>
-                    Note to Hiring Manager (Optional)
-                  </label>
-                  <textarea
-                    rows={3}
-                    placeholder="Highlight what excites you about this role and key achievements..."
-                    value={formData.notes}
-                    onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
-                    style={{
-                      width: '100%',
-                      padding: '9px 12px',
-                      borderRadius: '8px',
-                      border: '1px solid #cbd5e1',
-                      fontSize: '0.9rem',
-                      outline: 'none',
-                      boxSizing: 'border-box',
-                      fontFamily: 'inherit',
-                      resize: 'vertical',
-                    }}
-                  />
-                </div>
-
-                <button
-                  type="submit"
-                  disabled={formSubmitted}
-                  style={{
-                    marginTop: '4px',
-                    backgroundColor: '#171A40',
-                    color: '#ffffff',
-                    border: 'none',
-                    borderRadius: '10px',
-                    padding: '12px 20px',
-                    fontSize: '0.98rem',
-                    fontWeight: 600,
-                    cursor: 'pointer',
-                    boxShadow: '0 4px 14px rgba(23, 26, 64, 0.25)',
-                    transition: 'all 0.15s ease',
-                  }}
-                  onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = '#246BE1')}
-                  onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = '#171A40')}
-                >
-                  {formSubmitted ? 'Submitting Application...' : `Submit Application to ${listing.company}`}
-                </button>
-              </form>
-            )}
-          </div>
+                {formSubmitted ? 'Submitting...' : 'Submit application →'}
+              </button>
+            </form>
+          )}
         </div>
       </div>
     </div>
