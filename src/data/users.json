@@ -1,0 +1,41 @@
+[
+  {
+    "id": "usr_demo_101",
+    "name": "Aditi Sharma",
+    "email": "demo@career.com",
+    "mobile": "9876543210",
+    "passwordHash": "$2b$10$HFVTPsBmv7tso2HdBWvA5ewPvWf4BZ1.IHm97BPUIsQ9JCK/UUAVO",
+    "savedJobIds": [
+      "job-1",
+      "job-3"
+    ],
+    "createdAt": "2026-10-11T09:51:05.549Z"
+  },
+  {
+    "id": "usr_1791712279098_ozfof",
+    "name": "Rahul Verma",
+    "email": "candidate_1791712278420@example.com",
+    "mobile": "9123456789",
+    "passwordHash": "$2b$10$SBraZGDr3wtgNda2gpYD0ezFT4sKBrA9m3YrQ8gxVB/YX2itdVlqK",
+    "savedJobIds": [],
+    "createdAt": "2026-10-11T09:51:19.098Z"
+  },
+  {
+    "id": "usr_1791712596597_ky4b5",
+    "name": "Pooja Nair",
+    "email": "verify_1791712595921@career.com",
+    "mobile": "9876543210",
+    "passwordHash": "$2b$10$Va5fqiyOyLBQHwKJBtK92OZRsfLOZsOGG9NFf2IRXQdTNBDTG269m",
+    "savedJobIds": [],
+    "createdAt": "2026-10-11T09:56:36.597Z"
+  },
+  {
+    "id": "usr_1791714941844_airyb",
+    "name": "Test",
+    "email": "test@gmail.com",
+    "mobile": "123456789",
+    "passwordHash": "$2b$10$tKQMGmYJ6GSGbyIYxoehIu8mPRDYsLGgpMg1FlLSa6erimbHcgkjK",
+    "savedJobIds": [],
+    "createdAt": "2026-10-11T10:35:41.844Z"
+  }
+]
