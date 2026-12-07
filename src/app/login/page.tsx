@@ -26,18 +26,18 @@ function AuthVisualPanel() {
       <div>
         <SignalLogo size="lg" showTagline />
         <h2
-          className="sig-display"
+          className="sig-editorial"
           style={{
-            fontSize: '2rem',
-            fontWeight: 700,
-            letterSpacing: '-0.03em',
+            fontSize: '2.25rem',
+            fontWeight: 500,
+            letterSpacing: '-0.02em',
             lineHeight: 1.12,
             marginTop: '28px',
             marginBottom: '12px',
             color: '#F3F5F1',
           }}
         >
-          Discover what moves your career <span style={{ color: '#C5FF65' }}>forward.</span>
+          Discover what moves your career <em style={{ fontStyle: 'italic', color: '#C5FF65' }}>forward.</em>
         </h2>
         <p style={{ fontSize: '0.92rem', color: '#929A96', lineHeight: 1.6, maxWidth: '380px' }}>
           Access your saved opportunities, filter remote &amp; hybrid roles, and move directly to verified applications.

@@ -94,10 +94,10 @@ export default function SavedJobsPage() {
           }}
         >
           <div>
-            <span className="sig-mono" style={{ fontSize: '0.78rem', color: '#555E57', fontWeight: 600, textTransform: 'uppercase' }}>
+            <span style={{ fontSize: '0.82rem', color: '#555E57', fontWeight: 500 }}>
               Bookmarked · {savedJobIds.length} Saved
             </span>
-            <h1 className="sig-display" style={{ fontSize: 'clamp(2.1rem, 3.6vw, 2.75rem)', fontWeight: 700, letterSpacing: '-0.03em', color: '#171B18', marginTop: '4px' }}>
+            <h1 className="sig-editorial" style={{ fontSize: 'clamp(2.3rem, 3.8vw, 2.85rem)', fontWeight: 500, letterSpacing: '-0.025em', color: '#171B18', marginTop: '4px' }}>
               Saved Opportunities
             </h1>
           </div>

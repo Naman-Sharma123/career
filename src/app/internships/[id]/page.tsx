@@ -206,8 +206,8 @@ export default function InternshipDetailPage() {
                     {internship.companyInitials}
                   </div>
                   <div>
-                    <div style={{ fontWeight: 700, color: '#171B18' }}>{internship.company}</div>
-                    <div className="sig-mono" style={{ fontSize: '0.8rem', color: '#555E57' }}>
+                    <div style={{ fontWeight: 600, fontSize: '1rem', color: '#171B18' }}>{internship.company}</div>
+                    <div style={{ fontSize: '0.84rem', color: '#555E57' }}>
                       {internship.cohort}
                     </div>
                   </div>
@@ -241,18 +241,18 @@ export default function InternshipDetailPage() {
                 </div>
               </div>
 
-              <h1 className="sig-display" style={{ fontSize: 'clamp(1.85rem, 3.2vw, 2.4rem)', fontWeight: 700, letterSpacing: '-0.03em', color: '#171B18', marginBottom: '16px' }}>
+              <h1 className="sig-editorial" style={{ fontSize: 'clamp(1.9rem, 3.4vw, 2.5rem)', fontWeight: 500, letterSpacing: '-0.02em', color: '#171B18', marginBottom: '16px' }}>
                 {internship.title}
               </h1>
 
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
-                <span className="sig-mono" style={{ fontSize: '0.82rem', padding: '5px 11px', borderRadius: '7px', backgroundColor: '#FAFAF7', border: '1px solid #E5E7E1', display: 'inline-flex', alignItems: 'center', gap: '5px', color: '#171B18' }}>
+                <span style={{ fontSize: '0.86rem', padding: '5px 11px', borderRadius: '7px', backgroundColor: '#FAFAF7', border: '1px solid #E5E7E1', display: 'inline-flex', alignItems: 'center', gap: '5px', color: '#171B18', fontWeight: 500 }}>
                   <MapPin size={14} /> {internship.location} ({internship.workMode})
                 </span>
-                <span className="sig-mono" style={{ fontSize: '0.82rem', padding: '5px 11px', borderRadius: '7px', backgroundColor: '#FAFAF7', border: '1px solid #E5E7E1', display: 'inline-flex', alignItems: 'center', gap: '5px', color: '#555E57' }}>
+                <span style={{ fontSize: '0.86rem', padding: '5px 11px', borderRadius: '7px', backgroundColor: '#FAFAF7', border: '1px solid #E5E7E1', display: 'inline-flex', alignItems: 'center', gap: '5px', color: '#555E57' }}>
                   <Clock size={14} /> {internship.duration}
                 </span>
-                <span className="sig-mono" style={{ fontSize: '0.82rem', padding: '5px 11px', borderRadius: '7px', backgroundColor: '#C5FF65', color: '#171B18', fontWeight: 700 }}>
+                <span style={{ fontSize: '0.86rem', padding: '5px 11px', borderRadius: '7px', backgroundColor: '#C5FF65', color: '#171B18', fontWeight: 600 }}>
                   {internship.stipend}
                 </span>
               </div>

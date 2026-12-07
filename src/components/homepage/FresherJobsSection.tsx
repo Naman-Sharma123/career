@@ -176,27 +176,25 @@ export default function FresherJobsSection({ onSelectJob }: FresherJobsSectionPr
       >
         <div>
           <span
-            className="sig-mono"
             style={{
-              fontSize: '0.75rem',
+              fontSize: '0.82rem',
               color: '#555E57',
-              fontWeight: 600,
-              textTransform: 'uppercase',
+              fontWeight: 500,
             }}
           >
             Early Career Index
           </span>
           <h2
-            className="sig-display"
+            className="sig-editorial"
             style={{
-              fontSize: 'clamp(1.6rem, 2.5vw, 1.95rem)',
-              fontWeight: 700,
+              fontSize: 'clamp(1.65rem, 2.5vw, 2rem)',
+              fontWeight: 500,
               letterSpacing: '-0.02em',
               color: '#171B18',
               marginTop: '4px',
             }}
           >
-            Entry-level &amp; fresher roles
+            Entry-level &amp; <em style={{ fontStyle: 'italic' }}>fresher</em> roles
           </h2>
         </div>
 
@@ -216,7 +214,7 @@ export default function FresherJobsSection({ onSelectJob }: FresherJobsSectionPr
                   backgroundColor: active ? '#C5FF65' : '#FFFFFF',
                   color: '#171B18',
                   fontSize: '0.82rem',
-                  fontWeight: 600,
+                  fontWeight: active ? 600 : 500,
                   cursor: 'pointer',
                   transition: 'all 0.15s ease',
                 }}
@@ -251,26 +249,25 @@ export default function FresherJobsSection({ onSelectJob }: FresherJobsSectionPr
           >
             <div>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', marginBottom: '6px' }}>
-                <span style={{ fontSize: '0.86rem', fontWeight: 600, color: '#555E57' }}>{job.org}</span>
-                <span className="sig-mono" style={{ fontSize: '0.78rem', color: '#737B75' }}>
-                  {job.location} · {job.posted}
+                <span style={{ fontSize: '0.94rem', fontWeight: 500, color: '#171B18' }}>{job.org}</span>
+                <span style={{ fontSize: '0.82rem', color: '#555E57' }}>
+                  {job.location} · <span className="sig-mono" style={{ fontSize: '0.78rem', color: '#737B75' }}>{job.posted}</span>
                 </span>
               </div>
 
               <h3
-                className="sig-display"
                 style={{
-                  fontSize: '1.15rem',
+                  fontSize: '1.22rem',
                   fontWeight: 600,
                   color: '#171B18',
-                  lineHeight: 1.35,
+                  lineHeight: 1.32,
                   marginBottom: '8px',
                 }}
               >
                 {job.title}
               </h3>
 
-              <div style={{ fontSize: '0.82rem', color: '#555E57' }}>
+              <div style={{ fontSize: '0.84rem', color: '#555E57' }}>
                 {job.skills.slice(0, 3).join('  ·  ')}
               </div>
             </div>
@@ -284,7 +281,7 @@ export default function FresherJobsSection({ onSelectJob }: FresherJobsSectionPr
                 borderTop: '1px solid #EAECE7',
               }}
             >
-              <span className="sig-mono" style={{ fontSize: '0.88rem', fontWeight: 700, color: '#171B18' }}>
+              <span style={{ fontSize: '0.92rem', fontWeight: 600, color: '#171B18' }}>
                 {job.salary}
               </span>
               <span
@@ -292,7 +289,7 @@ export default function FresherJobsSection({ onSelectJob }: FresherJobsSectionPr
                   display: 'inline-flex',
                   alignItems: 'center',
                   gap: '4px',
-                  fontSize: '0.84rem',
+                  fontSize: '0.85rem',
                   fontWeight: 600,
                   color: '#171B18',
                 }}

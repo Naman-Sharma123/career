@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { queryJobByIdFromNeon } from '@/lib/neon-jobs';
 
 const REMOTE_API_URL = (
   process.env.NEXT_PUBLIC_API_URL ||
@@ -7,22 +8,19 @@ const REMOTE_API_URL = (
 ).replace(/\/$/, '');
 
 export async function GET(
-  req: NextRequest,
+  _req: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
   const { id } = await params;
 
   try {
     const targetUrl = `${REMOTE_API_URL}/api/jobs/${encodeURIComponent(id)}`;
-
     const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 15000);
+    const timeoutId = setTimeout(() => controller.abort(), 5000);
 
     const res = await fetch(targetUrl, {
       method: 'GET',
-      headers: {
-        Accept: 'application/json',
-      },
+      headers: { Accept: 'application/json' },
       signal: controller.signal,
       cache: 'no-store',
     });
@@ -35,15 +33,21 @@ export async function GET(
         return NextResponse.json(data, { status: 200 });
       }
     }
-
-    return NextResponse.json(
-      { success: false, data: null, error: `Job ${id} not found in database` },
-      { status: res.status || 404 }
-    );
-  } catch (err: any) {
-    return NextResponse.json(
-      { success: false, data: null, error: err?.message || 'Database connection error' },
-      { status: 504 }
-    );
+  } catch {
+    // Fall through to Neon direct lookup
   }
+
+  try {
+    const neonData = await queryJobByIdFromNeon(id);
+    if (neonData) {
+      return NextResponse.json(neonData, { status: 200 });
+    }
+  } catch (err: any) {
+    console.error('[Neon Job Detail Fallback] Error:', err?.message || err);
+  }
+
+  return NextResponse.json(
+    { success: false, data: null, error: `Job ${id} not found in database` },
+    { status: 404 }
+  );
 }
