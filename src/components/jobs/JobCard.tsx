@@ -54,11 +54,10 @@ export default function JobCard({ job, onSelect }: JobCardProps) {
       }}
     >
       <div>
-        {/* Top line: Company + Date + Bookmark */}
+        {/* Top line: Company (Instrument Sans 15px 500) + Timestamp (IBM Plex Mono) + Bookmark */}
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px', marginBottom: '12px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px', minWidth: 0 }}>
             <span
-              className="sig-mono"
               style={{
                 width: '30px',
                 height: '30px',
@@ -69,8 +68,8 @@ export default function JobCard({ job, onSelect }: JobCardProps) {
                 display: 'inline-flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                fontWeight: 700,
-                fontSize: '0.75rem',
+                fontWeight: 600,
+                fontSize: '0.78rem',
                 flexShrink: 0,
               }}
             >
@@ -78,8 +77,8 @@ export default function JobCard({ job, onSelect }: JobCardProps) {
             </span>
             <span
               style={{
-                fontSize: '0.88rem',
-                fontWeight: 600,
+                fontSize: '0.95rem',
+                fontWeight: 500,
                 color: '#171B18',
                 overflow: 'hidden',
                 textOverflow: 'ellipsis',
@@ -88,8 +87,8 @@ export default function JobCard({ job, onSelect }: JobCardProps) {
             >
               {job.company}
             </span>
-            <span style={{ color: '#737B75', fontSize: '0.8rem' }}>·</span>
-            <span className="sig-mono" style={{ fontSize: '0.78rem', color: '#555E57', flexShrink: 0 }}>
+            <span style={{ color: '#737B75', fontSize: '0.82rem' }}>·</span>
+            <span className="sig-mono" style={{ fontSize: '0.78rem', color: '#737B75', flexShrink: 0 }}>
               {job.postedDate}
             </span>
           </div>
@@ -117,42 +116,41 @@ export default function JobCard({ job, onSelect }: JobCardProps) {
           </button>
         </div>
 
-        {/* Role Title (18-20px) */}
+        {/* Standard Job Title (19-23px, Instrument Sans 600) */}
         <h3
-          className="sig-display"
           style={{
-            fontSize: '1.18rem',
+            fontSize: '1.25rem',
             fontWeight: 600,
             letterSpacing: '-0.015em',
             color: '#171B18',
-            lineHeight: 1.35,
-            marginBottom: '8px',
+            lineHeight: 1.32,
+            marginBottom: '10px',
           }}
         >
           {job.title}
         </h3>
 
-        {/* Readable Metadata Line (13-14px) */}
+        {/* Metadata Line (13-14px, Instrument Sans) */}
         <div
           style={{
             display: 'flex',
             flexWrap: 'wrap',
             alignItems: 'center',
-            gap: '6px',
-            fontSize: '0.86rem',
+            gap: '8px',
+            fontSize: '0.875rem',
             color: '#555E57',
             marginBottom: '12px',
-            fontWeight: 500,
+            fontWeight: 400,
           }}
         >
           <span
             style={{
               backgroundColor: isRemote ? '#C5FF65' : '#F5F4EF',
               color: '#171B18',
-              padding: '1px 8px',
+              padding: '2px 8px',
               borderRadius: '6px',
-              fontSize: '0.78rem',
-              fontWeight: 600,
+              fontSize: '0.8rem',
+              fontWeight: 500,
             }}
           >
             {job.workMode}
@@ -162,11 +160,11 @@ export default function JobCard({ job, onSelect }: JobCardProps) {
           <span>{job.experience}</span>
         </div>
 
-        {/* Inline Skills (>=12px) */}
+        {/* Inline Skills */}
         {job.skills?.length > 0 && (
           <div
             style={{
-              fontSize: '0.8rem',
+              fontSize: '0.82rem',
               color: '#555E57',
               lineHeight: 1.5,
               overflow: 'hidden',
@@ -179,7 +177,7 @@ export default function JobCard({ job, onSelect }: JobCardProps) {
         )}
       </div>
 
-      {/* Bottom Bar */}
+      {/* Bottom Bar: Salary in Instrument Sans 600 */}
       <div
         style={{
           display: 'flex',
@@ -190,7 +188,7 @@ export default function JobCard({ job, onSelect }: JobCardProps) {
           borderTop: '1px solid #EAECE7',
         }}
       >
-        <span className="sig-mono" style={{ fontSize: '0.88rem', fontWeight: 700, color: '#171B18' }}>
+        <span style={{ fontSize: '0.92rem', fontWeight: 600, color: '#171B18' }}>
           {job.salary}
         </span>
         <span
@@ -198,7 +196,7 @@ export default function JobCard({ job, onSelect }: JobCardProps) {
             display: 'inline-flex',
             alignItems: 'center',
             gap: '5px',
-            fontSize: '0.85rem',
+            fontSize: '0.875rem',
             fontWeight: 600,
             color: '#171B18',
           }}

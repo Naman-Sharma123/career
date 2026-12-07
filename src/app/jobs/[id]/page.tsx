@@ -375,20 +375,20 @@ export default function JobDetailPage() {
                   {job.companyInitials}
                 </div>
                 <div>
-                  <div style={{ fontSize: '1rem', fontWeight: 700, color: '#171B18' }}>{job.company}</div>
-                  <div className="sig-mono" style={{ fontSize: '0.8rem', color: '#555E57' }}>
-                    {job.category} · Posted {job.postedDate}
+                  <div style={{ fontSize: '1rem', fontWeight: 600, color: '#171B18' }}>{job.company}</div>
+                  <div style={{ fontSize: '0.85rem', color: '#555E57' }}>
+                    {job.category} · <span className="sig-mono" style={{ fontSize: '0.78rem' }}>Posted {job.postedDate}</span>
                   </div>
                 </div>
               </div>
 
               <h1
-                className="sig-display"
+                className="sig-editorial"
                 style={{
-                  fontSize: 'clamp(1.85rem, 3.2vw, 2.5rem)',
-                  fontWeight: 700,
-                  letterSpacing: '-0.03em',
-                  lineHeight: 1.15,
+                  fontSize: 'clamp(1.9rem, 3.4vw, 2.55rem)',
+                  fontWeight: 500,
+                  letterSpacing: '-0.02em',
+                  lineHeight: 1.16,
                   color: '#171B18',
                   marginBottom: '18px',
                 }}
@@ -397,16 +397,16 @@ export default function JobDetailPage() {
               </h1>
 
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
-                <span className="sig-mono" style={{ fontSize: '0.82rem', padding: '5px 11px', borderRadius: '7px', backgroundColor: '#FAFAF7', border: '1px solid #E5E7E1', display: 'inline-flex', alignItems: 'center', gap: '5px', color: '#171B18' }}>
+                <span style={{ fontSize: '0.86rem', padding: '5px 11px', borderRadius: '7px', backgroundColor: '#FAFAF7', border: '1px solid #E5E7E1', display: 'inline-flex', alignItems: 'center', gap: '5px', color: '#171B18', fontWeight: 500 }}>
                   <MapPin size={14} /> {job.location}
                 </span>
-                <span className="sig-mono" style={{ fontSize: '0.82rem', padding: '5px 11px', borderRadius: '7px', backgroundColor: '#C5FF65', color: '#171B18', fontWeight: 700 }}>
+                <span style={{ fontSize: '0.86rem', padding: '5px 11px', borderRadius: '7px', backgroundColor: '#C5FF65', color: '#171B18', fontWeight: 600 }}>
                   {job.workMode}
                 </span>
-                <span className="sig-mono" style={{ fontSize: '0.82rem', padding: '5px 11px', borderRadius: '7px', backgroundColor: '#FAFAF7', border: '1px solid #E5E7E1', display: 'inline-flex', alignItems: 'center', gap: '5px', color: '#555E57' }}>
+                <span style={{ fontSize: '0.86rem', padding: '5px 11px', borderRadius: '7px', backgroundColor: '#FAFAF7', border: '1px solid #E5E7E1', display: 'inline-flex', alignItems: 'center', gap: '5px', color: '#555E57' }}>
                   <Briefcase size={14} /> {job.experience}
                 </span>
-                <span className="sig-mono" style={{ fontSize: '0.82rem', padding: '5px 11px', borderRadius: '7px', backgroundColor: '#FAFAF7', border: '1px solid #E5E7E1', display: 'inline-flex', alignItems: 'center', gap: '5px', color: '#171B18', fontWeight: 600 }}>
+                <span style={{ fontSize: '0.86rem', padding: '5px 11px', borderRadius: '7px', backgroundColor: '#FAFAF7', border: '1px solid #E5E7E1', display: 'inline-flex', alignItems: 'center', gap: '5px', color: '#171B18', fontWeight: 600 }}>
                   <Calendar size={14} /> {job.salary}
                 </span>
               </div>

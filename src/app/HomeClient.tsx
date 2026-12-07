@@ -1,17 +1,18 @@
 'use client';
 
-import React from 'react';
+import React, { useState } from 'react';
 import VibrantHomepage from '@/components/VibrantHomepage';
+import SkyeIntroLoader from '@/components/signal/SkyeIntroLoader';
 
 interface HomeClientProps {
   initialHasSeenIntro?: boolean;
 }
 
-export default function HomeClient({ initialHasSeenIntro: _initialHasSeenIntro }: HomeClientProps) {
+export default function HomeClient({ initialHasSeenIntro = false }: HomeClientProps) {
+  const [loaderDone, setLoaderDone] = useState(initialHasSeenIntro);
+
   const handleReplayIntro = () => {
-    if (typeof window !== 'undefined') {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
+    setLoaderDone(false);
   };
 
   return (
@@ -23,6 +24,7 @@ export default function HomeClient({ initialHasSeenIntro: _initialHasSeenIntro }
         backgroundColor: '#0B0D0E',
       }}
     >
+      {!loaderDone && <SkyeIntroLoader onComplete={() => setLoaderDone(true)} />}
       <VibrantHomepage onReplayIntro={handleReplayIntro} />
     </div>
   );

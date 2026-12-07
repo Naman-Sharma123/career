@@ -223,19 +223,18 @@ function JobsContent() {
           }}
         >
           <div>
-            <span className="sig-mono" style={{ fontSize: '0.78rem', color: '#555E57', fontWeight: 600, textTransform: 'uppercase' }}>
-              {isLiveConnected ? `● SKYE CAREERS · ${totalJobsCount.toLocaleString()} LIVE ROLES` : 'OPPORTUNITY EXPLORER'}
+            <span style={{ fontSize: '0.82rem', color: '#555E57', fontWeight: 500 }}>
+              {isLiveConnected ? `Skye Careers · ${totalJobsCount.toLocaleString()} live roles` : 'Opportunity Explorer'}
             </span>
-            <h1 className="sig-display" style={{ fontSize: 'clamp(2.1rem, 3.6vw, 2.75rem)', fontWeight: 700, letterSpacing: '-0.03em', color: '#171B18', marginTop: '4px' }}>
+            <h1 className="sig-editorial" style={{ fontSize: 'clamp(2.3rem, 3.8vw, 2.85rem)', fontWeight: 500, letterSpacing: '-0.025em', color: '#171B18', marginTop: '4px' }}>
               {selectedWorkMode === 'Remote' ? 'Remote Opportunities' : 'Explore Jobs'}
             </h1>
           </div>
 
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: '12px', alignItems: 'center' }}>
             <span
-              className="sig-mono"
               style={{
-                fontSize: '0.8rem',
+                fontSize: '0.84rem',
                 color: '#171B18',
                 backgroundColor: '#FFFFFF',
                 border: '1px solid #E5E7E1',
@@ -244,12 +243,12 @@ function JobsContent() {
                 display: 'inline-flex',
                 alignItems: 'center',
                 gap: '6px',
-                fontWeight: 600,
+                fontWeight: 500,
               }}
             >
               <Globe size={14} color="#171B18" /> {remoteInFiltered} remote in view
             </span>
-            <span className="sig-mono" style={{ fontSize: '0.85rem', color: '#555E57', fontWeight: 600 }}>
+            <span style={{ fontSize: '0.88rem', color: '#555E57', fontWeight: 500 }}>
               {filteredJobs.length} results
             </span>
           </div>

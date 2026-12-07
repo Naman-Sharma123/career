@@ -48,18 +48,18 @@ function SignupContent() {
             <div>
               <SignalLogo size="lg" showTagline />
               <h2
-                className="sig-display"
+                className="sig-editorial"
                 style={{
-                  fontSize: '2rem',
-                  fontWeight: 700,
-                  letterSpacing: '-0.03em',
+                  fontSize: '2.25rem',
+                  fontWeight: 500,
+                  letterSpacing: '-0.02em',
                   lineHeight: 1.12,
                   marginTop: '28px',
                   marginBottom: '12px',
                   color: '#F3F5F1',
                 }}
               >
-                Build your <span style={{ color: '#C5FF65' }}>signal</span> profile.
+                Build your <em style={{ fontStyle: 'italic', color: '#C5FF65' }}>signal</em> profile.
               </h2>
               <p style={{ fontSize: '0.92rem', color: '#929A96', lineHeight: 1.6, maxWidth: '380px' }}>
                 Save roles across Engineering, AI, Product, and Remote tracks, and pick up right where you left off.

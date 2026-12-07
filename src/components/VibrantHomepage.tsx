@@ -80,7 +80,7 @@ export default function VibrantHomepage({ showNavbar = true }: VibrantHomepagePr
 
   const radarOpportunities: Opportunity[] = useMemo(() => {
     if (liveSampleJobs.length === 0) return [...OPPORTUNITIES];
-    return liveSampleJobs.slice(0, 5).map((j) => ({
+    return liveSampleJobs.map((j) => ({
       id: j.id,
       kind: 'job',
       title: j.title,
@@ -207,69 +207,41 @@ export default function VibrantHomepage({ showNavbar = true }: VibrantHomepagePr
 
       {/* ── DARK HERO SECTION (#0B0D0E) ── */}
       <section style={{ width: '100%', backgroundColor: '#0B0D0E', color: '#F5F5F0', borderBottom: '1px solid rgba(255,255,255,0.08)' }}>
-        <div style={{ maxWidth: '1320px', width: '100%', margin: '0 auto', padding: '56px 24px 64px' }}>
+        <div style={{ maxWidth: '1320px', width: '100%', margin: '0 auto', padding: '28px 24px 36px' }}>
           <div
             className="sig-hero-grid"
             style={{
               display: 'grid',
               gridTemplateColumns: '1.15fr 0.85fr',
-              gap: '40px',
+              gap: '32px',
               alignItems: 'center',
             }}
           >
             {/* Left: Editorial Hero + Bright Interactive Search */}
-            <div>
-              <div
-                className="sig-mono"
-                style={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: '8px',
-                  padding: '6px 12px',
-                  borderRadius: '999px',
-                  backgroundColor: '#15191A',
-                  border: '1px solid rgba(255,255,255,0.12)',
-                  fontSize: '0.75rem',
-                  color: '#B6BDB6',
-                  letterSpacing: '0.06em',
-                  textTransform: 'uppercase',
-                  marginBottom: '22px',
-                }}
-              >
-                <span
-                  style={{
-                    width: '7px',
-                    height: '7px',
-                    borderRadius: '50%',
-                    backgroundColor: '#C5FF65',
-                  }}
-                />
-                SKYE CAREERS · OPPORTUNITY DISCOVERY
-              </div>
-
+            <div style={{ minWidth: 0 }}>
               <h1
-                className="sig-display"
+                className="sig-editorial"
                 style={{
-                  fontSize: 'clamp(2.5rem, 4.8vw, 4rem)',
-                  fontWeight: 700,
-                  letterSpacing: '-0.03em',
-                  lineHeight: 1.06,
+                  fontSize: 'clamp(2.4rem, 4.2vw, 3.6rem)',
+                  fontWeight: 500,
+                  letterSpacing: '-0.025em',
+                  lineHeight: 1.05,
                   color: '#F5F5F0',
-                  marginBottom: '18px',
+                  marginBottom: '14px',
                 }}
               >
-                OPPORTUNITY IS EVERYWHERE.
+                Opportunity is everywhere.
                 <br />
-                <span style={{ color: '#C5FF65' }}>FIND YOUR SIGNAL.</span>
+                <em style={{ fontStyle: 'italic', color: '#C5FF65' }}>Find your signal.</em>
               </h1>
 
               <p
                 style={{
-                  fontSize: '1.05rem',
+                  fontSize: '1rem',
                   color: '#B6BDB6',
-                  lineHeight: 1.65,
-                  maxWidth: '540px',
-                  marginBottom: '28px',
+                  lineHeight: 1.58,
+                  maxWidth: '520px',
+                  marginBottom: '20px',
                   fontWeight: 400,
                 }}
               >
@@ -427,6 +399,8 @@ export default function VibrantHomepage({ showNavbar = true }: VibrantHomepagePr
               opportunities={radarOpportunities}
               onSelectOpportunity={openDetail}
               totalAvailable={liveTotalJobs ?? OPPORTUNITIES.length}
+              locationFilter={heroLocation}
+              onLocationPreset={(loc) => setHeroLocation(loc)}
             />
           </div>
         </div>
@@ -453,11 +427,9 @@ export default function VibrantHomepage({ showNavbar = true }: VibrantHomepagePr
           }}
         >
           <div>
-            <span className="sig-mono" style={{ fontSize: '0.75rem', color: '#555E57', fontWeight: 600, textTransform: 'uppercase' }}>
-              {liveTotalJobs ? `● Live Database · ${liveTotalJobs.toLocaleString()} Jobs` : 'Featured Signals'}
-            </span>
-            <h2 className="sig-display" style={{ fontSize: 'clamp(1.6rem, 2.5vw, 1.95rem)', fontWeight: 700, letterSpacing: '-0.02em', color: '#171B18', marginTop: '4px' }}>
-              Latest opportunities
+            
+            <h2 className="sig-editorial" style={{ fontSize: 'clamp(1.65rem, 2.5vw, 2rem)', fontWeight: 500, letterSpacing: '-0.02em', color: '#171B18', marginTop: '4px' }}>
+              Latest <em style={{ fontStyle: 'italic' }}>opportunities</em>
             </h2>
           </div>
           <button
@@ -516,29 +488,27 @@ export default function VibrantHomepage({ showNavbar = true }: VibrantHomepagePr
                 <div>
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '18px' }}>
                     <span
-                      className="sig-mono"
                       style={{
-                        fontSize: '0.75rem',
-                        fontWeight: 700,
+                        fontSize: '0.78rem',
+                        fontWeight: 600,
                         color: '#171B18',
                         backgroundColor: '#C5FF65',
-                        padding: '3px 9px',
+                        padding: '3px 10px',
                         borderRadius: '6px',
-                        textTransform: 'uppercase',
                       }}
                     >
                       New Arrival
                     </span>
-                    <span className="sig-mono" style={{ fontSize: '0.8rem', color: '#555E57' }}>
+                    <span className="sig-mono" style={{ fontSize: '0.78rem', color: '#737B75' }}>
                       {liveSampleJobs[0].postedDate}
                     </span>
                   </div>
 
-                  <div style={{ fontSize: '0.94rem', fontWeight: 600, color: '#555E57', marginBottom: '6px' }}>
+                  <div style={{ fontSize: '1rem', fontWeight: 500, color: '#555E57', marginBottom: '6px' }}>
                     {liveSampleJobs[0].company}
                   </div>
 
-                  <h3 className="sig-display" style={{ fontSize: '1.45rem', fontWeight: 700, letterSpacing: '-0.02em', lineHeight: 1.25, color: '#171B18', marginBottom: '20px' }}>
+                  <h3 className="sig-editorial" style={{ fontSize: '1.65rem', fontWeight: 500, letterSpacing: '-0.02em', lineHeight: 1.24, color: '#171B18', marginBottom: '20px' }}>
                     {liveSampleJobs[0].title}
                   </h3>
 
@@ -554,22 +524,22 @@ export default function VibrantHomepage({ showNavbar = true }: VibrantHomepagePr
                     }}
                   >
                     <div>
-                      <div className="sig-mono" style={{ fontSize: '0.75rem', color: '#737B75', textTransform: 'uppercase' }}>Location</div>
-                      <div style={{ fontSize: '0.92rem', color: '#171B18', fontWeight: 600, marginTop: '2px' }}>{liveSampleJobs[0].location}</div>
+                      <div style={{ fontSize: '0.78rem', color: '#737B75', fontWeight: 500 }}>Location</div>
+                      <div style={{ fontSize: '0.94rem', color: '#171B18', fontWeight: 500, marginTop: '2px' }}>{liveSampleJobs[0].location}</div>
                     </div>
                     <div>
-                      <div className="sig-mono" style={{ fontSize: '0.75rem', color: '#737B75', textTransform: 'uppercase' }}>Work Mode</div>
-                      <div style={{ fontSize: '0.92rem', color: '#171B18', fontWeight: 600, marginTop: '2px' }}>{liveSampleJobs[0].workMode}</div>
+                      <div style={{ fontSize: '0.78rem', color: '#737B75', fontWeight: 500 }}>Work Mode</div>
+                      <div style={{ fontSize: '0.94rem', color: '#171B18', fontWeight: 500, marginTop: '2px' }}>{liveSampleJobs[0].workMode}</div>
                     </div>
                     <div>
-                      <div className="sig-mono" style={{ fontSize: '0.75rem', color: '#737B75', textTransform: 'uppercase' }}>Compensation</div>
-                      <div className="sig-mono" style={{ fontSize: '0.9rem', color: '#171B18', fontWeight: 700, marginTop: '2px' }}>
+                      <div style={{ fontSize: '0.78rem', color: '#737B75', fontWeight: 500 }}>Compensation</div>
+                      <div style={{ fontSize: '0.94rem', color: '#171B18', fontWeight: 600, marginTop: '2px' }}>
                         {liveSampleJobs[0].salary}
                       </div>
                     </div>
                     <div>
-                      <div className="sig-mono" style={{ fontSize: '0.75rem', color: '#737B75', textTransform: 'uppercase' }}>Experience</div>
-                      <div style={{ fontSize: '0.9rem', color: '#555E57', marginTop: '2px' }}>{liveSampleJobs[0].experience}</div>
+                      <div style={{ fontSize: '0.78rem', color: '#737B75', fontWeight: 500 }}>Experience</div>
+                      <div style={{ fontSize: '0.94rem', color: '#555E57', marginTop: '2px' }}>{liveSampleJobs[0].experience}</div>
                     </div>
                   </div>
 
@@ -610,7 +580,7 @@ export default function VibrantHomepage({ showNavbar = true }: VibrantHomepagePr
                     >
                       <div>
                         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '10px' }}>
-                          <span className="sig-mono" style={{ fontSize: '0.75rem', color: '#555E57', fontWeight: 600 }}>
+                          <span style={{ fontSize: '0.94rem', color: '#555E57', fontWeight: 500 }}>
                             {job.company}
                           </span>
                           <button
@@ -633,16 +603,16 @@ export default function VibrantHomepage({ showNavbar = true }: VibrantHomepagePr
                             <Bookmark size={14} fill={saved ? '#171B18' : 'none'} />
                           </button>
                         </div>
-                        <h3 className="sig-display" style={{ fontSize: '1.12rem', fontWeight: 600, color: '#171B18', marginBottom: '6px', lineHeight: 1.3 }}>
+                        <h3 style={{ fontSize: '1.22rem', fontWeight: 600, color: '#171B18', marginBottom: '6px', lineHeight: 1.3 }}>
                           {job.title}
                         </h3>
-                        <div style={{ fontSize: '0.84rem', color: '#555E57' }}>
+                        <div style={{ fontSize: '0.86rem', color: '#555E57' }}>
                           {job.workMode} · {job.location}
                         </div>
                       </div>
 
                       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', paddingTop: '12px', borderTop: '1px solid #EAECE7' }}>
-                        <span className="sig-mono" style={{ fontSize: '0.84rem', fontWeight: 700, color: '#171B18' }}>
+                        <span style={{ fontSize: '0.92rem', fontWeight: 600, color: '#171B18' }}>
                           {job.salary}
                         </span>
                         <ArrowUpRight size={15} color="#171B18" />
@@ -764,11 +734,11 @@ export default function VibrantHomepage({ showNavbar = true }: VibrantHomepagePr
         }}
       >
         <div style={{ marginBottom: '24px' }}>
-          <span className="sig-mono" style={{ fontSize: '0.75rem', color: '#555E57', fontWeight: 600, textTransform: 'uppercase' }}>
+          <span style={{ fontSize: '0.82rem', color: '#555E57', fontWeight: 500 }}>
             Discovery Tracks
           </span>
-          <h2 className="sig-display" style={{ fontSize: 'clamp(1.6rem, 2.5vw, 1.95rem)', fontWeight: 700, letterSpacing: '-0.02em', color: '#171B18', marginTop: '4px' }}>
-            Explore by discipline
+          <h2 className="sig-editorial" style={{ fontSize: 'clamp(1.65rem, 2.5vw, 2rem)', fontWeight: 500, letterSpacing: '-0.02em', color: '#171B18', marginTop: '4px' }}>
+            Explore by <em style={{ fontStyle: 'italic' }}>discipline</em>
           </h2>
         </div>
 
