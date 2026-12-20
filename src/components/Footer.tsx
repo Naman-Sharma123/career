@@ -10,91 +10,203 @@ export default function Footer() {
   return (
     <footer
       style={{
-        position: 'relative',
         width: '100%',
-        backgroundColor: '#111416',
-        backgroundImage:
-          'linear-gradient(180deg, rgba(11, 13, 14, 0.84) 0%, rgba(17, 20, 22, 0.92) 100%), url("/images/footer-people-2550.avif")',
-        backgroundSize: 'cover',
-        backgroundPosition: 'center',
-        backgroundRepeat: 'no-repeat',
+        backgroundColor: '#0E1112',
         color: '#F3F5F1',
         borderTop: '1px solid rgba(255,255,255,0.08)',
-        padding: '56px 24px 88px',
+        overflow: 'hidden',
       }}
     >
-      <div style={{ maxWidth: '1320px', margin: '0 auto' }}>
+      {/* Simple, Clean Footer Links Row */}
+      <div
+        className="ft-inner"
+        style={{
+          maxWidth: '1320px',
+          margin: '0 auto',
+          padding: '48px 24px 28px',
+        }}
+      >
         <div
-          className="sig-footer-grid"
+          className="ft-grid"
           style={{
             display: 'grid',
-            gridTemplateColumns: 'minmax(240px, 1.5fr) repeat(3, minmax(0, 1fr))',
-            gap: '36px',
-            paddingBottom: '44px',
-            borderBottom: '1px solid rgba(255,255,255,0.08)',
+            gridTemplateColumns: 'minmax(220px, 1.4fr) repeat(3, minmax(0, 1fr))',
+            gap: '32px',
           }}
         >
-          <div>
-            <Link href="/" style={{ display: 'inline-block', marginBottom: '14px' }}>
+          <div className="ft-brand">
+            <Link href="/" style={{ display: 'inline-block', marginBottom: '12px' }}>
               <SignalLogo size="md" showTagline />
             </Link>
-            <p style={{ fontSize: '0.88rem', color: '#929A96', lineHeight: 1.6, maxWidth: '290px', marginBottom: '16px' }}>
-              Discover what moves your career forward. High-signal opportunity intelligence for builders and operators.
+            <p
+              style={{
+                fontSize: '0.86rem',
+                color: '#9BA39E',
+                lineHeight: 1.55,
+                maxWidth: '280px',
+              }}
+            >
+              Discover opportunities, tailor your resume, check ATS match, and apply faster.
             </p>
-           
           </div>
 
           <div>
-            <div className="sig-mono" style={{ fontSize: '0.7rem', color: '#626C66', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '14px' }}>
-              Discovery
+            <div
+              className="sig-mono"
+              style={{
+                fontSize: '0.7rem',
+                color: '#6F7872',
+                textTransform: 'uppercase',
+                letterSpacing: '0.08em',
+                marginBottom: '12px',
+              }}
+            >
+              Explore
             </div>
-            <ul style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '10px', fontSize: '0.86rem', color: '#929A96' }}>
-              <li><Link href="/jobs">Explore Jobs</Link></li>
-              <li><Link href="/jobs?workMode=Remote">Remote Opportunities</Link></li>
-              <li><Link href="/internships">Internships &amp; Cohorts</Link></li>
-              <li><Link href="/saved-jobs">Saved Opportunities</Link></li>
+            <ul
+              style={{
+                listStyle: 'none',
+                display: 'flex',
+                flexDirection: 'column',
+                gap: '9px',
+                fontSize: '0.86rem',
+                color: '#C2C8C4',
+              }}
+            >
+              <li><Link href="/jobs">Jobs</Link></li>
+              <li><Link href="/jobs?workMode=Remote">Remote Roles</Link></li>
+              <li><Link href="/internships">Internships</Link></li>
+              <li><Link href="/discover">Quick Swipe</Link></li>
             </ul>
           </div>
 
           <div>
-            <div className="sig-mono" style={{ fontSize: '0.7rem', color: '#626C66', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '14px' }}>
-              Tracks
+            <div
+              className="sig-mono"
+              style={{
+                fontSize: '0.7rem',
+                color: '#6F7872',
+                textTransform: 'uppercase',
+                letterSpacing: '0.08em',
+                marginBottom: '12px',
+              }}
+            >
+              Tools
             </div>
-            <ul style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '10px', fontSize: '0.86rem', color: '#929A96' }}>
-              <li><Link href="/jobs?category=Engineering%20%26%20Tech">Engineering &amp; Tech</Link></li>
-              <li><Link href="/jobs?category=AI%20%26%20Data%20Science">AI &amp; Data Science</Link></li>
-              <li><Link href="/jobs?category=Product%20%26%20Design">Product &amp; Design</Link></li>
-              <li><Link href="/jobs?category=Growth%20%26%20Marketing">Growth &amp; Marketing</Link></li>
+            <ul
+              style={{
+                listStyle: 'none',
+                display: 'flex',
+                flexDirection: 'column',
+                gap: '9px',
+                fontSize: '0.86rem',
+                color: '#C2C8C4',
+              }}
+            >
+              <li><Link href="/journey">Career Journey</Link></li>
+              <li><Link href="/resume">Resume Studio</Link></li>
+              <li><Link href="/ats">ATS Checker</Link></li>
+              <li><Link href="/applications">Applications</Link></li>
             </ul>
           </div>
 
           <div>
-            <div className="sig-mono" style={{ fontSize: '0.7rem', color: '#626C66', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '14px' }}>
-              Access
+            <div
+              className="sig-mono"
+              style={{
+                fontSize: '0.7rem',
+                color: '#6F7872',
+                textTransform: 'uppercase',
+                letterSpacing: '0.08em',
+                marginBottom: '12px',
+              }}
+            >
+              Account
             </div>
-            <ul style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '10px', fontSize: '0.86rem', color: '#929A96' }}>
+            <ul
+              style={{
+                listStyle: 'none',
+                display: 'flex',
+                flexDirection: 'column',
+                gap: '9px',
+                fontSize: '0.86rem',
+                color: '#C2C8C4',
+              }}
+            >
+              <li><Link href="/profile">Profile Portal</Link></li>
+              <li><Link href="/saved-jobs">Saved Jobs</Link></li>
               <li><Link href="/login">Sign in</Link></li>
               <li><Link href="/register">Create account</Link></li>
-              <li><Link href="/saved-jobs">Saved Roles</Link></li>
             </ul>
           </div>
         </div>
+      </div>
 
+      {/* Roles Image Shifted Cleanly Below Links — Fully Visible & Clear */}
+      <div
+        className="ft-img-wrap"
+        style={{
+          position: 'relative',
+          width: '100%',
+          maxWidth: '1520px',
+          margin: '0 auto',
+          padding: '0 12px',
+        }}
+      >
         <div
+          aria-hidden="true"
           style={{
-            paddingTop: '24px',
+            position: 'absolute',
+            top: 0,
+            left: 0,
+            right: 0,
+            height: '44px',
+            background: 'linear-gradient(180deg, #0E1112 0%, rgba(14,17,18,0) 100%)',
+            pointerEvents: 'none',
+            zIndex: 1,
+          }}
+        />
+        <img
+          className="ft-img"
+          src="/images/footer-people-2550.avif"
+          alt="People working across diverse roles and careers"
+          style={{
+            display: 'block',
+            width: '100%',
+            height: 'auto',
+            maxHeight: '420px',
+            objectFit: 'contain',
+            objectPosition: 'bottom center',
+            margin: '0 auto',
+          }}
+        />
+      </div>
+
+      {/* Slim Bottom Copyright Strip */}
+      <div
+        style={{
+          borderTop: '1px solid rgba(255,255,255,0.08)',
+          backgroundColor: '#0A0C0D',
+        }}
+      >
+        <div
+          className="ft-copy-bar"
+          style={{
+            maxWidth: '1320px',
+            margin: '0 auto',
+            padding: '16px 24px 24px',
             display: 'flex',
             flexWrap: 'wrap',
             alignItems: 'center',
             justifyContent: 'space-between',
-            gap: '12px',
-            fontSize: '0.8rem',
-            color: '#626C66',
+            gap: '10px',
+            fontSize: '0.78rem',
+            color: '#7E8782',
           }}
         >
           <span>© {currentYear} Skye Careers. All rights reserved.</span>
-          <span className="sig-mono" style={{ fontSize: '0.72rem', color: '#929A96' }}>
-            SKYE CAREERS · OPPORTUNITY INTELLIGENCE
+          <span className="sig-mono" style={{ fontSize: '0.7rem', color: '#9BA39E' }}>
+            SKYE CAREERS
           </span>
         </div>
       </div>
