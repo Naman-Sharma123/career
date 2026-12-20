@@ -52,7 +52,7 @@ export async function POST(req: NextRequest) {
 
     if (!updatedSaved.includes(jobId)) {
       updatedSaved.push(jobId);
-      updateUserSavedJobs(user.id, updatedSaved);
+      await updateUserSavedJobs(user.id, updatedSaved);
     }
 
     return NextResponse.json({
@@ -100,7 +100,7 @@ export async function DELETE(req: NextRequest) {
 
     const currentSaved = user.savedJobIds || [];
     const updatedSaved = currentSaved.filter((id: string) => id !== jobId);
-    updateUserSavedJobs(user.id, updatedSaved);
+    await updateUserSavedJobs(user.id, updatedSaved);
 
     return NextResponse.json({
       success: true,

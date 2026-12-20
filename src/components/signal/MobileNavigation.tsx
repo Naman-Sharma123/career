@@ -11,9 +11,9 @@ export default function MobileNavigation() {
   const { user, openAuthModal, savedJobIds } = useAuth();
 
   const navItems = [
-    { href: '/', label: 'Discover', icon: Compass, active: pathname === '/' },
-    { href: '/jobs', label: 'Jobs', icon: Briefcase, active: pathname?.startsWith('/jobs') },
-    { href: '/internships', label: 'Interns', icon: Globe, active: pathname?.startsWith('/internships') },
+    { href: '/', label: 'Home', icon: Compass, active: pathname === '/' },
+    { href: '/discover', label: 'Swipe', icon: Briefcase, active: pathname?.startsWith('/discover') },
+    { href: '/journey', label: 'Hub', icon: Globe, active: pathname?.startsWith('/journey') || pathname?.startsWith('/resume') || pathname?.startsWith('/ats') },
     { href: '/saved-jobs', label: 'Saved', icon: Bookmark, active: pathname?.startsWith('/saved-jobs'), badge: savedJobIds.length },
   ];
 
@@ -88,29 +88,58 @@ export default function MobileNavigation() {
         );
       })}
 
-      <button
-        type="button"
-        onClick={() => (user ? undefined : openAuthModal('login'))}
-        style={{
-          display: 'flex',
-          flexDirection: 'column',
-          alignItems: 'center',
-          justifyContent: 'center',
-          gap: '4px',
-          padding: '4px 0',
-          border: 'none',
-          background: 'transparent',
-          color: user ? '#171B18' : '#555E57',
-          fontSize: '0.75rem',
-          fontWeight: 600,
-          cursor: 'pointer',
-        }}
-      >
-        <span style={{ padding: '3px 10px', display: 'inline-flex' }}>
-          <User size={18} />
-        </span>
-        <span>{user ? user.name?.split(' ')[0] || 'You' : 'Sign in'}</span>
-      </button>
+      {user ? (
+        <Link
+          href="/profile"
+          style={{
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            justifyContent: 'center',
+            gap: '4px',
+            padding: '4px 0',
+            color: pathname?.startsWith('/profile') ? '#171B18' : '#555E57',
+            fontSize: '0.75rem',
+            fontWeight: 600,
+          }}
+        >
+          <span
+            style={{
+              padding: '3px 10px',
+              borderRadius: '999px',
+              backgroundColor: pathname?.startsWith('/profile') ? '#C5FF65' : 'transparent',
+              display: 'inline-flex',
+            }}
+          >
+            <User size={18} />
+          </span>
+          <span>Profile</span>
+        </Link>
+      ) : (
+        <button
+          type="button"
+          onClick={() => openAuthModal('login')}
+          style={{
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            justifyContent: 'center',
+            gap: '4px',
+            padding: '4px 0',
+            border: 'none',
+            background: 'transparent',
+            color: '#555E57',
+            fontSize: '0.75rem',
+            fontWeight: 600,
+            cursor: 'pointer',
+          }}
+        >
+          <span style={{ padding: '3px 10px', display: 'inline-flex' }}>
+            <User size={18} />
+          </span>
+          <span>Sign in</span>
+        </button>
+      )}
     </nav>
   );
 }
