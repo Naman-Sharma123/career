@@ -193,7 +193,7 @@ export default function VibrantHomepage({ showNavbar = true }: VibrantHomepagePr
   ];
 
   return (
-    <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', backgroundColor: '#F5F4EF', color: '#171B18' }}>
+    <div className="sig-paper-bg" style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', color: '#171B18' }}>
       {showNavbar && (
         <Header
           onOpenJobs={(category) =>

@@ -8,7 +8,7 @@ import SignalLogo from '@/components/signal/SignalLogo';
 
 function RegisterContent() {
   return (
-    <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', backgroundColor: '#F5F4EF' }}>
+    <div className="sig-paper-bg" style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
       <Header />
       <main
         style={{

@@ -285,10 +285,10 @@ export default function CurvedJobsCarousel({
 
   return (
     <section
+      className="sig-paper-bg"
       style={{
         width: '100%',
-        backgroundColor: '#FAF8F3',
-        borderBottom: '1px solid #E5E7E1',
+        borderBottom: '1px solid #DFD9CC',
         padding: '64px 0 60px',
         overflow: 'hidden',
         position: 'relative',

@@ -13,11 +13,12 @@
   --dark-border: rgba(255, 255, 255, 0.1);
 
   /* Light Palette */
-  --ivory: #f5f4ef;
-  --soft-white: #fafaf7;
+  --paper-texture: url('/images/paper-texture.jpg');
+  --ivory: #f2ece1;
+  --soft-white: #f8f4ec;
   --pure-white: #ffffff;
   --light-grey: #eaece7;
-  --light-border: #e5e7e1;
+  --light-border: #dfd9cc;
 
   /* Typography */
   --text-dark: #171b18;
@@ -40,15 +41,25 @@
 html,
 body {
   max-width: 100vw;
-  overflow-x: hidden;
+  overflow-x: clip;
   font-family: var(--font-sans);
   background-color: var(--ivory);
+  background-image: var(--paper-texture);
+  background-repeat: repeat;
+  background-size: 460px auto;
   color: var(--text-dark);
   font-size: 16px;
   line-height: 1.6;
   min-height: 100vh;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+.sig-paper-bg {
+  background-color: var(--ivory);
+  background-image: var(--paper-texture);
+  background-repeat: repeat;
+  background-size: 460px auto;
 }
 
 a {
@@ -357,6 +368,85 @@ textarea {
 
 .stk-mobile-tabs {
   display: none;
+}
+
+/* ============================================================
+   3-COLUMN NAUKRI + INDEED /JOBS LAYOUT
+   ============================================================ */
+.jobs-layout {
+  display: grid;
+  grid-template-columns: 268px minmax(310px, 0.95fr) minmax(380px, 1.25fr);
+  gap: 18px;
+  align-items: start;
+}
+
+.jobs-filter-col {
+  position: sticky;
+  top: 84px;
+  max-height: calc(100vh - 102px);
+  overflow-y: auto;
+}
+
+.jobs-detail-col {
+  position: sticky;
+  top: 84px;
+  height: calc(100vh - 102px);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.jobs-mobile-bar {
+  display: none;
+}
+
+.jobs-detail-close {
+  display: none;
+}
+
+@media (max-width: 1180px) {
+  .jobs-layout {
+    grid-template-columns: minmax(300px, 0.9fr) minmax(360px, 1.1fr);
+  }
+  .jobs-filter-col {
+    display: none;
+  }
+  .jobs-filter-col.is-open {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 1400;
+    max-height: 100vh;
+    background: rgba(15, 18, 15, 0.55);
+    backdrop-filter: blur(4px);
+    padding: 16px;
+    overflow-y: auto;
+  }
+  .jobs-mobile-bar {
+    display: flex;
+  }
+}
+
+@media (max-width: 860px) {
+  .jobs-layout {
+    grid-template-columns: 1fr;
+  }
+  .jobs-detail-col {
+    display: none;
+  }
+  .jobs-detail-col.is-open {
+    display: flex;
+    position: fixed;
+    inset: 0;
+    top: 0;
+    z-index: 1450;
+    height: 100vh;
+    border-radius: 0 !important;
+    border: none !important;
+  }
+  .jobs-detail-close {
+    display: inline-flex;
+  }
 }
 
 @media (min-width: 768px) {
