@@ -1,7 +1,8 @@
 'use client';
 
-import React from 'react';
+import React, { useRef, useState, useEffect } from 'react';
 import Link from 'next/link';
+import { motion, useScroll, useTransform, type MotionValue } from 'framer-motion';
 import {
   ArrowUpRight,
   FileText,
@@ -23,7 +24,11 @@ interface PromoCard {
   muted: string;
   ctaBg: string;
   ctaInk: string;
-  tilt: string;
+  spreadRotate: number;
+  stackRotate: number;
+  stackOffsetX: string; // percentage pulling toward center stack (matches Figma pass deck)
+  stackOffsetY: number;
+  zIndex: number;
   icon: React.ComponentType<{ size?: number; color?: string }>;
   stars?: boolean;
   badge?: string;
@@ -42,7 +47,11 @@ const PROMO_CARDS: PromoCard[] = [
     muted: '#4B504A',
     ctaBg: '#151714',
     ctaInk: '#FFFFFF',
-    tilt: '-3.8deg',
+    spreadRotate: -3.5,
+    stackRotate: -6,
+    stackOffsetX: '142%',
+    stackOffsetY: -10,
+    zIndex: 40,
     icon: FileText,
     stars: true,
   },
@@ -58,7 +67,11 @@ const PROMO_CARDS: PromoCard[] = [
     muted: 'rgba(255,255,255,0.82)',
     ctaBg: '#FFFFFF',
     ctaInk: '#151714',
-    tilt: '4.2deg',
+    spreadRotate: 3.8,
+    stackRotate: 7,
+    stackOffsetX: '48%',
+    stackOffsetY: 6,
+    zIndex: 30,
     icon: ScanSearch,
   },
   {
@@ -73,7 +86,11 @@ const PROMO_CARDS: PromoCard[] = [
     muted: '#323A1C',
     ctaBg: '#151714',
     ctaInk: '#E2FC55',
-    tilt: '-2.8deg',
+    spreadRotate: -2.6,
+    stackRotate: 14,
+    stackOffsetX: '-48%',
+    stackOffsetY: 16,
+    zIndex: 20,
     icon: Flame,
     badge: 'NEW',
   },
@@ -84,29 +101,216 @@ const PROMO_CARDS: PromoCard[] = [
     copy: 'Store multiple resumes, pick a Boy or Girl avatar, set salary & remote goals, and track every application from Applied to Offer.',
     cta: 'Open Profile',
     href: '/profile',
-    bg: '#EAE7DF',
+    bg: '#EAE4D8',
     ink: '#151714',
     muted: '#4F544D',
     ctaBg: '#151714',
     ctaInk: '#FFFFFF',
-    tilt: '3.6deg',
+    spreadRotate: 3.4,
+    stackRotate: -12,
+    stackOffsetX: '-142%',
+    stackOffsetY: 24,
+    zIndex: 10,
     icon: User,
   },
 ];
 
+function SpreadCard({
+  card,
+  progress,
+  isMobile,
+}: {
+  card: PromoCard;
+  progress: MotionValue<number>;
+  isMobile: boolean;
+}) {
+  const Icon = card.icon;
+
+  // Desktop: starts tightly STACKED like Figma pass deck (progress 0) -> smoothly SPREADS outward (progress 1)
+  const x = useTransform(progress, [0, 0.72], [card.stackOffsetX, '0%']);
+  const y = useTransform(progress, [0, 0.72], [card.stackOffsetY, 0]);
+  const rotate = useTransform(progress, [0, 0.72], [card.stackRotate, card.spreadRotate]);
+  const scale = useTransform(progress, [0, 0.72], [0.94, 1]);
+
+  return (
+    <motion.div
+      style={{
+        position: 'relative',
+        zIndex: card.zIndex,
+        x: isMobile ? 0 : x,
+        y: isMobile ? 0 : y,
+        rotate: isMobile ? (card.id === 'resume' || card.id === 'swipe' ? -1.4 : 1.4) : rotate,
+        scale: isMobile ? 1 : scale,
+        willChange: 'transform',
+      }}
+      whileHover={{
+        rotate: 0,
+        y: -10,
+        scale: 1.03,
+        zIndex: 60,
+        transition: { type: 'spring', stiffness: 280, damping: 22 },
+      }}
+    >
+      <Link
+        href={card.href}
+        style={{
+          backgroundColor: card.bg,
+          color: card.ink,
+          borderRadius: '22px',
+          padding: '24px',
+          minHeight: '328px',
+          display: 'flex',
+          flexDirection: 'column',
+          justifyContent: 'space-between',
+          gap: '20px',
+          border: card.bg === '#FFFFFF' ? '1px solid #DFD9CC' : '1px solid rgba(0,0,0,0.06)',
+          boxShadow: '0 22px 48px rgba(21, 23, 20, 0.14)',
+          textDecoration: 'none',
+          height: '100%',
+        }}
+      >
+        {/* Top Row */}
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px' }}>
+          <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+            {card.stars ? (
+              <div style={{ display: 'inline-flex', gap: '2px' }} aria-hidden="true">
+                {[1, 2, 3, 4, 5].map((n) => (
+                  <Star key={n} size={14} fill="#F95715" color="#F95715" />
+                ))}
+              </div>
+            ) : (
+              <span
+                className="sig-mono"
+                style={{
+                  fontSize: '0.68rem',
+                  fontWeight: 800,
+                  letterSpacing: '0.06em',
+                  padding: '4px 9px',
+                  borderRadius: '999px',
+                  backgroundColor:
+                    card.id === 'swipe'
+                      ? '#151714'
+                      : card.id === 'ats'
+                      ? 'rgba(255,255,255,0.16)'
+                      : '#FFFFFF',
+                  color: card.id === 'swipe' ? '#E2FC55' : card.ink,
+                }}
+              >
+                {card.badge || card.eyebrow}
+              </span>
+            )}
+          </div>
+
+          <span
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '6px',
+              fontSize: '0.68rem',
+              fontWeight: 800,
+              letterSpacing: '0.04em',
+              textTransform: 'uppercase',
+              color: card.ink,
+              whiteSpace: 'nowrap',
+            }}
+          >
+            {card.cta}
+            <span
+              style={{
+                width: '28px',
+                height: '28px',
+                borderRadius: '50%',
+                backgroundColor: card.ctaBg,
+                color: card.ctaInk,
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                flexShrink: 0,
+              }}
+            >
+              <ArrowUpRight size={14} />
+            </span>
+          </span>
+        </div>
+
+        {/* Main Copy */}
+        <div>
+          <h3
+            style={{
+              fontSize: '1.46rem',
+              fontWeight: 700,
+              lineHeight: 1.15,
+              letterSpacing: '-0.025em',
+              color: card.ink,
+              marginBottom: '12px',
+            }}
+          >
+            {card.title}
+          </h3>
+          <p
+            style={{
+              fontSize: '0.92rem',
+              lineHeight: 1.55,
+              color: card.muted,
+            }}
+          >
+            {card.copy}
+          </p>
+        </div>
+
+        {/* Footer */}
+        <div
+          style={{
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            paddingTop: '10px',
+            borderTop:
+              card.bg === '#5F5A54'
+                ? '1px solid rgba(255,255,255,0.16)'
+                : '1px solid rgba(21,23,20,0.08)',
+          }}
+        >
+          <span className="sig-mono" style={{ fontSize: '0.7rem', fontWeight: 700, opacity: 0.72 }}>
+            {card.eyebrow}
+          </span>
+          <Icon size={18} color={card.ink} />
+        </div>
+      </Link>
+    </motion.div>
+  );
+}
+
 export default function FeatureAdsShowcase() {
+  const sectionRef = useRef<HTMLElement>(null);
+  const [isMobile, setIsMobile] = useState(false);
+
+  useEffect(() => {
+    const check = () => setIsMobile(window.innerWidth <= 900);
+    check();
+    window.addEventListener('resize', check);
+    return () => window.removeEventListener('resize', check);
+  }, []);
+
+  // Scroll drives the tight stacked pass deck -> fanned 4-card spread
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ['start 88%', 'center 42%'],
+  });
+
   return (
     <section
+      ref={sectionRef}
+      className="sig-paper-bg"
       style={{
         width: '100%',
-        backgroundColor: '#F5F4EF',
-        padding: '76px 0 84px',
+        padding: '80px 0 88px',
         overflow: 'hidden',
-        borderTop: '1px solid #E5E7E1',
+        borderTop: '1px solid #DFD9CC',
         position: 'relative',
       }}
     >
-      {/* Two-Tone Editorial Headline (Reference Image 2: "Trusted by / +40 founders") */}
+      {/* Two-Tone Editorial Headline */}
       <div
         style={{
           maxWidth: '1240px',
@@ -130,152 +334,29 @@ export default function FeatureAdsShowcase() {
         </h2>
       </div>
 
-      {/* Tilted Fanned Editorial Promo Cards ("ads type") */}
+      {/* Cards: Start stacked like the Figma reference -> spread smoothly on scroll */}
       <div
         style={{
           maxWidth: '1380px',
           margin: '0 auto',
-          padding: '18px 24px 36px',
+          padding: '28px 24px 40px',
           display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))',
-          gap: '22px',
+          gridTemplateColumns: isMobile ? '1fr' : 'repeat(4, minmax(0, 1fr))',
+          gap: '20px',
           alignItems: 'stretch',
         }}
       >
-        {PROMO_CARDS.map((card) => {
-          const Icon = card.icon;
-          return (
-            <Link
-              key={card.id}
-              href={card.href}
-              style={{
-                backgroundColor: card.bg,
-                color: card.ink,
-                borderRadius: '20px',
-                padding: '24px',
-                minHeight: '320px',
-                display: 'flex',
-                flexDirection: 'column',
-                justifyContent: 'space-between',
-                gap: '20px',
-                border: card.bg === '#FFFFFF' ? '1px solid #E5E3DB' : '1px solid rgba(0,0,0,0.06)',
-                boxShadow: '0 22px 48px rgba(21, 23, 20, 0.11)',
-                transform: `rotate(${card.tilt})`,
-                transition: 'transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease',
-                textDecoration: 'none',
-                position: 'relative',
-              }}
-              onMouseEnter={(e) => {
-                e.currentTarget.style.transform = 'rotate(0deg) translateY(-10px) scale(1.02)';
-                e.currentTarget.style.boxShadow = '0 30px 64px rgba(21, 23, 20, 0.18)';
-                e.currentTarget.style.zIndex = '15';
-              }}
-              onMouseLeave={(e) => {
-                e.currentTarget.style.transform = `rotate(${card.tilt})`;
-                e.currentTarget.style.boxShadow = '0 22px 48px rgba(21, 23, 20, 0.11)';
-                e.currentTarget.style.zIndex = '1';
-              }}
-            >
-              {/* Card Top Row: Stars / Icon + Circular Action Button */}
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px' }}>
-                <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
-                  {card.stars ? (
-                    <div style={{ display: 'inline-flex', gap: '2px' }} aria-hidden="true">
-                      {[1, 2, 3, 4, 5].map((n) => (
-                        <Star key={n} size={14} fill="#F95715" color="#F95715" />
-                      ))}
-                    </div>
-                  ) : (
-                    <span
-                      className="sig-mono"
-                      style={{
-                        fontSize: '0.68rem',
-                        fontWeight: 800,
-                        letterSpacing: '0.06em',
-                        padding: '4px 9px',
-                        borderRadius: '999px',
-                        backgroundColor:
-                          card.id === 'swipe'
-                            ? '#151714'
-                            : card.id === 'ats'
-                            ? 'rgba(255,255,255,0.16)'
-                            : '#FFFFFF',
-                        color: card.id === 'swipe' ? '#E2FC55' : card.ink,
-                      }}
-                    >
-                      {card.badge || card.eyebrow}
-                    </span>
-                  )}
-                </div>
-
-                <span
-                  style={{
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: '6px',
-                    fontSize: '0.68rem',
-                    fontWeight: 800,
-                    letterSpacing: '0.04em',
-                    textTransform: 'uppercase',
-                    color: card.ink,
-                  }}
-                >
-                  {card.cta}
-                  <span
-                    style={{
-                      width: '28px',
-                      height: '28px',
-                      borderRadius: '50%',
-                      backgroundColor: card.ctaBg,
-                      color: card.ctaInk,
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                    }}
-                  >
-                    <ArrowUpRight size={14} />
-                  </span>
-                </span>
-              </div>
-
-              {/* Card Main Copy */}
-              <div>
-                <h3
-                  style={{
-                    fontSize: '1.5rem',
-                    fontWeight: 700,
-                    lineHeight: 1.15,
-                    letterSpacing: '-0.025em',
-                    color: card.ink,
-                    marginBottom: '12px',
-                  }}
-                >
-                  {card.title}
-                </h3>
-                <p
-                  style={{
-                    fontSize: '0.94rem',
-                    lineHeight: 1.55,
-                    color: card.muted,
-                  }}
-                >
-                  {card.copy}
-                </p>
-              </div>
-
-              {/* Card Footer Icon */}
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingTop: '10px', borderTop: card.bg === '#5F5A54' ? '1px solid rgba(255,255,255,0.16)' : '1px solid rgba(21,23,20,0.08)' }}>
-                <span className="sig-mono" style={{ fontSize: '0.7rem', fontWeight: 700, opacity: 0.72 }}>
-                  {card.eyebrow}
-                </span>
-                <Icon size={18} color={card.ink} />
-              </div>
-            </Link>
-          );
-        })}
+        {PROMO_CARDS.map((card) => (
+          <SpreadCard
+            key={card.id}
+            card={card}
+            progress={scrollYProgress}
+            isMobile={isMobile}
+          />
+        ))}
       </div>
 
-      {/* Centered Floating Journey Pill Bar (Reference Image 2 Bottom Bar) */}
+      {/* Floating Bottom Journey Pill Bar */}
       <div style={{ display: 'flex', justifyContent: 'center', padding: '18px 20px 0' }}>
         <div
           style={{
@@ -287,7 +368,7 @@ export default function FeatureAdsShowcase() {
             padding: '8px 8px 8px 20px',
             borderRadius: '999px',
             backgroundColor: '#FFFFFF',
-            border: '1px solid #E4E2DA',
+            border: '1px solid #DFD9CC',
             boxShadow: '0 16px 38px rgba(21, 23, 20, 0.1)',
           }}
         >

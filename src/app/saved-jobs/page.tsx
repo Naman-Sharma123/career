@@ -66,7 +66,7 @@ export default function SavedJobsPage() {
 
   if (loading) {
     return (
-      <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', backgroundColor: '#F5F4EF', color: '#171B18' }}>
+      <div className="sig-paper-bg" style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', color: '#171B18' }}>
         <Header />
         <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#555E57' }}>
           Verifying session...
@@ -77,7 +77,7 @@ export default function SavedJobsPage() {
   }
 
   return (
-    <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', backgroundColor: '#F5F4EF', color: '#171B18' }}>
+    <div className="sig-paper-bg" style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', color: '#171B18' }}>
       <Header />
 
       <main className="sig-mobile-pad" style={{ flex: 1, maxWidth: '1320px', width: '100%', margin: '0 auto', padding: '44px 24px 72px' }}>
