@@ -23,6 +23,7 @@ import SignalLogo from '@/components/signal/SignalLogo';
 import MobileNavigation from '@/components/signal/MobileNavigation';
 import AvatarPickerModal from '@/components/portal/AvatarPickerModal';
 import QuickSearchModal from '@/components/QuickSearchModal';
+import SearchSuggestionsDropdown from '@/components/SearchSuggestionsDropdown';
 import {
   AVATAR_EVENT_NAME,
   DEFAULT_AVATAR_URL,
@@ -77,6 +78,7 @@ export default function Header({
   const [avatarModalOpen, setAvatarModalOpen] = useState(false);
 
   const userMenuRef = useRef<HTMLDivElement>(null);
+  const userMenuTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const jobsRef = useRef<HTMLDivElement>(null);
   const jobsTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
@@ -116,6 +118,16 @@ export default function Header({
         // local avatar already updated
       }
     }
+  };
+
+  const handleUserMenuEnter = () => {
+    if (userMenuTimeoutRef.current) clearTimeout(userMenuTimeoutRef.current);
+    setUserMenuOpen(true);
+  };
+
+  const handleUserMenuLeave = () => {
+    if (userMenuTimeoutRef.current) clearTimeout(userMenuTimeoutRef.current);
+    userMenuTimeoutRef.current = setTimeout(() => setUserMenuOpen(false), 180);
   };
 
   const handleJobsEnter = () => {
@@ -159,6 +171,7 @@ export default function Header({
       document.removeEventListener('mousedown', handleClickOutside);
       window.removeEventListener('keydown', handleShortcut);
       if (jobsTimeoutRef.current) clearTimeout(jobsTimeoutRef.current);
+      if (userMenuTimeoutRef.current) clearTimeout(userMenuTimeoutRef.current);
     };
   }, [pathname]);
 
@@ -184,7 +197,6 @@ export default function Header({
   ];
 
   const profileMenuLinks = [
-    { href: '/journey', label: 'Career Journey', icon: Compass },
     { href: '/profile', label: 'Profile Portal', icon: User },
     { href: '/resume', label: 'Resume Studio', icon: FileText },
     { href: '/ats', label: 'ATS Checker', icon: ScanSearch },
@@ -440,8 +452,9 @@ export default function Header({
               opacity: showExpandedSearch ? 1 : 0,
               padding: showExpandedSearch ? '8px 14px' : '8px 0px',
               borderWidth: showExpandedSearch ? '1px' : '0px',
-              overflow: 'hidden',
+              overflow: showExpandedSearch && navSearchFocused ? 'visible' : 'hidden',
               pointerEvents: showExpandedSearch ? 'auto' : 'none',
+              position: 'relative',
               display: 'flex',
               alignItems: 'center',
               gap: '10px',
@@ -472,9 +485,10 @@ export default function Header({
               value={navSearchQuery}
               onChange={(e) => setNavSearchQuery(e.target.value)}
               onFocus={() => setNavSearchFocused(true)}
-              onBlur={() => setNavSearchFocused(false)}
+              onBlur={() => setTimeout(() => setNavSearchFocused(false), 120)}
               placeholder="Search jobs, companies, skills, locations..."
               aria-label="Search jobs, companies, skills, locations"
+              autoComplete="off"
               style={{
                 border: 'none',
                 outline: 'none',
@@ -499,6 +513,20 @@ export default function Header({
             >
               {shortcutLabel}
             </span>
+            <SearchSuggestionsDropdown
+              query={navSearchQuery}
+              visible={showExpandedSearch && navSearchFocused}
+              mode="jobs"
+              theme={isLightHeader ? 'light' : 'dark'}
+              onSelectSuggestion={(val) => {
+                setNavSearchQuery(val);
+                setNavSearchFocused(false);
+                if (onOpenSearch) onOpenSearch(val);
+                fetchLiveJobs({ search: val, limit: 80, page: 1 }).catch(() => {});
+                router.push(`/jobs?q=${encodeURIComponent(val)}`);
+              }}
+              onClose={() => setNavSearchFocused(false)}
+            />
           </form>
 
           {/* Right: Compact Quick Search + Saved Icon + Auth / Profile Menu */}
@@ -640,8 +668,8 @@ export default function Header({
               )}
             </Link>
 
-            {!user ? (
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+            {!user && (
+              <div className="sig-hide-mobile" style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                 <button
                   type="button"
                   onClick={() => (onLogin ? onLogin() : openAuthModal('login'))}
@@ -670,43 +698,53 @@ export default function Header({
                   Join
                 </button>
               </div>
-            ) : (
-            <div ref={userMenuRef} style={{ position: 'relative' }}>
-              <button
-                type="button"
-                onClick={() => setUserMenuOpen((v) => !v)}
-                aria-label="Open profile menu"
+            )}
+
+            {/* Profile Avatar Button (Click → /profile directly; Hover → quick menu) */}
+            <div
+              ref={userMenuRef}
+              onMouseEnter={handleUserMenuEnter}
+              onMouseLeave={handleUserMenuLeave}
+              style={{ position: 'relative' }}
+            >
+              <Link
+                href="/profile"
+                onClick={() => setUserMenuOpen(false)}
+                aria-label="Open Profile Portal"
+                title="Profile Portal"
                 style={{
                   display: 'inline-flex',
                   alignItems: 'center',
-                  gap: '6px',
-                  padding: '3px 8px 3px 3px',
-                  borderRadius: '999px',
-                  border: '1px solid',
+                  justifyContent: 'center',
+                  padding: '2px',
+                  borderRadius: '50%',
+                  border: '1.5px solid',
                   borderColor: userMenuOpen
                     ? '#C5FF65'
                     : isLightHeader
                     ? '#E2E4DD'
-                    : 'rgba(255,255,255,0.18)',
+                    : 'rgba(255,255,255,0.22)',
                   backgroundColor: isLightHeader ? '#FAFAF7' : '#15191A',
                   cursor: 'pointer',
                   transition: 'all 0.15s ease',
                   flexShrink: 0,
+                  width: '40px',
+                  height: '40px',
+                  overflow: 'hidden',
                 }}
               >
                 <img
                   src={avatarUrl}
                   alt="Profile avatar"
                   style={{
-                    width: '34px',
-                    height: '34px',
+                    width: '100%',
+                    height: '100%',
                     borderRadius: '50%',
                     objectFit: 'cover',
                     display: 'block',
                   }}
                 />
-                <ChevronDown size={14} color={isLightHeader ? '#555E57' : '#C7CEC6'} />
-              </button>
+              </Link>
 
               {userMenuOpen && (
                 <div
@@ -861,9 +899,7 @@ export default function Header({
                             <span className="sig-mono" style={{ fontSize: '0.74rem', color: menuMuted }}>
                               {item.count}
                             </span>
-                          ) : (
-                            <ArrowUpRight size={13} style={{ opacity: 0.45 }} />
-                          )}
+                          ) : null}
                         </Link>
                       );
                     })}
@@ -935,7 +971,6 @@ export default function Header({
                 </div>
               )}
             </div>
-            )}
           </div>
         </div>
       </header>
