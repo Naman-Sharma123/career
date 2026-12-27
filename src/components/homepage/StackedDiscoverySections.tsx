@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { motion, useScroll, useTransform } from 'framer-motion';
 import { ArrowRight, ArrowUpRight, Briefcase, MapPin } from 'lucide-react';
 import type { FresherJob } from './FresherJobsSection';
+import type { JobListing } from '@/data/listingsData';
 
 interface DiscoveryCategoryItem {
   tag: string;
@@ -83,12 +84,54 @@ const FEATURED_FRESHER_JOBS: FresherJob[] = [
 
 export default function StackedDiscoverySections({
   categories,
+  liveJobs = [],
   onSelectFresherJob,
 }: {
   categories: DiscoveryCategoryItem[];
+  liveJobs?: JobListing[];
   onSelectFresherJob: (job: FresherJob) => void;
 }) {
   const router = useRouter();
+
+  // Prefer real live English entry-level / early-career roles from India, UK, US, NY, Sydney
+  const fresherCards = React.useMemo(() => {
+    if (liveJobs.length >= 4) {
+      const entryMatches = liveJobs.filter((j) =>
+        /intern|fresher|junior|jr\.|associate|graduate|analyst|entry/i.test(`${j.title} ${j.experience}`)
+      );
+      const source = entryMatches.length >= 4 ? entryMatches : liveJobs;
+      const seen = new Set<string>();
+      const picked: JobListing[] = [];
+      for (const j of source) {
+        const key = `${j.company.toLowerCase()}|${j.title.toLowerCase()}`;
+        if (seen.has(key)) continue;
+        seen.add(key);
+        picked.push(j);
+        if (picked.length >= 4) break;
+      }
+      if (picked.length >= 4) {
+        return picked.map((j) => ({
+          id: j.id,
+          title: j.title,
+          org: j.company,
+          location: j.location,
+          salary: j.salary && !/competitive/i.test(j.salary) ? j.salary : j.workMode,
+          tag: j.workMode,
+          isLive: true,
+        }));
+      }
+    }
+    return FEATURED_FRESHER_JOBS.map((f) => ({
+      id: f.id,
+      title: f.title,
+      org: f.org,
+      location: f.location,
+      salary: f.salary,
+      tag: f.tag,
+      isLive: false,
+      raw: f,
+    }));
+  }, [liveJobs]);
   const sectionRef = useRef<HTMLElement>(null);
   const freshersRef = useRef<HTMLDivElement>(null);
   const [activeIndex, setActiveIndex] = useState<0 | 1>(0);
@@ -399,12 +442,18 @@ export default function StackedDiscoverySections({
                 marginTop: '24px',
               }}
             >
-              {FEATURED_FRESHER_JOBS.map((job) => (
+              {fresherCards.map((job) => (
                 <button
                   key={job.id}
                   type="button"
                   className="stk-job-card"
-                  onClick={() => onSelectFresherJob(job)}
+                  onClick={() => {
+                    if (job.isLive) {
+                      router.push(`/jobs/${encodeURIComponent(job.id)}`);
+                    } else if ('raw' in job && job.raw) {
+                      onSelectFresherJob(job.raw);
+                    }
+                  }}
                   style={{
                     backgroundColor: '#FFFFFF',
                     color: '#151714',
@@ -441,19 +490,71 @@ export default function StackedDiscoverySections({
                       </span>
                       <ArrowUpRight size={14} color="#151714" />
                     </div>
-                    <div className="stk-job-title" style={{ fontSize: '0.98rem', fontWeight: 700, lineHeight: 1.25, marginTop: '8px' }}>
+                    <div
+                      className="stk-job-title"
+                      style={{
+                        fontSize: '0.96rem',
+                        fontWeight: 700,
+                        lineHeight: 1.25,
+                        marginTop: '8px',
+                        display: '-webkit-box',
+                        WebkitLineClamp: 2,
+                        WebkitBoxOrient: 'vertical',
+                        overflow: 'hidden',
+                      }}
+                    >
                       {job.title}
                     </div>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '4px', fontSize: '0.74rem', color: '#555E57', marginTop: '4px' }}>
-                      <Briefcase size={11} /> {job.org}
+                    <div
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: '4px',
+                        fontSize: '0.74rem',
+                        color: '#555E57',
+                        marginTop: '4px',
+                        overflow: 'hidden',
+                        textOverflow: 'ellipsis',
+                        whiteSpace: 'nowrap',
+                      }}
+                    >
+                      <Briefcase size={11} style={{ flexShrink: 0 }} />
+                      <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                        {job.org}
+                      </span>
                     </div>
                   </div>
 
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingTop: '8px', borderTop: '1px solid #EFECE3', fontSize: '0.74rem' }}>
-                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: '3px', color: '#61665F' }}>
-                      <MapPin size={10} /> {job.location}
+                  <div
+                    style={{
+                      display: 'flex',
+                      justifyContent: 'space-between',
+                      alignItems: 'center',
+                      gap: '8px',
+                      paddingTop: '8px',
+                      borderTop: '1px solid #EFECE3',
+                      fontSize: '0.73rem',
+                      minWidth: 0,
+                    }}
+                  >
+                    <span
+                      style={{
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: '3px',
+                        color: '#61665F',
+                        minWidth: 0,
+                        overflow: 'hidden',
+                        textOverflow: 'ellipsis',
+                        whiteSpace: 'nowrap',
+                      }}
+                    >
+                      <MapPin size={10} style={{ flexShrink: 0 }} />
+                      <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                        {job.location}
+                      </span>
                     </span>
-                    <strong>{job.salary}</strong>
+                    <strong style={{ flexShrink: 0, whiteSpace: 'nowrap' }}>{job.salary}</strong>
                   </div>
                 </button>
               ))}

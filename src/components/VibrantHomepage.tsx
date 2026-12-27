@@ -2,14 +2,19 @@
 
 import React, { useState, useMemo, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
+import Link from 'next/link';
 import {
   Search,
   MapPin,
+  ArrowRight,
   ArrowUpRight,
   Bookmark,
   X,
   Briefcase,
   Clock,
+  FileText,
+  Sparkles,
+  BarChart3,
 } from 'lucide-react';
 import Header from './Header';
 import Footer from './Footer';
@@ -21,7 +26,7 @@ import OpportunityRadar from './signal/OpportunityRadar';
 import JobCard from './jobs/JobCard';
 import { OPPORTUNITIES } from '@/lib/data';
 import { applyBoard, emptyState, inr } from '@/lib/board';
-import { fetchLiveJobs } from '@/lib/api';
+import { fetchJobFacets, fetchLiveJobs, getCachedJobFacets, getCachedJobs } from '@/lib/api';
 import { useAuth } from '@/components/authentations';
 import type { BoardState, Kind, Opportunity } from '@/lib/types';
 import type { JobListing } from '@/data/listingsData';
@@ -31,7 +36,107 @@ interface VibrantHomepageProps {
   showNavbar?: boolean;
 }
 
-const QUICK_SUGGESTIONS = ['React', 'AI & ML', 'Product Design', 'Remote', 'Backend', 'Data'];
+const QUICK_SUGGESTIONS = ['Product Manager', 'Software Engineer', 'Data Analyst', 'UX Designer', 'Marketing'];
+
+const HERO_FEATURES = [
+  {
+    href: '/discover',
+    title: 'Discover jobs',
+    desc: 'Explore curated opportunities for your goals.',
+    icon: Search,
+  },
+  {
+    href: '/resume',
+    title: 'Build your resume',
+    desc: 'Create a standout resume that gets noticed.',
+    icon: FileText,
+  },
+  {
+    href: '/ats',
+    title: 'Check your fit',
+    desc: 'See how well you match each role.',
+    icon: Sparkles,
+  },
+  {
+    href: '/applications',
+    title: 'Track applications',
+    desc: 'Stay on top of your job search in one place.',
+    icon: BarChart3,
+  },
+];
+
+const ENGLISH_HUB_LOCATIONS = [
+  'India',
+  'New York',
+  'London',
+  'United Kingdom',
+  'Sydney',
+  'Australia',
+  'United States',
+  'San Francisco',
+];
+
+const NON_ENGLISH_MARKER_RX =
+  /\((?:m\/w\/d|f\/m\/d|w\/m\/d|m\/f\/d|h\/f|all genders?)\)|\b(?:werkstudent|praktikum|referent|mitarbeiter|kaufmann|ingenieur|entwickler|berater|sachbearbeiter|projektleiter|buchhalter|vertrieb|geschäftsführer|abteilung|stagiaire|alternance|ingénieur|développeur|medewerker)\b/i;
+
+function isEnglishFriendlyRole(job: JobListing): boolean {
+  const title = (job.title || '').trim();
+  if (!title || title.length > 52) return false;
+  if (NON_ENGLISH_MARKER_RX.test(title)) return false;
+  // Reject predominantly non-Latin titles (Cyrillic, CJK, Arabic, Hebrew, etc.)
+  if (/[\u0400-\u04FF\u3040-\u30FF\u4E00-\u9FFF\uAC00-\uD7AF\u0600-\u06FF\u0590-\u05FF]/.test(title)) {
+    return false;
+  }
+  // Skip titles stuffed with pipe/promo spam (e.g. "Fully Remote | Upto $20/hr Part-time")
+  if (/\|/.test(title)) return false;
+  return true;
+}
+
+function getHubBucket(location: string): string {
+  const l = (location || '').toLowerCase();
+  if (/india|bengaluru|bangalore|hyderabad|pune|mumbai|delhi|noida|gurugram|gurgaon|chennai|kolkata/.test(l)) return 'India';
+  if (/new york|\bnyc\b/.test(l)) return 'New York';
+  if (/sydney|melbourne|australia/.test(l)) return 'Sydney';
+  if (/london|united kingdom|\buk\b|manchester|edinburgh|cambridge|bristol/.test(l)) return 'UK';
+  if (/united states|\busa\b|san francisco|seattle|austin|boston|chicago|california|texas|remote/.test(l)) return 'US';
+  return 'Other';
+}
+
+function mixEnglishHubJobs(jobs: JobListing[]): JobListing[] {
+  const english = jobs.filter(isEnglishFriendlyRole);
+  const buckets: Record<string, JobListing[]> = {
+    India: [],
+    'New York': [],
+    UK: [],
+    Sydney: [],
+    US: [],
+    Other: [],
+  };
+  const seen = new Set<string>();
+  for (const j of english) {
+    const key = `${j.company.toLowerCase()}|${j.title.toLowerCase()}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    buckets[getHubBucket(j.location)].push(j);
+  }
+  // Round-robin pick so India, New York, UK, Sydney, and US are ALL visibly represented!
+  const order = ['India', 'New York', 'UK', 'Sydney', 'US', 'Other'];
+  const result: JobListing[] = [];
+  let added = true;
+  let round = 0;
+  while (added && result.length < 80) {
+    added = false;
+    for (const k of order) {
+      const item = buckets[k][round];
+      if (item) {
+        result.push(item);
+        added = true;
+      }
+    }
+    round += 1;
+  }
+  return result;
+}
 
 export default function VibrantHomepage({ showNavbar = true }: VibrantHomepageProps) {
   const router = useRouter();
@@ -51,12 +156,46 @@ export default function VibrantHomepage({ showNavbar = true }: VibrantHomepagePr
 
   useEffect(() => {
     let mounted = true;
+    const cachedFacets = getCachedJobFacets();
+    if (cachedFacets?.totalJobs) setLiveTotalJobs(cachedFacets.totalJobs);
+
+    const cachedHub = getCachedJobs({ locations: ENGLISH_HUB_LOCATIONS, limit: 80, sort: 'newest' });
+    if (cachedHub && cachedHub.jobs.length > 0) {
+      setLiveSampleJobs(mixEnglishHubJobs(cachedHub.jobs));
+      setIsLoadingLive(false);
+    } else {
+      const cachedDefault = getCachedJobs({ limit: 80, sort: 'newest' });
+      if (cachedDefault && cachedDefault.jobs.length > 0) {
+        setLiveTotalJobs(cachedDefault.totalJobs);
+        setLiveSampleJobs(mixEnglishHubJobs(cachedDefault.jobs));
+        setIsLoadingLive(false);
+      }
+    }
+
     (async () => {
       try {
-        const res = await fetchLiveJobs({ limit: 12, sort: 'newest' });
-        if (mounted && res.jobs.length > 0) {
-          setLiveTotalJobs(res.totalJobs);
-          setLiveSampleJobs(res.jobs);
+        // Fetch true DB total + newest balanced English-hub jobs (India, UK, US, New York, Sydney)
+        const [facetsRes, hubRes, indiaRes, sydneyRes, ukRes] = await Promise.all([
+          fetchJobFacets().catch(() => null),
+          fetchLiveJobs({ locations: ENGLISH_HUB_LOCATIONS, limit: 80, sort: 'newest' }).catch(() => null),
+          fetchLiveJobs({ locations: ['India'], limit: 20, sort: 'newest' }).catch(() => null),
+          fetchLiveJobs({ locations: ['Sydney'], limit: 15, sort: 'newest' }).catch(() => null),
+          fetchLiveJobs({ locations: ['London', 'United Kingdom'], limit: 15, sort: 'newest' }).catch(() => null),
+        ]);
+        if (!mounted) return;
+        if (facetsRes?.totalJobs) {
+          setLiveTotalJobs(facetsRes.totalJobs);
+        } else if (hubRes?.totalJobs) {
+          setLiveTotalJobs(hubRes.totalJobs);
+        }
+        const combined = [
+          ...(indiaRes?.jobs || []),
+          ...(sydneyRes?.jobs || []),
+          ...(ukRes?.jobs || []),
+          ...(hubRes?.jobs || []),
+        ];
+        if (combined.length > 0) {
+          setLiveSampleJobs(mixEnglishHubJobs(combined));
         }
       } catch {
         // Fallback to curated OPPORTUNITIES silently
@@ -131,14 +270,21 @@ export default function VibrantHomepage({ showNavbar = true }: VibrantHomepagePr
     setShowOpportunityModal(true);
   };
 
-  const handleHeroSearchSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
+  const navigateHeroSearch = (overrides?: { q?: string; loc?: string; mode?: 'All' | 'Remote' | 'Hybrid' | 'On-site' }) => {
+    const q = (overrides?.q !== undefined ? overrides.q : heroSearch).trim();
+    const loc = (overrides?.loc !== undefined ? overrides.loc : heroLocation).trim();
+    const mode = overrides?.mode ?? heroWorkMode;
     const params = new URLSearchParams();
-    const combinedQuery = [heroSearch.trim(), heroLocation.trim()].filter(Boolean).join(' ');
-    if (combinedQuery) params.set('q', combinedQuery);
-    if (heroWorkMode !== 'All') params.set('workMode', heroWorkMode);
+    if (q) params.set('q', q);
+    if (loc) params.set('locations', loc);
+    if (mode !== 'All') params.set('workMode', mode);
     const qs = params.toString();
     router.push(qs ? `/jobs?${qs}` : '/jobs');
+  };
+
+  const handleHeroSearchSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    navigateHeroSearch();
   };
 
   const handleBookmarkLive = async (e: React.MouseEvent, id: string) => {
@@ -209,28 +355,174 @@ export default function VibrantHomepage({ showNavbar = true }: VibrantHomepagePr
       )}
 
       {/* ── DARK HERO SECTION (#0B0D0E) ── */}
-      <section style={{ width: '100%', backgroundColor: '#0B0D0E', color: '#F5F5F0', borderBottom: '1px solid rgba(255,255,255,0.08)' }}>
-        <div style={{ maxWidth: '1320px', width: '100%', margin: '0 auto', padding: '28px 24px 36px' }}>
+      <section
+        style={{
+          width: '100%',
+          backgroundColor: '#0B0D0E',
+          color: '#F5F5F0',
+          position: 'relative',
+          overflow: 'hidden',
+        }}
+      >
+        {/* Crossing Luminous Lime Wave Horizon */}
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 1440 160"
+          preserveAspectRatio="none"
+          style={{
+            position: 'absolute',
+            left: 0,
+            right: 0,
+            bottom: 0,
+            width: '100%',
+            height: '76px',
+            pointerEvents: 'none',
+            display: 'block',
+          }}
+        >
+          <defs>
+            <linearGradient id="skyeWaveFillMain" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stopColor="#9CEB34" stopOpacity="0.26" />
+              <stop offset="50%" stopColor="#6EA822" stopOpacity="0.1" />
+              <stop offset="100%" stopColor="#0B0D0E" stopOpacity="0" />
+            </linearGradient>
+            <linearGradient id="skyeWaveFillSide" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stopColor="#B8FF4D" stopOpacity="0.18" />
+              <stop offset="65%" stopColor="#4F7D18" stopOpacity="0.06" />
+              <stop offset="100%" stopColor="#0B0D0E" stopOpacity="0" />
+            </linearGradient>
+            <linearGradient id="skyeWaveStrokeA" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stopColor="#9CEB34" stopOpacity="0" />
+              <stop offset="28%" stopColor="#C5FF65" stopOpacity="0.62" />
+              <stop offset="48%" stopColor="#E4FF9A" stopOpacity="0.88" />
+              <stop offset="72%" stopColor="#8EDB2E" stopOpacity="0.38" />
+              <stop offset="100%" stopColor="#8EDB2E" stopOpacity="0" />
+            </linearGradient>
+            <linearGradient id="skyeWaveStrokeB" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stopColor="#9CEB34" stopOpacity="0.1" />
+              <stop offset="22%" stopColor="#A9F542" stopOpacity="0.36" />
+              <stop offset="56%" stopColor="#6EA822" stopOpacity="0.08" />
+              <stop offset="78%" stopColor="#C5FF65" stopOpacity="0.54" />
+              <stop offset="93%" stopColor="#E4FF9A" stopOpacity="0.82" />
+              <stop offset="100%" stopColor="#A9F542" stopOpacity="0.16" />
+            </linearGradient>
+            <filter id="skyeGlowSoft" x="-10%" y="-80%" width="120%" height="260%">
+              <feGaussianBlur stdDeviation="8" />
+            </filter>
+            <filter id="skyeGlowTight" x="-10%" y="-80%" width="120%" height="260%">
+              <feGaussianBlur stdDeviation="2.2" />
+            </filter>
+          </defs>
+
+          {/* Soft volumetric gradient fills under both curves */}
+          <path
+            d="M 240 160 C 440 158, 540 86, 700 86 C 860 86, 990 152, 1200 160 Z"
+            fill="url(#skyeWaveFillMain)"
+          />
+          <path
+            d="M -20 76 C 160 128, 310 156, 520 160 L -20 160 Z"
+            fill="url(#skyeWaveFillSide)"
+          />
+          <path
+            d="M 1030 160 C 1180 148, 1300 94, 1460 54 L 1460 160 Z"
+            fill="url(#skyeWaveFillSide)"
+          />
+
+          {/* Wide soft bloom strokes */}
+          <path
+            d="M 180 159 C 390 157, 535 86, 700 86 C 865 86, 995 151, 1240 159"
+            fill="none"
+            stroke="url(#skyeWaveStrokeA)"
+            strokeWidth="10"
+            opacity="0.4"
+            filter="url(#skyeGlowSoft)"
+          />
+          <path
+            d="M -20 78 C 155 126, 315 156, 515 159"
+            fill="none"
+            stroke="url(#skyeWaveStrokeB)"
+            strokeWidth="8"
+            opacity="0.34"
+            filter="url(#skyeGlowSoft)"
+          />
+          <path
+            d="M 1035 159 C 1175 142, 1305 92, 1460 52"
+            fill="none"
+            stroke="url(#skyeWaveStrokeB)"
+            strokeWidth="8"
+            opacity="0.38"
+            filter="url(#skyeGlowSoft)"
+          />
+
+          {/* Tight glowing halo */}
+          <path
+            d="M 190 159 C 405 157, 535 86, 700 86 C 865 86, 995 151, 1230 159"
+            fill="none"
+            stroke="url(#skyeWaveStrokeA)"
+            strokeWidth="3"
+            opacity="0.78"
+            filter="url(#skyeGlowTight)"
+          />
+          <path
+            d="M 1040 159 C 1180 141, 1305 91, 1460 52"
+            fill="none"
+            stroke="url(#skyeWaveStrokeB)"
+            strokeWidth="2.4"
+            opacity="0.78"
+            filter="url(#skyeGlowTight)"
+          />
+
+          {/* Razor-sharp luminous crest lines */}
+          <path
+            d="M 190 159 C 405 157, 535 86, 700 86 C 865 86, 995 151, 1230 159"
+            fill="none"
+            stroke="url(#skyeWaveStrokeA)"
+            strokeWidth="1.3"
+          />
+          <path
+            d="M -20 78 C 155 126, 315 156, 515 159"
+            fill="none"
+            stroke="url(#skyeWaveStrokeB)"
+            strokeWidth="1.1"
+          />
+          <path
+            d="M 1040 159 C 1180 141, 1305 91, 1460 52"
+            fill="none"
+            stroke="url(#skyeWaveStrokeB)"
+            strokeWidth="1.3"
+          />
+        </svg>
+
+        <div
+          style={{
+            maxWidth: '1320px',
+            width: '100%',
+            margin: '0 auto',
+            padding: '54px 24px 62px',
+            position: 'relative',
+            zIndex: 1,
+          }}
+        >
           <div
             className="sig-hero-grid"
             style={{
               display: 'grid',
-              gridTemplateColumns: '1.15fr 0.85fr',
-              gap: '32px',
+              gridTemplateColumns: 'minmax(0, 1.12fr) minmax(0, 0.88fr)',
+              gap: '48px',
               alignItems: 'center',
             }}
           >
-            {/* Left: Editorial Hero + Bright Interactive Search */}
+            {/* Left: Editorial Hero + Dark Integrated Search */}
             <div style={{ minWidth: 0 }}>
               <h1
                 className="sig-editorial"
                 style={{
-                  fontSize: 'clamp(2.4rem, 4.2vw, 3.6rem)',
+                  fontSize: 'clamp(2.85rem, 5.2vw, 4.45rem)',
                   fontWeight: 500,
                   letterSpacing: '-0.025em',
-                  lineHeight: 1.05,
+                  lineHeight: 1.02,
                   color: '#F5F5F0',
-                  marginBottom: '14px',
+                  marginBottom: '18px',
                 }}
               >
                 Opportunity is everywhere.
@@ -240,172 +532,281 @@ export default function VibrantHomepage({ showNavbar = true }: VibrantHomepagePr
 
               <p
                 style={{
-                  fontSize: '1rem',
+                  fontSize: '1.08rem',
                   color: '#B6BDB6',
-                  lineHeight: 1.58,
-                  maxWidth: '520px',
-                  marginBottom: '20px',
+                  lineHeight: 1.55,
+                  maxWidth: '480px',
+                  marginBottom: '30px',
                   fontWeight: 400,
                 }}
               >
-                Discover opportunities worth your next move. Explore thousands of jobs, companies, and career possibilities.
+                Discover opportunities worth your next move.
               </p>
 
-              {/* Bright, High-Contrast Search Toolbar */}
+              {/* Dark Charcoal Integrated Search Bar */}
               <form
                 onSubmit={handleHeroSearchSubmit}
+                className="sig-hero-search-form"
                 style={{
-                  backgroundColor: '#FFFFFF',
-                  border: '1px solid #E5E7E1',
+                  backgroundColor: '#121516',
+                  border: '1px solid rgba(255,255,255,0.14)',
                   borderRadius: '14px',
-                  padding: '12px',
-                  boxShadow: '0 16px 40px rgba(0,0,0,0.35)',
+                  padding: '6px',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '4px',
+                  maxWidth: '610px',
                 }}
               >
-                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', alignItems: 'center' }}>
-                  <div
-                    style={{
-                      flex: '1 1 200px',
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: '8px',
-                      backgroundColor: '#FAFAF7',
-                      border: '1px solid #E5E7E1',
-                      borderRadius: '10px',
-                      padding: '11px 12px',
-                    }}
-                  >
-                    <Search size={16} color="#555E57" />
-                    <input
-                      type="text"
-                      value={heroSearch}
-                      onChange={(e) => setHeroSearch(e.target.value)}
-                      placeholder="Job title, skill, or company..."
-                      style={{
-                        border: 'none',
-                        outline: 'none',
-                        background: 'transparent',
-                        color: '#171B18',
-                        fontSize: '0.94rem',
-                        width: '100%',
-                      }}
-                    />
-                  </div>
-
-                  <div
-                    style={{
-                      flex: '0 1 170px',
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: '8px',
-                      backgroundColor: '#FAFAF7',
-                      border: '1px solid #E5E7E1',
-                      borderRadius: '10px',
-                      padding: '11px 12px',
-                    }}
-                  >
-                    <MapPin size={15} color="#555E57" />
-                    <input
-                      type="text"
-                      value={heroLocation}
-                      onChange={(e) => setHeroLocation(e.target.value)}
-                      placeholder="Location..."
-                      style={{
-                        border: 'none',
-                        outline: 'none',
-                        background: 'transparent',
-                        color: '#171B18',
-                        fontSize: '0.94rem',
-                        width: '100%',
-                      }}
-                    />
-                  </div>
-
-                  <button
-                    type="submit"
-                    className="sig-btn-primary"
-                    style={{ padding: '11px 20px', fontSize: '0.92rem', flexShrink: 0 }}
-                  >
-                    Search
-                  </button>
-                </div>
-
-                {/* Work Mode Pills + Suggestions */}
-                <div
+                <label
                   style={{
+                    flex: '1.35 1 200px',
                     display: 'flex',
-                    flexWrap: 'wrap',
                     alignItems: 'center',
-                    justifyContent: 'space-between',
                     gap: '10px',
-                    marginTop: '10px',
-                    paddingTop: '10px',
-                    borderTop: '1px solid #EAECE7',
+                    padding: '10px 14px',
+                    borderRadius: '10px',
+                    minWidth: 0,
                   }}
                 >
-                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
-                    {(['All', 'Remote', 'Hybrid', 'On-site'] as const).map((mode) => {
-                      const active = heroWorkMode === mode;
-                      return (
-                        <button
-                          key={mode}
-                          type="button"
-                          onClick={() => setHeroWorkMode(mode)}
-                          style={{
-                            padding: '5px 11px',
-                            borderRadius: '7px',
-                            border: '1px solid',
-                            borderColor: active ? '#171B18' : '#E5E7E1',
-                            backgroundColor: active ? '#C5FF65' : '#FAFAF7',
-                            color: '#171B18',
-                            fontSize: '0.78rem',
-                            fontWeight: 600,
-                            cursor: 'pointer',
-                          }}
-                        >
-                          {mode}
-                        </button>
-                      );
-                    })}
-                  </div>
+                  <Search size={16} color="#9BA49C" style={{ flexShrink: 0 }} />
+                  <input
+                    type="text"
+                    value={heroSearch}
+                    onChange={(e) => setHeroSearch(e.target.value)}
+                    placeholder="Job title, skill, or company"
+                    aria-label="Job title, skill, or company"
+                    style={{
+                      border: 'none',
+                      outline: 'none',
+                      background: 'transparent',
+                      color: '#F5F5F0',
+                      fontSize: '0.94rem',
+                      width: '100%',
+                    }}
+                  />
+                </label>
 
-                  <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '8px' }}>
-                    <span className="sig-mono" style={{ fontSize: '0.75rem', color: '#737B75' }}>
-                      Try:
-                    </span>
-                    {QUICK_SUGGESTIONS.map((tag) => (
-                      <button
-                        key={tag}
-                        type="button"
-                        onClick={() => router.push(`/jobs?q=${encodeURIComponent(tag)}`)}
-                        style={{
-                          border: 'none',
-                          background: 'none',
-                          color: '#171B18',
-                          fontSize: '0.8rem',
-                          fontWeight: 500,
-                          cursor: 'pointer',
-                          textDecoration: 'underline',
-                          textUnderlineOffset: '3px',
-                        }}
-                      >
-                        {tag}
-                      </button>
-                    ))}
-                  </div>
-                </div>
+                <span
+                  className="sig-hide-mobile"
+                  aria-hidden="true"
+                  style={{ width: '1px', height: '24px', backgroundColor: 'rgba(255,255,255,0.12)', flexShrink: 0 }}
+                />
+
+                <label
+                  style={{
+                    flex: '0.85 1 135px',
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '8px',
+                    padding: '10px 12px',
+                    borderRadius: '10px',
+                    minWidth: 0,
+                  }}
+                >
+                  <MapPin size={15} color="#9BA49C" style={{ flexShrink: 0 }} />
+                  <input
+                    type="text"
+                    value={heroLocation}
+                    onChange={(e) => setHeroLocation(e.target.value)}
+                    placeholder="Location"
+                    aria-label="Location"
+                    style={{
+                      border: 'none',
+                      outline: 'none',
+                      background: 'transparent',
+                      color: '#F5F5F0',
+                      fontSize: '0.94rem',
+                      width: '100%',
+                    }}
+                  />
+                </label>
+
+                <button
+                  type="submit"
+                  className="sig-hero-submit"
+                  style={{
+                    padding: '12px 20px',
+                    borderRadius: '10px',
+                    border: 'none',
+                    backgroundColor: '#C5FF65',
+                    color: '#0B0D0E',
+                    fontSize: '0.92rem',
+                    fontWeight: 700,
+                    cursor: 'pointer',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    gap: '7px',
+                    flexShrink: 0,
+                    whiteSpace: 'nowrap',
+                  }}
+                >
+                  Find jobs <ArrowRight size={15} />
+                </button>
               </form>
+
+              {/* Work Mode Row */}
+              <div
+                style={{
+                  display: 'flex',
+                  flexWrap: 'wrap',
+                  alignItems: 'center',
+                  gap: '8px',
+                  marginTop: '18px',
+                }}
+              >
+                <span style={{ fontSize: '0.82rem', color: '#8D968E', marginRight: '4px' }}>
+                  Work mode:
+                </span>
+                {(['All', 'Remote', 'Hybrid', 'On-site'] as const).map((mode) => {
+                  const active = heroWorkMode === mode;
+                  return (
+                    <button
+                      key={mode}
+                      type="button"
+                      onClick={() => setHeroWorkMode(mode)}
+                      aria-pressed={active}
+                      style={{
+                        padding: '6px 14px',
+                        borderRadius: '999px',
+                        border: '1px solid',
+                        borderColor: active ? '#C5FF65' : 'rgba(255,255,255,0.16)',
+                        backgroundColor: active ? '#C5FF65' : 'transparent',
+                        color: active ? '#0B0D0E' : '#E2E6E2',
+                        fontSize: '0.8rem',
+                        fontWeight: active ? 700 : 500,
+                        cursor: 'pointer',
+                        transition: 'all 0.15s ease',
+                      }}
+                    >
+                      {mode}
+                    </button>
+                  );
+                })}
+              </div>
+
+              {/* Popular Searches Row */}
+              <div
+                style={{
+                  display: 'flex',
+                  flexWrap: 'wrap',
+                  alignItems: 'center',
+                  gap: '8px',
+                  marginTop: '12px',
+                  fontSize: '0.82rem',
+                }}
+              >
+                <span style={{ color: '#8D968E', marginRight: '4px' }}>Popular:</span>
+                {QUICK_SUGGESTIONS.map((tag, idx) => (
+                  <React.Fragment key={tag}>
+                    <button
+                      type="button"
+                      onClick={() => navigateHeroSearch({ q: tag })}
+                      style={{
+                        border: 'none',
+                        background: 'none',
+                        padding: 0,
+                        color: '#C7CEC6',
+                        fontSize: '0.82rem',
+                        fontWeight: 500,
+                        cursor: 'pointer',
+                        transition: 'color 0.15s ease',
+                      }}
+                      onMouseEnter={(e) => (e.currentTarget.style.color = '#C5FF65')}
+                      onMouseLeave={(e) => (e.currentTarget.style.color = '#C7CEC6')}
+                    >
+                      {tag}
+                    </button>
+                    {idx < QUICK_SUGGESTIONS.length - 1 && (
+                      <span aria-hidden="true" style={{ color: '#4B524C' }}>
+                        •
+                      </span>
+                    )}
+                  </React.Fragment>
+                ))}
+              </div>
             </div>
 
-            {/* Right: Dark Opportunity Radar */}
+            {/* Right: Refined Signal Radar */}
             <OpportunityRadar
               opportunities={radarOpportunities}
               onSelectOpportunity={openDetail}
               totalAvailable={liveTotalJobs ?? OPPORTUNITIES.length}
               locationFilter={heroLocation}
               onLocationPreset={(loc) => setHeroLocation(loc)}
+              isJobSaved={isJobSaved}
+              onToggleSave={handleBookmarkLive}
             />
           </div>
+        </div>
+      </section>
+
+      {/* ── CLEAN FEATURE STRIP ── */}
+      <section
+        aria-label="Platform features"
+        style={{
+          width: '100%',
+          backgroundColor: '#0E1112',
+          borderTop: '1px solid rgba(255,255,255,0.08)',
+          borderBottom: '1px solid rgba(255,255,255,0.08)',
+        }}
+      >
+        <div
+          className="sig-feature-strip"
+          style={{
+            maxWidth: '1320px',
+            margin: '0 auto',
+            padding: '0 24px',
+            display: 'grid',
+            gridTemplateColumns: 'repeat(4, minmax(0, 1fr))',
+          }}
+        >
+          {HERO_FEATURES.map((feat, idx) => {
+            const Icon = feat.icon;
+            return (
+              <Link
+                key={feat.href}
+                href={feat.href}
+                className="sig-feature-item"
+                style={{
+                  display: 'flex',
+                  alignItems: 'flex-start',
+                  gap: '14px',
+                  padding: '24px 20px',
+                  paddingLeft: idx === 0 ? 0 : '22px',
+                  borderLeft: idx === 0 ? 'none' : '1px solid rgba(255,255,255,0.08)',
+                  color: '#F5F5F0',
+                  transition: 'background-color 0.16s ease',
+                }}
+              >
+                <div
+                  style={{
+                    width: '34px',
+                    height: '34px',
+                    borderRadius: '9px',
+                    backgroundColor: 'rgba(197,255,101,0.1)',
+                    border: '1px solid rgba(197,255,101,0.28)',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    flexShrink: 0,
+                    marginTop: '2px',
+                  }}
+                >
+                  <Icon size={16} color="#C5FF65" />
+                </div>
+                <div style={{ minWidth: 0 }}>
+                  <div style={{ fontSize: '0.96rem', fontWeight: 700, color: '#F5F5F0', marginBottom: '3px' }}>
+                    {feat.title}
+                  </div>
+                  <div style={{ fontSize: '0.8rem', color: '#9BA49C', lineHeight: 1.45 }}>
+                    {feat.desc}
+                  </div>
+                </div>
+              </Link>
+            );
+          })}
         </div>
       </section>
 
@@ -424,6 +825,7 @@ export default function VibrantHomepage({ showNavbar = true }: VibrantHomepagePr
       {/* Scroll-Driven 3D Stacked Deck: Discovery Tracks + Early Career / Freshers */}
       <StackedDiscoverySections
         categories={discoveryCategories}
+        liveJobs={liveSampleJobs}
         onSelectFresherJob={handleSelectFresherJob}
       />
 

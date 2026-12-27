@@ -31,6 +31,7 @@ import {
   loadResumes,
   setJourneyFlag,
   submitApplication,
+  trackJobApplyClick,
 } from '@/lib/career-client';
 import { computeQuickJobMatch } from '@/lib/ats-engine';
 import { createEmptyProfile, type StoredResume, type UserProfile } from '@/lib/career-types';
@@ -570,6 +571,21 @@ function SwipeCardItem({
                   href={job.resolvedUrl || job.sourceUrl || `/api/jobs/${encodeURIComponent(job.id)}/apply`}
                   target="_blank"
                   rel="noopener noreferrer"
+                  onClick={() => {
+                    trackJobApplyClick({
+                      jobId: job.id,
+                      jobTitle: job.title,
+                      company: job.company,
+                      location: job.location,
+                      salary: job.salary,
+                      workMode: job.workMode,
+                      sourceUrl: job.sourceUrl,
+                      applyUrl: job.resolvedUrl || job.sourceUrl || `/api/jobs/${encodeURIComponent(job.id)}/apply`,
+                      atsProvider: job.atsProvider || 'Direct',
+                      applyType: 'external_site',
+                      sourcePage: 'swipe-discover',
+                    }).catch(() => {});
+                  }}
                   style={{
                     padding: '9px',
                     borderRadius: '999px',
@@ -720,6 +736,22 @@ export default function SwipeDeck() {
           },
           Boolean(user)
         );
+        trackJobApplyClick({
+          jobId: quickJob.id,
+          jobTitle: quickJob.title,
+          company: quickJob.company,
+          location: quickJob.location,
+          salary: quickJob.salary,
+          workMode: quickJob.workMode,
+          sourceUrl: quickJob.sourceUrl,
+          applyUrl: quickJob.resolvedUrl || quickJob.sourceUrl,
+          atsProvider: quickJob.atsProvider || 'Direct',
+          resumeId: defaultRes?.id,
+          resumeTitle: defaultRes?.title,
+          matchScore: match.score,
+          applyType: 'quick_apply',
+          sourcePage: 'swipe-discover-onetap',
+        }).catch(() => {});
         setAppliedCount((c) => c + 1);
         setIndex((i) => i + 1);
         showToast(`⚡ Quick Applied to ${currentJob.company}!`);
@@ -1159,6 +1191,7 @@ export default function SwipeDeck() {
         job={modalJob}
         resumes={resumes}
         isAuthenticated={Boolean(user)}
+        sourcePage="swipe-discover"
         onClose={() => setModalJob(null)}
         onApplied={() => {
           setAppliedCount((c) => c + 1);

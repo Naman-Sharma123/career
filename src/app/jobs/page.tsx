@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useMemo, useCallback, useEffect, Suspense } from 'react';
+import React, { useState, useMemo, useCallback, useEffect, useRef, Suspense } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import {
@@ -26,8 +26,17 @@ import QuickApplyModal, { type QuickApplyJob } from '@/components/portal/QuickAp
 import FilterViewMoreModal, { type FacetOption } from '@/components/jobs/FilterViewMoreModal';
 import { useAuth } from '@/components/authentations';
 import { JobListing } from '@/data/listingsData';
-import { fetchLiveJobs, resolveJobApplyUrl } from '@/lib/api';
-import { loadApplications, loadResumes } from '@/lib/career-client';
+import {
+  fetchLiveJobs,
+  fetchLiveJobById,
+  fetchJobFacets,
+  getCachedJobs,
+  getCachedJobFacets,
+  resolveJobApplyUrl,
+  searchCachedJobsLocal,
+  type DbFacetsResponse,
+} from '@/lib/api';
+import { loadApplications, loadResumes, trackJobApplyClick } from '@/lib/career-client';
 import type { StoredResume } from '@/lib/career-types';
 
 const WORK_MODES = ['On-site', 'Hybrid', 'Remote'];
@@ -135,19 +144,49 @@ function inferSalaryBucket(job: JobListing): string {
   return '35+ LPA / $160K+';
 }
 
-function getJobAgeDays(postedDate: string): number {
+function getJobAgeDays(postedDate: string, postedAtIso?: string, nowMs: number = Date.now()): number {
+  const MS_PER_DAY = 86400000;
+
+  // Prefer the full ISO timestamp from the database whenever available
+  if (postedAtIso) {
+    const isoMs = Date.parse(postedAtIso);
+    if (!Number.isNaN(isoMs)) {
+      return Math.max(0, Math.round((nowMs - isoMs) / MS_PER_DAY));
+    }
+  }
+
   if (!postedDate) return 30;
-  const lower = postedDate.toLowerCase();
+  const trimmed = postedDate.trim();
+  const lower = trimmed.toLowerCase();
   if (lower.includes('today') || lower.includes('just now') || lower.includes('hour')) return 0;
   if (lower.includes('yesterday') || lower.includes('1d') || lower.includes('1 day')) return 1;
-  const dayMatch = lower.match(/(\d+)\s*d/);
+  const dayMatch = lower.match(/(\d+)\s*d(?:ay)?s?\b/);
   if (dayMatch) return Number(dayMatch[1]);
-  const weekMatch = lower.match(/(\d+)\s*week/);
+  const weekMatch = lower.match(/(\d+)\s*w(?:eek)?s?\b/);
   if (weekMatch) return Number(weekMatch[1]) * 7;
-  const parsed = Date.parse(`${postedDate} ${new Date().getFullYear()}`);
-  if (!isNaN(parsed)) {
-    return Math.max(0, Math.round((Date.now() - parsed) / 86400000));
+  const monthMatch = lower.match(/(\d+)\s*mo(?:nth)?s?\b/);
+  if (monthMatch) return Number(monthMatch[1]) * 30;
+
+  // If the string already contains a 4-digit year (e.g., "Dec 23, 2026" or ISO), parse directly
+  if (/\b\d{4}\b/.test(trimmed)) {
+    const directMs = Date.parse(trimmed);
+    if (!Number.isNaN(directMs)) {
+      return Math.max(0, Math.round((nowMs - directMs) / MS_PER_DAY));
+    }
   }
+
+  // Yearless strings like "Dec 23": try current year first; if in the future (>1 day ahead), roll back 1 year
+  const currentYear = new Date(nowMs).getFullYear();
+  let parsedMs = Date.parse(`${trimmed} ${currentYear}`);
+  if (!Number.isNaN(parsedMs)) {
+    if (parsedMs - nowMs > MS_PER_DAY) {
+      parsedMs = Date.parse(`${trimmed} ${currentYear - 1}`);
+    }
+    if (!Number.isNaN(parsedMs)) {
+      return Math.max(0, Math.round((nowMs - parsedMs) / MS_PER_DAY));
+    }
+  }
+
   return 10;
 }
 
@@ -364,6 +403,10 @@ function JobsContent() {
   const initialCategory = searchParams.get('category') || '';
   const initialQuery = searchParams.get('q') || '';
   const initialWorkMode = searchParams.get('workMode') || '';
+  const initialLocations = (searchParams.get('locations') || '')
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean);
 
   const [searchQuery, setSearchQuery] = useState(initialQuery);
   const [selectedModes, setSelectedModes] = useState<string[]>(
@@ -372,7 +415,7 @@ function JobsContent() {
   const [selectedDepts, setSelectedDepts] = useState<string[]>(
     initialCategory && initialCategory !== 'All' ? [initialCategory] : []
   );
-  const [selectedLocations, setSelectedLocations] = useState<string[]>([]);
+  const [selectedLocations, setSelectedLocations] = useState<string[]>(initialLocations);
   const [selectedSalaries, setSelectedSalaries] = useState<string[]>([]);
   const [selectedCompanies, setSelectedCompanies] = useState<string[]>([]);
   const [selectedIndustries, setSelectedIndustries] = useState<string[]>([]);
@@ -394,6 +437,19 @@ function JobsContent() {
   const [selectedJobId, setSelectedJobId] = useState<string | null>(null);
   const [mobileDetailOpen, setMobileDetailOpen] = useState(false);
   const [mobileFilterOpen, setMobileFilterOpen] = useState(false);
+  const [dbFacets, setDbFacets] = useState<DbFacetsResponse | null>(null);
+  const [isServerFiltered, setIsServerFiltered] = useState(false);
+  const activeRequestIdRef = useRef(0);
+  const abortControllerRef = useRef<AbortController | null>(null);
+
+  // Hydrate real DB-wide facets (all 42k+ live jobs) immediately from cache, then refresh
+  useEffect(() => {
+    const cached = getCachedJobFacets();
+    if (cached) setDbFacets(cached);
+    fetchJobFacets().then((data) => {
+      if (data) setDbFacets(data);
+    });
+  }, []);
 
   const [resumes, setResumes] = useState<StoredResume[]>([]);
   const [appliedJobIds, setAppliedJobIds] = useState<Set<string>>(new Set());
@@ -416,26 +472,125 @@ function JobsContent() {
     setSelectedModes(wm && wm !== 'All' ? [wm] : []);
     const q = searchParams.get('q');
     if (q !== null) setSearchQuery(q);
+    const locs = searchParams.get('locations');
+    if (locs !== null) {
+      setSelectedLocations(
+        locs
+          .split(',')
+          .map((s) => s.trim())
+          .filter(Boolean)
+      );
+    }
   }, [searchParams]);
 
-  const loadJobs = useCallback(async () => {
-    setIsLoading(true);
-    setDatabaseError('');
-    try {
-      const res = await fetchLiveJobs({
-        search: searchQuery.trim() || undefined,
-        category: selectedDepts.length === 1 ? selectedDepts[0] : undefined,
-        workMode: selectedModes.length === 1 ? selectedModes[0] : undefined,
-        page: 1,
+  const buildQueryParams = useCallback(
+    (page = 1) => {
+      const trimmedSearch = searchQuery.trim();
+      const freshnessNum = selectedFreshness.length > 0 ? Number(selectedFreshness[0]) : null;
+      return {
+        search: trimmedSearch || undefined,
+        workModes: selectedModes.length > 0 ? selectedModes : undefined,
+        departments: selectedDepts.length > 0 ? selectedDepts : undefined,
+        locations: selectedLocations.length > 0 ? selectedLocations : undefined,
+        companies: selectedCompanies.length > 0 ? selectedCompanies : undefined,
+        postedBy: selectedPostedBy.length > 0 ? selectedPostedBy : undefined,
+        industries: selectedIndustries.length > 0 ? selectedIndustries : undefined,
+        roleCategories: selectedRoleCategories.length > 0 ? selectedRoleCategories : undefined,
+        salaries: selectedSalaries.length > 0 ? selectedSalaries : undefined,
+        freshness: freshnessNum && freshnessNum > 0 ? freshnessNum : null,
+        maxExp: maxExpYrs < 15 ? maxExpYrs : null,
+        page,
         limit: 80,
+        sort: sortBy === 'salary_desc' ? 'salary_desc' : 'newest',
+      };
+    },
+    [
+      searchQuery,
+      selectedModes,
+      selectedDepts,
+      selectedLocations,
+      selectedCompanies,
+      selectedPostedBy,
+      selectedIndustries,
+      selectedRoleCategories,
+      selectedSalaries,
+      selectedFreshness,
+      maxExpYrs,
+      sortBy,
+    ]
+  );
+
+  const loadJobs = useCallback(async (forceRefresh = false) => {
+    const trimmedSearch = searchQuery.trim();
+    const queryParams = buildQueryParams(1);
+
+    // Cancel any previous in-flight search so stale responses never flash or error
+    if (abortControllerRef.current) {
+      abortControllerRef.current.abort();
+    }
+    const controller = new AbortController();
+    abortControllerRef.current = controller;
+    const reqId = ++activeRequestIdRef.current;
+
+    // 1. Instant exact cache hit (0ms, zero spinner!)
+    if (!forceRefresh) {
+      const cached = getCachedJobs(queryParams);
+      if (cached && cached.jobs.length > 0) {
+        setLiveJobs(cached.jobs);
+        setTotalJobsCount(cached.totalJobs);
+        setTotalPages(cached.totalPages);
+        setCurrentPage(1);
+        setIsServerFiltered(true);
+        setSelectedJobId((prev) =>
+          prev && cached.jobs.some((j) => j.id === prev) ? prev : cached.jobs[0].id
+        );
+        setIsLoading(false);
+        setDatabaseError('');
+        return;
+      }
+
+      // 2. Instant local match from cached pool while live 42k DB filter completes!
+      if (trimmedSearch) {
+        const instantMatches = searchCachedJobsLocal(trimmedSearch);
+        if (instantMatches.length > 0) {
+          setLiveJobs(instantMatches);
+          setTotalJobsCount(instantMatches.length);
+          setIsServerFiltered(false);
+          setSelectedJobId((prev) =>
+            prev && instantMatches.some((j) => j.id === prev) ? prev : instantMatches[0].id
+          );
+          setIsLoading(false);
+          setDatabaseError('');
+        } else {
+          setIsLoading(true);
+          setDatabaseError('');
+        }
+      } else {
+        setIsLoading(true);
+        setDatabaseError('');
+      }
+    } else {
+      setIsLoading(true);
+      setDatabaseError('');
+    }
+
+    try {
+      const res = await fetchLiveJobs(queryParams, {
+        forceRefresh,
+        signal: controller.signal,
       });
+      // Ignore canceled or superseded requests silently
+      if (res.aborted || reqId !== activeRequestIdRef.current) return;
+
       if (res.error && res.jobs.length === 0) {
         setDatabaseError(res.error);
       } else {
+        setDatabaseError('');
         setLiveJobs(res.jobs);
         setTotalJobsCount(res.totalJobs);
         setTotalPages(res.totalPages);
         setCurrentPage(1);
+        setIsServerFiltered(true);
         if (res.jobs.length > 0) {
           setSelectedJobId((prev) =>
             prev && res.jobs.some((j) => j.id === prev) ? prev : res.jobs[0].id
@@ -445,28 +600,57 @@ function JobsContent() {
         }
       }
     } catch (err: any) {
+      if (controller.signal.aborted || reqId !== activeRequestIdRef.current) return;
       setDatabaseError(err?.message || 'Database connection error');
     } finally {
-      setIsLoading(false);
+      if (reqId === activeRequestIdRef.current) {
+        setIsLoading(false);
+      }
     }
-  }, [searchQuery, selectedDepts, selectedModes]);
+  }, [buildQueryParams, searchQuery]);
 
+  // Debounce typing by 160ms while keeping filter clicks & cache hits instant
   useEffect(() => {
-    loadJobs();
-  }, [loadJobs]);
+    const trimmed = searchQuery.trim();
+    const queryParams = buildQueryParams(1);
+    const cached = getCachedJobs(queryParams);
+    if (!trimmed || (cached && cached.jobs.length > 0)) {
+      loadJobs();
+      return;
+    }
+    const timer = setTimeout(() => {
+      loadJobs();
+    }, 160);
+    return () => clearTimeout(timer);
+  }, [loadJobs, buildQueryParams, searchQuery]);
+
+  // Hydrate full untruncated description when a slim list job is selected in the right panel
+  useEffect(() => {
+    if (!selectedJobId) return;
+    const current = liveJobs.find((j) => j.id === selectedJobId);
+    if (!current || (current.description && current.description.length > 700)) return;
+    let active = true;
+    fetchLiveJobById(selectedJobId)
+      .then((full) => {
+        if (!active || !full || !full.description || full.description.length <= current.description.length) {
+          return;
+        }
+        setLiveJobs((prev) =>
+          prev.map((j) => (j.id === full.id ? { ...j, description: full.description } : j))
+        );
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [selectedJobId]);
 
   const loadMoreJobs = async () => {
     if (isLoadingMore || currentPage >= totalPages) return;
     setIsLoadingMore(true);
     try {
       const nextPage = currentPage + 1;
-      const res = await fetchLiveJobs({
-        search: searchQuery.trim() || undefined,
-        category: selectedDepts.length === 1 ? selectedDepts[0] : undefined,
-        workMode: selectedModes.length === 1 ? selectedModes[0] : undefined,
-        page: nextPage,
-        limit: 80,
-      });
+      const res = await fetchLiveJobs(buildQueryParams(nextPage));
       if (res.jobs?.length > 0) {
         setLiveJobs((prev) => {
           const seen = new Set(prev.map((p) => p.id));
@@ -479,8 +663,22 @@ function JobsContent() {
     }
   };
 
-  // Build rich live facets for every filter group
+  // Use REAL database-wide counts across ALL 42k+ live jobs (falls back to loaded page until facets arrive)
   const facets = useMemo(() => {
+    if (dbFacets) {
+      return {
+        workModeOpts: dbFacets.workModes,
+        deptOpts: dbFacets.departments,
+        locationOpts: dbFacets.locations,
+        salaryOpts: dbFacets.salaries,
+        companyOpts: dbFacets.topCompanies,
+        industryOpts: dbFacets.industries,
+        postedByOpts: dbFacets.postedBy,
+        roleCategoryOpts: dbFacets.roleCategories,
+        freshnessOpts: dbFacets.freshness,
+      };
+    }
+
     const buildMap = (arr: string[]): FacetOption[] => {
       const counts = new Map<string, number>();
       for (const item of arr) {
@@ -521,7 +719,7 @@ function JobsContent() {
     const freshnessOpts = FRESHNESS_OPTIONS.map((f) => ({
       value: f.value,
       label: f.label,
-      count: liveJobs.filter((j) => getJobAgeDays(j.postedDate) <= Number(f.value)).length,
+      count: liveJobs.filter((j) => getJobAgeDays(j.postedDate, j.postedAtIso) <= Number(f.value)).length,
     }));
 
     return {
@@ -535,58 +733,51 @@ function JobsContent() {
       roleCategoryOpts,
       freshnessOpts,
     };
-  }, [liveJobs]);
+  }, [dbFacets, liveJobs]);
 
   const filteredJobs = useMemo(() => {
-    const maxDays = selectedFreshness.length > 0 ? Number(selectedFreshness[0]) : null;
-    return liveJobs
-      .filter((job) => {
-        if (selectedModes.length > 0 && !selectedModes.includes(job.workMode)) return false;
-        if (selectedDepts.length > 0 && !selectedDepts.includes(job.category)) return false;
-        if (selectedLocations.length > 0) {
-          const locLower = (job.location || '').toLowerCase();
-          if (!selectedLocations.some((l) => locLower.includes(l.toLowerCase()))) return false;
-        }
-        if (selectedSalaries.length > 0 && !selectedSalaries.includes(inferSalaryBucket(job))) return false;
-        if (selectedCompanies.length > 0 && !selectedCompanies.includes(job.company)) return false;
-        if (selectedIndustries.length > 0 && !selectedIndustries.includes(inferIndustry(job))) return false;
-        if (selectedPostedBy.length > 0 && !selectedPostedBy.includes(inferPostedBy(job))) return false;
-        if (selectedRoleCategories.length > 0 && !selectedRoleCategories.includes(inferRoleCategory(job))) return false;
-        if (maxDays !== null && getJobAgeDays(job.postedDate) > maxDays) return false;
-        if (maxExpYrs < 15) {
-          const expMeta = EXP_LEVELS.find((e) => e.value === job.experience);
-          if (expMeta && expMeta.maxYrs > maxExpYrs) return false;
-        }
-        if (searchQuery.trim()) {
-          const q = searchQuery.toLowerCase();
-          const hit =
-            job.title.toLowerCase().includes(q) ||
-            job.company.toLowerCase().includes(q) ||
-            job.location.toLowerCase().includes(q) ||
-            (job.skills || []).some((s) => s.toLowerCase().includes(q));
-          if (!hit) return false;
-        }
-        return true;
-      })
-      .sort((a, b) => {
-        if (sortBy === 'salary_desc') return b.salaryMin - a.salaryMin;
-        if (sortBy === 'newest') return getJobAgeDays(a.postedDate) - getJobAgeDays(b.postedDate);
-        if (a.featured && !b.featured) return -1;
-        if (!a.featured && b.featured) return 1;
-        return 0;
-      });
+    // When PostgreSQL already applied all filters across the 42k+ DB, trust the exact server result!
+    const baseList = isServerFiltered
+      ? liveJobs
+      : (() => {
+          const maxDays = selectedFreshness.length > 0 ? Number(selectedFreshness[0]) : null;
+          return liveJobs.filter((job) => {
+            if (selectedModes.length > 0 && !selectedModes.includes(job.workMode)) return false;
+            if (selectedDepts.length > 0 && !selectedDepts.includes(job.category)) return false;
+            if (selectedLocations.length > 0) {
+              const locLower = (job.location || '').toLowerCase();
+              if (!selectedLocations.some((l) => locLower.includes(l.toLowerCase()))) return false;
+            }
+            if (selectedCompanies.length > 0 && !selectedCompanies.includes(job.company)) return false;
+            if (maxDays !== null && getJobAgeDays(job.postedDate, job.postedAtIso) > maxDays) return false;
+            if (searchQuery.trim()) {
+              const q = searchQuery.toLowerCase();
+              const hit =
+                job.title.toLowerCase().includes(q) ||
+                job.company.toLowerCase().includes(q) ||
+                job.location.toLowerCase().includes(q) ||
+                (job.skills || []).some((s) => s.toLowerCase().includes(q));
+              if (!hit) return false;
+            }
+            return true;
+          });
+        })();
+
+    return [...baseList].sort((a, b) => {
+      if (sortBy === 'salary_desc') return b.salaryMin - a.salaryMin;
+      if (sortBy === 'newest') return getJobAgeDays(a.postedDate, a.postedAtIso) - getJobAgeDays(b.postedDate, b.postedAtIso);
+      if (a.featured && !b.featured) return -1;
+      if (!a.featured && b.featured) return 1;
+      return 0;
+    });
   }, [
     liveJobs,
+    isServerFiltered,
     selectedModes,
     selectedDepts,
     selectedLocations,
-    selectedSalaries,
     selectedCompanies,
-    selectedIndustries,
-    selectedPostedBy,
-    selectedRoleCategories,
     selectedFreshness,
-    maxExpYrs,
     searchQuery,
     sortBy,
   ]);
@@ -633,6 +824,20 @@ function JobsContent() {
         job.resolvedUrl ||
         job.sourceUrl ||
         `/api/jobs/${encodeURIComponent(job.id)}/apply`;
+      // Track external careers-site click in Neon DB (non-blocking)
+      trackJobApplyClick({
+        jobId: job.id,
+        jobTitle: job.title,
+        company: job.company,
+        location: job.location,
+        salary: job.salary,
+        workMode: job.workMode,
+        sourceUrl: job.sourceUrl,
+        applyUrl: url,
+        atsProvider: resolved?.atsProvider || job.atsProvider || 'Direct',
+        applyType: 'external_site',
+        sourcePage: '/jobs',
+      }).catch(() => {});
       window.open(url, '_blank', 'noopener,noreferrer');
     } finally {
       setResolvingId(null);
@@ -1076,7 +1281,7 @@ function JobsContent() {
                 <p style={{ fontSize: '0.86rem', color: '#555E57', marginBottom: '14px' }}>
                   {databaseError}
                 </p>
-                <button type="button" onClick={loadJobs} className="sig-btn-primary" style={{ padding: '9px 18px', fontSize: '0.84rem' }}>
+                <button type="button" onClick={() => loadJobs(true)} className="sig-btn-primary" style={{ padding: '9px 18px', fontSize: '0.84rem' }}>
                   Retry
                 </button>
               </div>

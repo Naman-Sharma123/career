@@ -22,7 +22,30 @@ export interface LoginAuditEntry {
   emailAttempted: string;
   ipAddress: string;
   userAgent?: string;
-  status: 'SUCCESS' | 'INVALID_CREDENTIALS' | 'LOCKED' | 'SUSPICIOUS';
+  status: 'SUCCESS' | 'INVALID_CREDENTIALS' | 'LOCKED' | 'SUSPICIOUS' | 'REGISTER' | 'LOGOUT';
+  createdAt?: string;
+}
+
+export interface JobApplyEventEntry {
+  id?: string;
+  userId?: string | null;
+  isRegistered: boolean;
+  applicantName?: string | null;
+  applicantEmail?: string | null;
+  applicantPhone?: string | null;
+  linkedinUrl?: string | null;
+  portfolioUrl?: string | null;
+  jobId: string;
+  jobTitle?: string | null;
+  company?: string | null;
+  atsProvider?: string | null;
+  applyType: 'quick_apply' | 'external_site' | 'tailored';
+  applyUrl?: string | null;
+  resumeTitle?: string | null;
+  coverNote?: string | null;
+  sourcePage?: string | null;
+  ipAddress?: string | null;
+  userAgent?: string | null;
   createdAt?: string;
 }
 
@@ -104,6 +127,35 @@ async function ensureNeonTablesExist(sql: any): Promise<void> {
       );
     `;
     await sql`CREATE INDEX IF NOT EXISTS idx_audit_email_status ON login_audit_logs(email_attempted, status, created_at);`;
+
+    // 4. Job Apply & Click Tracking table (registered + guest quick applies + Apply on Site clicks)
+    await sql`
+      CREATE TABLE IF NOT EXISTS job_apply_events (
+        id VARCHAR(80) PRIMARY KEY,
+        user_id VARCHAR(64) NULL,
+        is_registered BOOLEAN DEFAULT FALSE,
+        applicant_name VARCHAR(150) NULL,
+        applicant_email VARCHAR(255) NULL,
+        applicant_phone VARCHAR(40) NULL,
+        linkedin_url TEXT NULL,
+        portfolio_url TEXT NULL,
+        job_id VARCHAR(120) NOT NULL,
+        job_title VARCHAR(300) NULL,
+        company VARCHAR(200) NULL,
+        ats_provider VARCHAR(100) NULL,
+        apply_type VARCHAR(32) NOT NULL DEFAULT 'external_site',
+        apply_url TEXT NULL,
+        resume_title VARCHAR(200) NULL,
+        cover_note TEXT NULL,
+        source_page VARCHAR(120) NULL,
+        ip_address VARCHAR(45) NULL,
+        user_agent TEXT NULL,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+      );
+    `;
+    await sql`CREATE INDEX IF NOT EXISTS idx_apply_events_job ON job_apply_events(job_id);`;
+    await sql`CREATE INDEX IF NOT EXISTS idx_apply_events_user ON job_apply_events(user_id);`;
+    await sql`CREATE INDEX IF NOT EXISTS idx_apply_events_type ON job_apply_events(apply_type, created_at);`;
 
     tablesInitialized = true;
     console.log('[DB] Neon database tables verified & initialized successfully.');
@@ -408,4 +460,156 @@ export async function dbRecordLoginAudit(entry: Omit<LoginAuditEntry, 'id' | 'cr
   } catch (err) {
     console.error('[DB] Failed to record local audit log:', err);
   }
+}
+
+const APPLY_EVENTS_FILE = path.join(DATA_DIR, 'job_apply_events.json');
+
+/**
+ * Record any Quick Apply submission or Apply on Site click into Neon DB (+ local JSON fallback)
+ */
+export async function dbRecordApplyEvent(
+  entry: Omit<JobApplyEventEntry, 'id' | 'createdAt'>
+): Promise<JobApplyEventEntry> {
+  const id = `aev_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
+  const timestamp = new Date().toISOString();
+  const record: JobApplyEventEntry = { id, ...entry, createdAt: timestamp };
+  const sql = getNeonSql();
+
+  if (sql) {
+    try {
+      await ensureNeonTablesExist(sql);
+      await sql`
+        INSERT INTO job_apply_events (
+          id, user_id, is_registered,
+          applicant_name, applicant_email, applicant_phone, linkedin_url, portfolio_url,
+          job_id, job_title, company, ats_provider, apply_type, apply_url,
+          resume_title, cover_note, source_page, ip_address, user_agent, created_at
+        ) VALUES (
+          ${id},
+          ${entry.userId || null},
+          ${Boolean(entry.isRegistered)},
+          ${entry.applicantName || null},
+          ${entry.applicantEmail || null},
+          ${entry.applicantPhone || null},
+          ${entry.linkedinUrl || null},
+          ${entry.portfolioUrl || null},
+          ${entry.jobId},
+          ${entry.jobTitle || null},
+          ${entry.company || null},
+          ${entry.atsProvider || null},
+          ${entry.applyType},
+          ${entry.applyUrl || null},
+          ${entry.resumeTitle || null},
+          ${entry.coverNote || null},
+          ${entry.sourcePage || null},
+          ${entry.ipAddress || null},
+          ${entry.userAgent || null},
+          ${timestamp}
+        )
+      `;
+    } catch (err) {
+      console.error('[DB] Neon apply event insert error:', err);
+    }
+  }
+
+  try {
+    if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true });
+    let logs: JobApplyEventEntry[] = [];
+    if (fs.existsSync(APPLY_EVENTS_FILE)) {
+      logs = JSON.parse(fs.readFileSync(APPLY_EVENTS_FILE, 'utf-8'));
+    }
+    logs.unshift(record);
+    if (logs.length > 2000) logs = logs.slice(0, 2000);
+    fs.writeFileSync(APPLY_EVENTS_FILE, JSON.stringify(logs, null, 2), 'utf-8');
+  } catch (err) {
+    console.error('[DB] Failed to record local apply event:', err);
+  }
+
+  return record;
+}
+
+/**
+ * Aggregate counts across Neon DB (no PII returned!) for registered users, logins, and applies
+ */
+export async function dbGetPlatformStats() {
+  const sql = getNeonSql();
+  if (!sql) {
+    return { source: 'unavailable', message: 'DATABASE_URL not configured' };
+  }
+  await ensureNeonTablesExist(sql);
+
+  const safeCount = async (fn: () => Promise<any>) => {
+    try {
+      const r = await fn();
+      return Number(r?.[0]?.cnt ?? 0);
+    } catch {
+      return 0;
+    }
+  };
+
+  const [
+    totalJobs,
+    registeredUsers,
+    loginSuccess,
+    loginFailed,
+    registerEvents,
+    logoutEvents,
+    quickApplies,
+    externalSiteClicks,
+    tailoredClicks,
+    registeredApplies,
+    guestApplies,
+    savedApplications,
+    profiles,
+    resumes,
+    topCompaniesRows,
+  ] = await Promise.all([
+    safeCount(() => sql`SELECT COUNT(*)::int AS cnt FROM job_scrape`),
+    safeCount(() => sql`SELECT COUNT(*)::int AS cnt FROM users`),
+    safeCount(() => sql`SELECT COUNT(*)::int AS cnt FROM login_audit_logs WHERE status = 'SUCCESS'`),
+    safeCount(() => sql`SELECT COUNT(*)::int AS cnt FROM login_audit_logs WHERE status = 'INVALID_CREDENTIALS'`),
+    safeCount(() => sql`SELECT COUNT(*)::int AS cnt FROM login_audit_logs WHERE status = 'REGISTER'`),
+    safeCount(() => sql`SELECT COUNT(*)::int AS cnt FROM login_audit_logs WHERE status = 'LOGOUT'`),
+    safeCount(() => sql`SELECT COUNT(*)::int AS cnt FROM job_apply_events WHERE apply_type = 'quick_apply'`),
+    safeCount(() => sql`SELECT COUNT(*)::int AS cnt FROM job_apply_events WHERE apply_type = 'external_site'`),
+    safeCount(() => sql`SELECT COUNT(*)::int AS cnt FROM job_apply_events WHERE apply_type = 'tailored'`),
+    safeCount(() => sql`SELECT COUNT(*)::int AS cnt FROM job_apply_events WHERE is_registered = TRUE`),
+    safeCount(() => sql`SELECT COUNT(*)::int AS cnt FROM job_apply_events WHERE is_registered = FALSE`),
+    safeCount(() => sql`SELECT COUNT(*)::int AS cnt FROM job_applications`),
+    safeCount(() => sql`SELECT COUNT(*)::int AS cnt FROM user_profiles`),
+    safeCount(() => sql`SELECT COUNT(*)::int AS cnt FROM user_resumes`),
+    sql`
+      SELECT COALESCE(NULLIF(company, ''), 'Unknown') AS company, COUNT(*)::int AS cnt
+      FROM job_apply_events
+      GROUP BY 1
+      ORDER BY cnt DESC
+      LIMIT 10
+    `.catch(() => []),
+  ]);
+
+  return {
+    source: 'neon',
+    totalJobs,
+    auth: {
+      registeredUsers,
+      registerEvents,
+      loginSuccess,
+      loginFailed,
+      logoutEvents,
+    },
+    applications: {
+      quickApplies,
+      externalSiteClicks,
+      tailoredClicks,
+      totalEvents: quickApplies + externalSiteClicks + tailoredClicks,
+      registeredEvents: registeredApplies,
+      guestEvents: guestApplies,
+      savedApplicationsTableCount: savedApplications,
+    },
+    candidates: {
+      profiles,
+      resumes,
+    },
+    topCompanies: Array.isArray(topCompaniesRows) ? topCompaniesRows : [],
+  };
 }

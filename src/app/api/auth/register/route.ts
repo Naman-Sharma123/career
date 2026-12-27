@@ -7,6 +7,7 @@ import {
   signRefreshToken,
   setAuthCookies,
 } from '@/lib/auth';
+import { dbRecordLoginAudit } from '@/lib/db';
 
 export async function POST(req: NextRequest) {
   try {
@@ -53,6 +54,17 @@ export async function POST(req: NextRequest) {
       email,
       mobile: mobile || '',
       passwordHash,
+    });
+
+    // Record registration event in Neon audit log
+    const ipAddress = req.headers.get('x-forwarded-for') || req.headers.get('x-real-ip') || '127.0.0.1';
+    const userAgent = req.headers.get('user-agent') || 'unknown';
+    await dbRecordLoginAudit({
+      userId: newUser.id,
+      emailAttempted: newUser.email,
+      ipAddress,
+      userAgent,
+      status: 'REGISTER',
     });
 
     const payload = {

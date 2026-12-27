@@ -27,6 +27,7 @@ export interface JobListing {
   salaryMin: number; // For filtering
   skills: string[];
   postedDate: string;
+  postedAtIso?: string;
   applicants: number;
   featured?: boolean;
   urgentlyHiring?: boolean;
@@ -54,6 +55,7 @@ export interface InternshipListing {
   eligibility: string; // e.g. 'Batch 2026/2027', 'Final Year / Freshers'
   skills: string[];
   postedDate: string;
+  postedAtIso?: string;
   applicants: number;
   featured?: boolean;
   cohort: string;
