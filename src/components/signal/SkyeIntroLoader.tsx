@@ -1,9 +1,23 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
 import SignalLogo from './SignalLogo';
-import { prefetchJobs } from '@/lib/api';
+import { fetchJobFacets, fetchLiveJobs, prefetchJobs } from '@/lib/api';
+
+const ENGLISH_HUB_LOCATIONS = [
+  'India',
+  'New York',
+  'London',
+  'United Kingdom',
+  'Sydney',
+  'Australia',
+  'United States',
+  'San Francisco',
+];
+
+const CORE_ROUTES = ['/jobs', '/discover', '/profile', '/resume', '/ats', '/applications', '/saved-jobs'];
 
 interface SkyeIntroLoaderProps {
   onComplete: () => void;
@@ -19,6 +33,7 @@ const MAGNETIC_PATHS = [
 ];
 
 export default function SkyeIntroLoader({ onComplete }: SkyeIntroLoaderProps) {
+  const router = useRouter();
   const [phase, setPhase] = useState<'magnetic' | 'lock' | 'arc' | 'done'>('magnetic');
   const [progress, setProgress] = useState(0);
   const [arcTarget, setArcTarget] = useState({ x: -420, y: -320 });
@@ -26,9 +41,21 @@ export default function SkyeIntroLoader({ onComplete }: SkyeIntroLoaderProps) {
   useEffect(() => {
     if (typeof window === 'undefined') return;
 
-    // Kick off jobs prefetch immediately while the intro animation plays
-    // so /jobs and job detail cards open instantly once the loader finishes.
+    // Warm up ALL homepage + listing data & core route bundles DURING the intro loader
+    // so every page & job card opens instantaneously once the animation finishes!
     prefetchJobs(80);
+    fetchJobFacets().catch(() => {});
+    fetchLiveJobs({ locations: ENGLISH_HUB_LOCATIONS, limit: 80, sort: 'newest' }).catch(() => {});
+    fetchLiveJobs({ locations: ['India'], limit: 20, sort: 'newest' }).catch(() => {});
+    fetchLiveJobs({ locations: ['Sydney'], limit: 15, sort: 'newest' }).catch(() => {});
+    fetchLiveJobs({ locations: ['London', 'United Kingdom'], limit: 15, sort: 'newest' }).catch(() => {});
+    CORE_ROUTES.forEach((route) => {
+      try {
+        router.prefetch(route);
+      } catch {
+        // ignore prefetch errors
+      }
+    });
 
     const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (prefersReduced) {
@@ -67,7 +94,7 @@ export default function SkyeIntroLoader({ onComplete }: SkyeIntroLoaderProps) {
       clearTimeout(arcTimer);
       clearTimeout(doneTimer);
     };
-  }, [onComplete]);
+  }, [onComplete, router]);
 
   if (phase === 'done') return null;
 

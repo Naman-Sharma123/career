@@ -6,6 +6,33 @@ import { Search, X, ArrowUpRight, MapPin, Briefcase, Sparkles } from 'lucide-rea
 import { fetchLiveJobs, searchCachedJobsLocal } from '@/lib/api';
 import type { JobListing } from '@/data/listingsData';
 
+const ROLE_PREFIX_SUGGESTIONS = [
+  'Software Engineer',
+  'Software Developer',
+  'Product Manager',
+  'Product Designer',
+  'Data Analyst',
+  'Data Scientist',
+  'Frontend Developer',
+  'Backend Engineer',
+  'Full-Stack Developer',
+  'React Developer',
+  'Node.js Developer',
+  'Python Developer',
+  'DevOps Engineer',
+  'Cloud Engineer',
+  'Machine Learning Engineer',
+  'AI Engineer',
+  'UX Designer',
+  'QA Engineer',
+  'Marketing Manager',
+  'Sales Executive',
+  'Finance Analyst',
+  'HR Manager',
+  'Business Analyst',
+  'Internship',
+];
+
 const POPULAR_QUERIES = [
   'Product Manager',
   'Software Engineer',
@@ -284,6 +311,50 @@ export default function QuickSearchModal({
             </div>
           ) : results.length > 0 ? (
             <div>
+              {(() => {
+                const q = query.trim().toLowerCase();
+                const prefixMatches = ROLE_PREFIX_SUGGESTIONS.filter((t) =>
+                  t.toLowerCase().includes(q)
+                ).slice(0, 4);
+                if (prefixMatches.length === 0) return null;
+                return (
+                  <div style={{ marginBottom: '8px', paddingBottom: '8px', borderBottom: '1px solid rgba(255,255,255,0.08)' }}>
+                    <div
+                      className="sig-mono"
+                      style={{
+                        fontSize: '0.66rem',
+                        color: '#8D968E',
+                        textTransform: 'uppercase',
+                        letterSpacing: '0.08em',
+                        padding: '4px 10px 6px',
+                      }}
+                    >
+                      Suggestions
+                    </div>
+                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', padding: '0 10px' }}>
+                      {prefixMatches.map((term) => (
+                        <button
+                          key={term}
+                          type="button"
+                          onClick={() => navigateToSearch(term)}
+                          style={{
+                            padding: '5px 11px',
+                            borderRadius: '999px',
+                            border: '1px solid rgba(197,255,101,0.28)',
+                            backgroundColor: 'rgba(197,255,101,0.08)',
+                            color: '#DDFD9B',
+                            fontSize: '0.78rem',
+                            fontWeight: 600,
+                            cursor: 'pointer',
+                          }}
+                        >
+                          {term}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                );
+              })()}
               <div
                 style={{
                   display: 'flex',

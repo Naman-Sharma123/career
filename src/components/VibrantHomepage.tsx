@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import Header from './Header';
 import Footer from './Footer';
+import SearchSuggestionsDropdown from './SearchSuggestionsDropdown';
 import FresherJobsSection, { FresherJob } from './homepage/FresherJobsSection';
 import CurvedJobsCarousel from './homepage/CurvedJobsCarousel';
 import StackedDiscoverySections from './homepage/StackedDiscoverySections';
@@ -149,6 +150,8 @@ export default function VibrantHomepage({ showNavbar = true }: VibrantHomepagePr
   const [heroSearch, setHeroSearch] = useState('');
   const [heroLocation, setHeroLocation] = useState('');
   const [heroWorkMode, setHeroWorkMode] = useState<'All' | 'Remote' | 'Hybrid' | 'On-site'>('All');
+  const [heroSearchFocused, setHeroSearchFocused] = useState(false);
+  const [heroLocFocused, setHeroLocFocused] = useState(false);
 
   const [liveTotalJobs, setLiveTotalJobs] = useState<number | null>(null);
   const [liveSampleJobs, setLiveSampleJobs] = useState<JobListing[]>([]);
@@ -361,9 +364,19 @@ export default function VibrantHomepage({ showNavbar = true }: VibrantHomepagePr
           backgroundColor: '#0B0D0E',
           color: '#F5F5F0',
           position: 'relative',
-          overflow: 'hidden',
+          zIndex: 20,
         }}
       >
+        {/* Background clip wrapper so SVG wave stays trimmed while search suggestions can overflow freely */}
+        <div
+          aria-hidden="true"
+          style={{
+            position: 'absolute',
+            inset: 0,
+            overflow: 'hidden',
+            pointerEvents: 'none',
+          }}
+        >
         {/* Crossing Luminous Lime Wave Horizon */}
         <svg
           aria-hidden="true"
@@ -492,6 +505,7 @@ export default function VibrantHomepage({ showNavbar = true }: VibrantHomepagePr
             strokeWidth="1.3"
           />
         </svg>
+        </div>
 
         <div
           style={{
@@ -567,6 +581,7 @@ export default function VibrantHomepage({ showNavbar = true }: VibrantHomepagePr
                     padding: '10px 14px',
                     borderRadius: '10px',
                     minWidth: 0,
+                    position: 'relative',
                   }}
                 >
                   <Search size={16} color="#9BA49C" style={{ flexShrink: 0 }} />
@@ -574,8 +589,11 @@ export default function VibrantHomepage({ showNavbar = true }: VibrantHomepagePr
                     type="text"
                     value={heroSearch}
                     onChange={(e) => setHeroSearch(e.target.value)}
+                    onFocus={() => setHeroSearchFocused(true)}
+                    onBlur={() => setTimeout(() => setHeroSearchFocused(false), 120)}
                     placeholder="Job title, skill, or company"
                     aria-label="Job title, skill, or company"
+                    autoComplete="off"
                     style={{
                       border: 'none',
                       outline: 'none',
@@ -584,6 +602,18 @@ export default function VibrantHomepage({ showNavbar = true }: VibrantHomepagePr
                       fontSize: '0.94rem',
                       width: '100%',
                     }}
+                  />
+                  <SearchSuggestionsDropdown
+                    query={heroSearch}
+                    visible={heroSearchFocused}
+                    mode="jobs"
+                    theme="dark"
+                    onSelectSuggestion={(val) => {
+                      setHeroSearch(val);
+                      setHeroSearchFocused(false);
+                      navigateHeroSearch({ q: val });
+                    }}
+                    onClose={() => setHeroSearchFocused(false)}
                   />
                 </label>
 
@@ -602,6 +632,7 @@ export default function VibrantHomepage({ showNavbar = true }: VibrantHomepagePr
                     padding: '10px 12px',
                     borderRadius: '10px',
                     minWidth: 0,
+                    position: 'relative',
                   }}
                 >
                   <MapPin size={15} color="#9BA49C" style={{ flexShrink: 0 }} />
@@ -609,8 +640,11 @@ export default function VibrantHomepage({ showNavbar = true }: VibrantHomepagePr
                     type="text"
                     value={heroLocation}
                     onChange={(e) => setHeroLocation(e.target.value)}
+                    onFocus={() => setHeroLocFocused(true)}
+                    onBlur={() => setTimeout(() => setHeroLocFocused(false), 120)}
                     placeholder="Location"
                     aria-label="Location"
+                    autoComplete="off"
                     style={{
                       border: 'none',
                       outline: 'none',
@@ -619,6 +653,17 @@ export default function VibrantHomepage({ showNavbar = true }: VibrantHomepagePr
                       fontSize: '0.94rem',
                       width: '100%',
                     }}
+                  />
+                  <SearchSuggestionsDropdown
+                    query={heroLocation}
+                    visible={heroLocFocused}
+                    mode="location"
+                    theme="dark"
+                    onSelectSuggestion={(val) => {
+                      setHeroLocation(val);
+                      setHeroLocFocused(false);
+                    }}
+                    onClose={() => setHeroLocFocused(false)}
                   />
                 </label>
 

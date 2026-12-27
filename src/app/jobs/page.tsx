@@ -22,6 +22,7 @@ import {
 } from 'lucide-react';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
+import SearchSuggestionsDropdown from '@/components/SearchSuggestionsDropdown';
 import QuickApplyModal, { type QuickApplyJob } from '@/components/portal/QuickApplyModal';
 import FilterViewMoreModal, { type FacetOption } from '@/components/jobs/FilterViewMoreModal';
 import { useAuth } from '@/components/authentations';
@@ -437,6 +438,7 @@ function JobsContent() {
   const [selectedJobId, setSelectedJobId] = useState<string | null>(null);
   const [mobileDetailOpen, setMobileDetailOpen] = useState(false);
   const [mobileFilterOpen, setMobileFilterOpen] = useState(false);
+  const [jobsSearchFocused, setJobsSearchFocused] = useState(false);
   const [dbFacets, setDbFacets] = useState<DbFacetsResponse | null>(null);
   const [isServerFiltered, setIsServerFiltered] = useState(false);
   const activeRequestIdRef = useRef(0);
@@ -965,6 +967,7 @@ function JobsContent() {
             <div
               style={{
                 flex: 1,
+                position: 'relative',
                 display: 'flex',
                 alignItems: 'center',
                 gap: '8px',
@@ -980,7 +983,10 @@ function JobsContent() {
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
+                onFocus={() => setJobsSearchFocused(true)}
+                onBlur={() => setTimeout(() => setJobsSearchFocused(false), 120)}
                 placeholder="Search title, company, skill, or city..."
+                autoComplete="off"
                 style={{ border: 'none', outline: 'none', background: 'transparent', width: '100%', fontSize: '0.9rem', color: '#151714' }}
               />
               {searchQuery && (
@@ -993,6 +999,27 @@ function JobsContent() {
                   <X size={15} />
                 </button>
               )}
+              <SearchSuggestionsDropdown
+                query={searchQuery}
+                visible={jobsSearchFocused}
+                mode="jobs"
+                theme="light"
+                onSelectSuggestion={(val) => {
+                  setSearchQuery(val);
+                  setJobsSearchFocused(false);
+                }}
+                onSelectJob={(job) => {
+                  setSelectedJobId(job.id);
+                  setLiveJobs((prev) =>
+                    prev.some((j) => j.id === job.id) ? prev : [job, ...prev]
+                  );
+                  setJobsSearchFocused(false);
+                  if (typeof window !== 'undefined' && window.innerWidth <= 860) {
+                    setMobileDetailOpen(true);
+                  }
+                }}
+                onClose={() => setJobsSearchFocused(false)}
+              />
             </div>
 
             <button
