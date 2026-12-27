@@ -461,6 +461,40 @@ textarea {
   }
 }
 
+.sig-hero-search-form:focus-within {
+  border-color: rgba(197, 255, 101, 0.55) !important;
+  box-shadow: 0 0 0 3px rgba(197, 255, 101, 0.12);
+}
+
+.sig-feature-item:hover {
+  background-color: rgba(255, 255, 255, 0.03);
+}
+
+@media (max-width: 960px) {
+  .sig-feature-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+  .sig-feature-item {
+    border-left: none !important;
+    padding-left: 12px !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+  }
+}
+
+@media (max-width: 600px) {
+  .sig-hero-search-form {
+    flex-direction: column;
+    align-items: stretch !important;
+    padding: 8px !important;
+  }
+  .sig-hero-submit {
+    width: 100%;
+  }
+  .sig-feature-strip {
+    grid-template-columns: 1fr !important;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

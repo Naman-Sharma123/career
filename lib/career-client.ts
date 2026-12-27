@@ -320,3 +320,58 @@ export async function deleteApplication(id: string, isAuthenticated: boolean): P
   );
   return true;
 }
+
+// ---------- Track Quick Apply & External Careers Site Clicks to DB ----------
+export interface TrackApplyPayload {
+  jobId: string;
+  jobTitle?: string;
+  company?: string;
+  location?: string;
+  salary?: string;
+  workMode?: string;
+  sourceUrl?: string;
+  applyUrl?: string;
+  atsProvider?: string;
+  resumeId?: string;
+  resumeTitle?: string;
+  coverNote?: string;
+  matchScore?: number;
+  applyType: 'quick_apply' | 'external_site' | 'tailored';
+  applicantName?: string;
+  applicantEmail?: string;
+  applicantPhone?: string;
+  linkedinUrl?: string;
+  portfolioUrl?: string;
+  sourcePage?: string;
+}
+
+export async function trackJobApplyClick(
+  payload: TrackApplyPayload
+): Promise<{ ok: boolean; isRegistered?: boolean; error?: string; application?: JobApplication | null }> {
+  try {
+    const res = await fetch('/api/jobs/track-apply', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'include',
+      body: JSON.stringify(payload),
+    });
+    const json = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      return { ok: false, error: json?.error || 'Request failed' };
+    }
+    if (json?.application) {
+      const existing = safeReadLS<JobApplication[]>(LS_APPS_KEY, []).filter(
+        (a) => a.jobId !== json.application.jobId
+      );
+      existing.unshift(json.application);
+      safeWriteLS(LS_APPS_KEY, existing);
+    }
+    return {
+      ok: true,
+      isRegistered: Boolean(json?.isRegistered),
+      application: json?.application || null,
+    };
+  } catch (err: any) {
+    return { ok: false, error: err?.message || 'Network error' };
+  }
+}

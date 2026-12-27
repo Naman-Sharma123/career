@@ -2,6 +2,7 @@
 
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import Link from 'next/link';
 import {
   ArrowUpRight,
   ChevronLeft,
@@ -10,9 +11,18 @@ import {
   Briefcase,
   Bookmark,
   Sparkles,
+  X,
+  Clock,
+  ExternalLink,
+  Zap,
 } from 'lucide-react';
 import type { JobListing } from '@/data/listingsData';
 import type { Opportunity } from '@/lib/types';
+import { fetchLiveJobById } from '@/lib/api';
+import { loadResumes, trackJobApplyClick } from '@/lib/career-client';
+import type { StoredResume } from '@/lib/career-types';
+import { useAuth } from '@/components/authentations';
+import QuickApplyModal, { type QuickApplyJob } from '@/components/portal/QuickApplyModal';
 
 interface CardTheme {
   bg: string;
@@ -85,8 +95,42 @@ interface CarouselJob {
   category: string;
   skills: string[];
   postedDate: string;
+  description: string;
+  experience: string;
+  sourceUrl?: string;
+  resolvedUrl?: string;
   isLive: boolean;
   rawOpp?: Opportunity;
+}
+
+function formatDescription(text: string) {
+  return (text || '')
+    .split('\n')
+    .map((l) => l.trim())
+    .filter(Boolean)
+    .slice(0, 18)
+    .map((line, i) => {
+      if (line.startsWith('## ')) {
+        return (
+          <h4 key={i} style={{ fontSize: '0.96rem', fontWeight: 700, color: '#151714', marginTop: '14px', marginBottom: '4px' }}>
+            {line.replace(/^##\s+/, '')}
+          </h4>
+        );
+      }
+      if (/^[•\-*]\s+/.test(line)) {
+        return (
+          <div key={i} style={{ fontSize: '0.88rem', color: '#343A35', lineHeight: 1.55, paddingLeft: '14px', position: 'relative', marginBottom: '4px' }}>
+            <span style={{ position: 'absolute', left: 0, color: '#65A30D', fontWeight: 700 }}>•</span>
+            {line.replace(/^[•\-*]\s+/, '')}
+          </div>
+        );
+      }
+      return (
+        <p key={i} style={{ fontSize: '0.89rem', color: '#343A35', lineHeight: 1.6, marginBottom: '8px' }}>
+          {line}
+        </p>
+      );
+    });
 }
 
 export default function CurvedJobsCarousel({
@@ -107,6 +151,7 @@ export default function CurvedJobsCarousel({
   onFallbackSelect: (opp: Opportunity) => void;
 }) {
   const router = useRouter();
+  const { user } = useAuth();
   const stageRef = useRef<HTMLDivElement>(null);
   const cardRefs = useRef<(HTMLDivElement | null)[]>([]);
   const offsetRef = useRef(0);
@@ -119,10 +164,27 @@ export default function CurvedJobsCarousel({
   const lastPointerXRef = useRef(0);
   const lastPointerTimeRef = useRef(0);
   const [hovered, setHovered] = useState(false);
+  const [activeJob, setActiveJob] = useState<CarouselJob | null>(null);
+  const [quickApplyJob, setQuickApplyJob] = useState<QuickApplyJob | null>(null);
+  const [resumes, setResumes] = useState<StoredResume[]>([]);
+
+  useEffect(() => {
+    loadResumes(Boolean(user)).then(({ resumes: list }) => setResumes(list)).catch(() => {});
+  }, [user]);
 
   const baseItems: CarouselJob[] = useMemo(() => {
     if (liveJobs.length > 0) {
-      return liveJobs.slice(0, 12).map((j) => ({
+      // Deduplicate identical company + title so every visible card is fresh & distinct
+      const seen = new Set<string>();
+      const unique: JobListing[] = [];
+      for (const j of liveJobs) {
+        const key = `${j.company.toLowerCase()}|${j.title.toLowerCase()}`;
+        if (seen.has(key)) continue;
+        seen.add(key);
+        unique.push(j);
+        if (unique.length >= 12) break;
+      }
+      return unique.map((j) => ({
         id: j.id,
         title: j.title,
         company: j.company,
@@ -131,8 +193,12 @@ export default function CurvedJobsCarousel({
         workMode: j.workMode,
         salary: j.salary,
         category: j.category,
-        skills: (j.skills || []).slice(0, 3),
+        skills: (j.skills || []).slice(0, 5),
         postedDate: j.postedDate,
+        description: j.description,
+        experience: j.experience,
+        sourceUrl: j.sourceUrl,
+        resolvedUrl: j.resolvedUrl,
         isLive: true,
       }));
     }
@@ -145,21 +211,29 @@ export default function CurvedJobsCarousel({
       workMode: o.mode,
       salary: o.payUnit === 'prize' ? `₹${(o.pay / 100000).toFixed(1)}L Prize` : `₹${o.pay.toLocaleString('en-IN')}/mo`,
       category: o.kind,
-      skills: [...o.skills].slice(0, 3),
+      skills: [...o.skills].slice(0, 5),
       postedDate: o.posted,
+      description: `${o.org} is hiring for ${o.title} in ${o.city} (${o.mode}).`,
+      experience: o.exp,
       isLive: false,
       rawOpp: o,
     }));
   }, [liveJobs, fallbackOpps]);
 
-  // Duplicate twice so wrapping across the infinite cylinder is seamless
   const items = useMemo(() => {
     if (baseItems.length === 0) return [];
-    const minCount = 10;
     let pool = [...baseItems];
-    while (pool.length < minCount) pool = [...pool, ...baseItems];
+    while (pool.length < 10) pool = [...pool, ...baseItems];
     return [...pool];
   }, [baseItems]);
+
+  // Prefetch the /jobs/[id] route bundle in the background once jobs load
+  useEffect(() => {
+    const first = baseItems.find((i) => i.isLive);
+    if (first) {
+      router.prefetch(`/jobs/${encodeURIComponent(first.id)}`);
+    }
+  }, [baseItems, router]);
 
   const CARD_WIDTH = 248;
   const GAP = 24;
@@ -176,20 +250,18 @@ export default function CurvedJobsCarousel({
       const dt = Math.min((now - lastTime) / 1000, 0.05);
       lastTime = now;
 
-      if (!isDraggingRef.current) {
+      if (!isDraggingRef.current && !activeJob) {
         if (Math.abs(velocityRef.current) > 4) {
           offsetRef.current += velocityRef.current * dt;
           velocityRef.current *= Math.pow(0.08, dt);
         } else {
           velocityRef.current = 0;
           if (!isPausedRef.current) {
-            // Smooth ambient autoscroll speed (px/sec)
             offsetRef.current += 42 * dt;
           }
         }
       }
 
-      // Wrap offset modulo totalWidth
       if (totalWidth > 0) {
         offsetRef.current = ((offsetRef.current % totalWidth) + totalWidth) % totalWidth;
       }
@@ -202,16 +274,12 @@ export default function CurvedJobsCarousel({
         if (!el) continue;
 
         let relX = i * STEP - offsetRef.current;
-        // Shortest wrapped distance around center
         if (relX > totalWidth / 2) relX -= totalWidth;
         if (relX < -totalWidth / 2) relX += totalWidth;
 
-        // Normalized position: -1 (left edge) .. 0 (center) .. +1 (right edge)
         const norm = Math.max(-1.45, Math.min(1.45, relX / halfSpan));
         const absNorm = Math.abs(norm);
 
-        // Concave cinema-wall curve matching reference screenshot:
-        // Outer cards rotate inward & rise slightly taller; center sits straight and slightly recessed
         const rotateY = -norm * 26;
         const scale = 0.88 + Math.min(absNorm, 1.2) * 0.16;
         const translateZ = Math.pow(Math.min(absNorm, 1.25), 1.65) * 125;
@@ -228,10 +296,18 @@ export default function CurvedJobsCarousel({
 
     rafId = requestAnimationFrame(animate);
     return () => cancelAnimationFrame(rafId);
-  }, [items.length, STEP, totalWidth]);
+  }, [items.length, STEP, totalWidth, activeJob]);
+
+  useEffect(() => {
+    if (!activeJob) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setActiveJob(null);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [activeJob]);
 
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
-    // Allow clicking bookmark button directly without starting drag
     if ((e.target as HTMLElement).closest('button[data-card-action="save"]')) return;
     isDraggingRef.current = true;
     dragStartXRef.current = e.clientX;
@@ -274,13 +350,29 @@ export default function CurvedJobsCarousel({
   };
 
   const handleCardClick = (item: CarouselJob) => {
-    // Ignore click if user dragged the carousel
     if (dragMovedRef.current > 8) return;
-    if (item.isLive) {
-      router.push(`/jobs/${encodeURIComponent(item.id)}`);
-    } else if (item.rawOpp) {
+    if (!item.isLive && item.rawOpp) {
       onFallbackSelect(item.rawOpp);
+      return;
     }
+    // INSTANT 0ms OPEN: Details are already fetched in memory from the carousel payload!
+    setActiveJob(item);
+    // Silently refresh full untruncated description in the background if needed
+    fetchLiveJobById(item.id).then((fresh) => {
+      if (fresh) {
+        setActiveJob((prev) =>
+          prev && prev.id === fresh.id
+            ? {
+                ...prev,
+                description: fresh.description,
+                skills: fresh.skills.slice(0, 8),
+                resolvedUrl: fresh.resolvedUrl || prev.resolvedUrl,
+                sourceUrl: fresh.sourceUrl || prev.sourceUrl,
+              }
+            : prev
+        );
+      }
+    });
   };
 
   return (
@@ -294,7 +386,7 @@ export default function CurvedJobsCarousel({
         position: 'relative',
       }}
     >
-      {/* Centered Editorial Heading + Hand-drawn Doodle Accent (Reference Screenshot) */}
+      {/* Centered Editorial Heading */}
       <div
         style={{
           maxWidth: '760px',
@@ -328,10 +420,9 @@ export default function CurvedJobsCarousel({
             margin: '12px auto 0',
           }}
         >
-          Hand-picked live roles streaming straight from our database. Drag to slide, hover to pause, or tap any card to inspect and apply.
+          Hand-picked live roles streaming straight from our database. Drag to slide, hover to pause, or tap any card for instant details.
         </p>
 
-        {/* Subtle right-side hand-drawn doodle note */}
         <div
           className="sig-hide-mobile"
           aria-hidden="true"
@@ -358,19 +449,8 @@ export default function CurvedJobsCarousel({
             Updated live!
           </span>
           <svg width="56" height="44" viewBox="0 0 56 44" fill="none">
-            <path
-              d="M6 6 C 28 8, 42 20, 40 38"
-              stroke="#3F443D"
-              strokeWidth="1.6"
-              strokeLinecap="round"
-            />
-            <path
-              d="M34 33 L 40 39 L 47 33"
-              stroke="#3F443D"
-              strokeWidth="1.6"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
+            <path d="M6 6 C 28 8, 42 20, 40 38" stroke="#3F443D" strokeWidth="1.6" strokeLinecap="round" />
+            <path d="M34 33 L 40 39 L 47 33" stroke="#3F443D" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
         </div>
       </div>
@@ -394,7 +474,6 @@ export default function CurvedJobsCarousel({
           marginBottom: '34px',
         }}
       >
-        {/* Left / Right Slide Controls */}
         <button
           type="button"
           onClick={() => nudge(-1)}
@@ -402,7 +481,7 @@ export default function CurvedJobsCarousel({
           className="sig-hide-mobile"
           style={{
             position: 'absolute',
-            left: '22px',
+            left: '14px',
             top: '50%',
             transform: 'translateY(-50%)',
             zIndex: 60,
@@ -410,16 +489,16 @@ export default function CurvedJobsCarousel({
             height: '44px',
             borderRadius: '50%',
             border: '1px solid rgba(21,23,20,0.12)',
-            background: 'rgba(255,255,255,0.9)',
+            background: 'rgba(255,255,255,0.92)',
             backdropFilter: 'blur(8px)',
             color: '#151714',
             display: 'inline-flex',
             alignItems: 'center',
             justifyContent: 'center',
             cursor: 'pointer',
-            boxShadow: '0 8px 24px rgba(0,0,0,0.12)',
+            boxShadow: '0 8px 24px rgba(0,0,0,0.14)',
             opacity: hovered ? 1 : 0.72,
-            transition: 'opacity 0.18s ease, transform 0.15s ease',
+            transition: 'opacity 0.18s ease',
           }}
         >
           <ChevronLeft size={20} />
@@ -432,7 +511,7 @@ export default function CurvedJobsCarousel({
           className="sig-hide-mobile"
           style={{
             position: 'absolute',
-            right: '22px',
+            right: '14px',
             top: '50%',
             transform: 'translateY(-50%)',
             zIndex: 60,
@@ -440,43 +519,25 @@ export default function CurvedJobsCarousel({
             height: '44px',
             borderRadius: '50%',
             border: '1px solid rgba(21,23,20,0.12)',
-            background: 'rgba(255,255,255,0.9)',
+            background: 'rgba(255,255,255,0.92)',
             backdropFilter: 'blur(8px)',
             color: '#151714',
             display: 'inline-flex',
             alignItems: 'center',
             justifyContent: 'center',
             cursor: 'pointer',
-            boxShadow: '0 8px 24px rgba(0,0,0,0.12)',
+            boxShadow: '0 8px 24px rgba(0,0,0,0.14)',
             opacity: hovered ? 1 : 0.72,
-            transition: 'opacity 0.18s ease, transform 0.15s ease',
+            transition: 'opacity 0.18s ease',
           }}
         >
           <ChevronRight size={20} />
         </button>
 
-        {/* Perspective Track */}
         {isLoading && liveJobs.length === 0 ? (
-          <div
-            style={{
-              display: 'flex',
-              justifyContent: 'center',
-              gap: '22px',
-              padding: '32px 24px',
-              overflow: 'hidden',
-            }}
-          >
+          <div style={{ display: 'flex', justifyContent: 'center', gap: '22px', padding: '32px 24px', overflow: 'hidden' }}>
             {Array.from({ length: 5 }).map((_, i) => (
-              <div
-                key={i}
-                className="sig-skeleton"
-                style={{
-                  width: `${CARD_WIDTH}px`,
-                  height: '332px',
-                  borderRadius: '22px',
-                  flexShrink: 0,
-                }}
-              />
+              <div key={i} className="sig-skeleton" style={{ width: `${CARD_WIDTH}px`, height: '332px', borderRadius: '22px', flexShrink: 0 }} />
             ))}
           </div>
         ) : (
@@ -512,7 +573,10 @@ export default function CurvedJobsCarousel({
                     cardRefs.current[idx] = el;
                   }}
                   onClick={() => handleCardClick(item)}
-                  role="link"
+                  onMouseEnter={() => {
+                    if (item.isLive) router.prefetch(`/jobs/${encodeURIComponent(item.id)}`);
+                  }}
+                  role="button"
                   tabIndex={0}
                   onKeyDown={(e) => {
                     if (e.key === 'Enter' || e.key === ' ') {
@@ -539,7 +603,6 @@ export default function CurvedJobsCarousel({
                     overflow: 'hidden',
                   }}
                 >
-                  {/* Ambient radial glow inside card */}
                   <div
                     aria-hidden="true"
                     style={{
@@ -556,7 +619,6 @@ export default function CurvedJobsCarousel({
                     }}
                   />
 
-                  {/* Top: Company avatar + Badge + Bookmark */}
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', position: 'relative', zIndex: 1 }}>
                     <div
                       style={{
@@ -570,7 +632,6 @@ export default function CurvedJobsCarousel({
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'center',
-                        boxShadow: '0 6px 18px rgba(0,0,0,0.22)',
                       }}
                     >
                       {item.initials}
@@ -618,22 +679,10 @@ export default function CurvedJobsCarousel({
                     </div>
                   </div>
 
-                  {/* Middle: Company, Title, Location, Skills */}
                   <div style={{ position: 'relative', zIndex: 1, marginTop: 'auto', marginBottom: 'auto', paddingTop: '14px' }}>
-                    <div
-                      style={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: '5px',
-                        fontSize: '0.78rem',
-                        color: theme.muted,
-                        fontWeight: 600,
-                      }}
-                    >
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '5px', fontSize: '0.78rem', color: theme.muted, fontWeight: 600 }}>
                       <Briefcase size={12} />
-                      <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                        {item.company}
-                      </span>
+                      <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{item.company}</span>
                     </div>
 
                     <h3
@@ -653,25 +702,14 @@ export default function CurvedJobsCarousel({
                       {item.title}
                     </h3>
 
-                    <div
-                      style={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: '4px',
-                        fontSize: '0.75rem',
-                        color: theme.muted,
-                        marginTop: '8px',
-                      }}
-                    >
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '4px', fontSize: '0.75rem', color: theme.muted, marginTop: '8px' }}>
                       <MapPin size={12} style={{ flexShrink: 0 }} />
-                      <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                        {item.location}
-                      </span>
+                      <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{item.location}</span>
                     </div>
 
                     {item.skills.length > 0 && (
                       <div style={{ display: 'flex', flexWrap: 'wrap', gap: '4px', marginTop: '10px' }}>
-                        {item.skills.map((s) => (
+                        {item.skills.slice(0, 3).map((s) => (
                           <span
                             key={s}
                             style={{
@@ -690,42 +728,11 @@ export default function CurvedJobsCarousel({
                     )}
                   </div>
 
-                  {/* Bottom: Salary + View Inner Page CTA */}
-                  <div
-                    style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'space-between',
-                      paddingTop: '12px',
-                      borderTop: '1px solid rgba(255,255,255,0.12)',
-                      position: 'relative',
-                      zIndex: 1,
-                      gap: '8px',
-                    }}
-                  >
-                    <span
-                      style={{
-                        fontSize: '0.8rem',
-                        fontWeight: 700,
-                        color: theme.accent,
-                        overflow: 'hidden',
-                        textOverflow: 'ellipsis',
-                        whiteSpace: 'nowrap',
-                      }}
-                    >
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', paddingTop: '12px', borderTop: '1px solid rgba(255,255,255,0.12)', position: 'relative', zIndex: 1, gap: '8px' }}>
+                    <span style={{ fontSize: '0.8rem', fontWeight: 700, color: theme.accent, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                       {item.salary}
                     </span>
-                    <span
-                      style={{
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        gap: '3px',
-                        fontSize: '0.74rem',
-                        fontWeight: 700,
-                        color: theme.text,
-                        flexShrink: 0,
-                      }}
-                    >
+                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: '3px', fontSize: '0.74rem', fontWeight: 700, color: theme.text, flexShrink: 0 }}>
                       View <ArrowUpRight size={13} />
                     </span>
                   </div>
@@ -736,54 +743,15 @@ export default function CurvedJobsCarousel({
         )}
       </div>
 
-      {/* Centered Bottom CTA Pill with "It's free" Hand-Drawn Doodle (Reference Screenshot) */}
-      <div
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          gap: '14px',
-          padding: '0 24px',
-          position: 'relative',
-        }}
-      >
-        <div
-          className="sig-hide-mobile"
-          aria-hidden="true"
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: '6px',
-            color: '#3F443D',
-            marginRight: '-4px',
-            marginTop: '12px',
-          }}
-        >
-          <span
-            className="sig-editorial"
-            style={{
-              fontSize: '0.95rem',
-              fontStyle: 'italic',
-              transform: 'rotate(-14deg)',
-              whiteSpace: 'nowrap',
-            }}
-          >
+      {/* Bottom CTA */}
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '14px', padding: '0 24px', flexWrap: 'wrap' }}>
+        <div className="sig-hide-mobile" aria-hidden="true" style={{ display: 'flex', alignItems: 'center', gap: '6px', color: '#3F443D', marginRight: '-4px', marginTop: '12px' }}>
+          <span className="sig-editorial" style={{ fontSize: '0.95rem', fontStyle: 'italic', transform: 'rotate(-14deg)', whiteSpace: 'nowrap' }}>
             It&apos;s free
           </span>
           <svg width="34" height="22" viewBox="0 0 34 22" fill="none">
-            <path
-              d="M2 16 C 12 20, 22 14, 30 6"
-              stroke="#3F443D"
-              strokeWidth="1.5"
-              strokeLinecap="round"
-            />
-            <path
-              d="M23 5 L 31 6 L 29 13"
-              stroke="#3F443D"
-              strokeWidth="1.5"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
+            <path d="M2 16 C 12 20, 22 14, 30 6" stroke="#3F443D" strokeWidth="1.5" strokeLinecap="round" />
+            <path d="M23 5 L 31 6 L 29 13" stroke="#3F443D" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
         </div>
 
@@ -803,7 +771,6 @@ export default function CurvedJobsCarousel({
             alignItems: 'center',
             gap: '8px',
             boxShadow: '0 10px 26px rgba(180, 215, 40, 0.35)',
-            transition: 'transform 0.14s ease, background-color 0.15s ease',
           }}
         >
           <Sparkles size={15} />
@@ -814,18 +781,223 @@ export default function CurvedJobsCarousel({
           type="button"
           onClick={() => router.push('/discover')}
           className="sig-btn-secondary"
-          style={{
-            padding: '12px 20px',
-            borderRadius: '999px',
-            fontSize: '0.86rem',
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: '5px',
-          }}
+          style={{ padding: '12px 20px', borderRadius: '999px', fontSize: '0.86rem', display: 'inline-flex', alignItems: 'center', gap: '5px' }}
         >
           Try Swipe <ArrowUpRight size={14} />
         </button>
       </div>
+
+      {/* INSTANT 0ms PRE-FETCHED JOB DETAIL MODAL — No Route Change / No Wait! */}
+      {activeJob && (
+        <div
+          onClick={() => setActiveJob(null)}
+          style={{
+            position: 'fixed',
+            inset: 0,
+            zIndex: 1600,
+            backgroundColor: 'rgba(11, 13, 14, 0.62)',
+            backdropFilter: 'blur(6px)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            padding: '18px',
+          }}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            style={{
+              width: '100%',
+              maxWidth: '680px',
+              maxHeight: '88vh',
+              backgroundColor: '#FFFFFF',
+              color: '#151714',
+              borderRadius: '24px',
+              border: '1px solid #DFD9CC',
+              boxShadow: '0 28px 72px rgba(0, 0, 0, 0.34)',
+              display: 'flex',
+              flexDirection: 'column',
+              overflow: 'hidden',
+            }}
+          >
+            {/* Header */}
+            <div style={{ padding: '22px 24px 16px', borderBottom: '1px solid #ECEAE3', flexShrink: 0 }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '12px' }}>
+                <div style={{ minWidth: 0 }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap', marginBottom: '6px' }}>
+                    <span className="sig-mono" style={{ fontSize: '0.7rem', fontWeight: 700, padding: '3px 9px', borderRadius: '999px', backgroundColor: '#E2FC55', color: '#151714' }}>
+                      {activeJob.workMode}
+                    </span>
+                    <span style={{ fontSize: '0.76rem', color: '#61665F' }}>{activeJob.postedDate}</span>
+                  </div>
+                  <h3 style={{ fontSize: '1.38rem', fontWeight: 800, lineHeight: 1.2, letterSpacing: '-0.02em' }}>
+                    {activeJob.title}
+                  </h3>
+                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: '12px', fontSize: '0.86rem', color: '#4B504A', marginTop: '6px' }}>
+                    <strong style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+                      <Briefcase size={14} /> {activeJob.company}
+                    </strong>
+                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+                      <MapPin size={14} /> {activeJob.location}
+                    </span>
+                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+                      <Clock size={14} /> {activeJob.experience}
+                    </span>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setActiveJob(null)}
+                  aria-label="Close job details"
+                  style={{
+                    width: '36px',
+                    height: '36px',
+                    borderRadius: '50%',
+                    border: '1px solid #DFD9CC',
+                    backgroundColor: '#F7F5EF',
+                    color: '#151714',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    cursor: 'pointer',
+                    flexShrink: 0,
+                  }}
+                >
+                  <X size={17} />
+                </button>
+              </div>
+
+              <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '8px', marginTop: '14px' }}>
+                <button
+                  type="button"
+                  onClick={() =>
+                    setQuickApplyJob({
+                      id: activeJob.id,
+                      title: activeJob.title,
+                      company: activeJob.company,
+                      location: activeJob.location,
+                      salary: activeJob.salary,
+                      workMode: activeJob.workMode,
+                      sourceUrl: activeJob.sourceUrl,
+                      resolvedUrl: activeJob.resolvedUrl,
+                      description: activeJob.description,
+                    })
+                  }
+                  style={{
+                    padding: '10px 18px',
+                    borderRadius: '999px',
+                    border: 'none',
+                    backgroundColor: '#151714',
+                    color: '#E2FC55',
+                    fontSize: '0.84rem',
+                    fontWeight: 700,
+                    cursor: 'pointer',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '6px',
+                  }}
+                >
+                  <Zap size={14} fill="#E2FC55" /> Quick Apply
+                </button>
+                <a
+                  href={activeJob.resolvedUrl || activeJob.sourceUrl || `/api/jobs/${encodeURIComponent(activeJob.id)}/apply`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() => {
+                    trackJobApplyClick({
+                      jobId: activeJob.id,
+                      jobTitle: activeJob.title,
+                      company: activeJob.company,
+                      location: activeJob.location,
+                      salary: activeJob.salary,
+                      workMode: activeJob.workMode,
+                      sourceUrl: activeJob.sourceUrl,
+                      applyUrl: activeJob.resolvedUrl || activeJob.sourceUrl || `/api/jobs/${encodeURIComponent(activeJob.id)}/apply`,
+                      applyType: 'external_site',
+                      sourcePage: 'homepage-carousel',
+                    }).catch(() => {});
+                  }}
+                  style={{
+                    padding: '10px 15px',
+                    borderRadius: '999px',
+                    border: '1px solid #DCD7CA',
+                    backgroundColor: '#FFFFFF',
+                    color: '#151714',
+                    fontSize: '0.82rem',
+                    fontWeight: 600,
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '5px',
+                  }}
+                >
+                  Apply on Site <ExternalLink size={13} />
+                </a>
+                <Link
+                  href={`/resume?targetTitle=${encodeURIComponent(activeJob.title)}&company=${encodeURIComponent(activeJob.company)}&jd=${encodeURIComponent(activeJob.description.slice(0, 1200))}`}
+                  style={{
+                    padding: '10px 16px',
+                    borderRadius: '999px',
+                    border: '1px solid #D5E89B',
+                    backgroundColor: '#F3FDE0',
+                    color: '#2F480E',
+                    fontSize: '0.82rem',
+                    fontWeight: 700,
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '5px',
+                  }}
+                >
+                  <Sparkles size={13} /> Tailor Resume
+                </Link>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const id = activeJob.id;
+                    setActiveJob(null);
+                    router.push(`/jobs/${encodeURIComponent(id)}`);
+                  }}
+                  style={{
+                    padding: '10px 14px',
+                    borderRadius: '999px',
+                    border: '1px solid #DCD7CA',
+                    backgroundColor: '#FFFFFF',
+                    color: '#151714',
+                    fontSize: '0.82rem',
+                    fontWeight: 600,
+                    cursor: 'pointer',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '4px',
+                  }}
+                >
+                  Full Page <ArrowUpRight size={13} />
+                </button>
+              </div>
+            </div>
+
+            {/* Instant Pre-Fetched Body */}
+            <div style={{ flex: 1, overflowY: 'auto', padding: '18px 24px 28px' }}>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', alignItems: 'center', marginBottom: '14px' }}>
+                <span style={{ padding: '4px 10px', borderRadius: '8px', backgroundColor: '#ECFDF3', color: '#166534', fontSize: '0.8rem', fontWeight: 700 }}>
+                  {activeJob.salary}
+                </span>
+                {activeJob.skills.map((s) => (
+                  <span key={s} style={{ padding: '4px 10px', borderRadius: '999px', backgroundColor: '#F4F1EA', border: '1px solid #E2DDD2', fontSize: '0.75rem', fontWeight: 600, color: '#343A35' }}>
+                    {s}
+                  </span>
+                ))}
+              </div>
+              {formatDescription(activeJob.description)}
+            </div>
+          </div>
+        </div>
+      )}
+      <QuickApplyModal
+        job={quickApplyJob}
+        resumes={resumes}
+        isAuthenticated={Boolean(user)}
+        sourcePage="homepage-carousel"
+        onClose={() => setQuickApplyJob(null)}
+      />
     </section>
   );
 }

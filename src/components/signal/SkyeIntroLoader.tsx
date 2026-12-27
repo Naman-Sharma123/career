@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import SignalLogo from './SignalLogo';
+import { prefetchJobs } from '@/lib/api';
 
 interface SkyeIntroLoaderProps {
   onComplete: () => void;
@@ -24,6 +25,10 @@ export default function SkyeIntroLoader({ onComplete }: SkyeIntroLoaderProps) {
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
+
+    // Kick off jobs prefetch immediately while the intro animation plays
+    // so /jobs and job detail cards open instantly once the loader finishes.
+    prefetchJobs(80);
 
     const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (prefersReduced) {

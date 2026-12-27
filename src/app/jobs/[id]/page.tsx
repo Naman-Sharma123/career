@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useEffect, useLayoutEffect, useState, useCallback } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import {
@@ -14,11 +14,15 @@ import {
   CheckCircle2,
   X,
   ArrowUpRight,
+  Zap,
 } from 'lucide-react';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
+import QuickApplyModal, { type QuickApplyJob } from '@/components/portal/QuickApplyModal';
 import type { JobListing } from '@/data/listingsData';
-import { fetchLiveJobById, fetchLiveJobs, resolveJobApplyUrl } from '@/lib/api';
+import { fetchLiveJobById, fetchLiveJobs, getCachedJobById, getCachedJobs, resolveJobApplyUrl } from '@/lib/api';
+import { loadResumes, trackJobApplyClick } from '@/lib/career-client';
+import type { StoredResume } from '@/lib/career-types';
 import { useAuth } from '@/components/authentations';
 
 type RedirectStep = 'confirm' | 'redirecting' | 'success';
@@ -230,20 +234,43 @@ export default function JobDetailPage() {
   const [similarJobs, setSimilarJobs] = useState<JobListing[]>([]);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [showRedirectModal, setShowRedirectModal] = useState(false);
+  const [quickApplyJob, setQuickApplyJob] = useState<QuickApplyJob | null>(null);
+  const [resumes, setResumes] = useState<StoredResume[]>([]);
   const [copied, setCopied] = useState(false);
+
+  useEffect(() => {
+    loadResumes(Boolean(user)).then(({ resumes: list }) => setResumes(list)).catch(() => {});
+  }, [user]);
+
+  // Paint cached details synchronously BEFORE first frame (zero skeleton flash!)
+  useLayoutEffect(() => {
+    if (!id) return;
+    const cachedJob = getCachedJobById(id);
+    if (cachedJob) {
+      setJob(cachedJob);
+      setIsLoading(false);
+    }
+    const cachedList = getCachedJobs({ limit: 5 });
+    if (cachedList?.jobs?.length) {
+      setSimilarJobs(cachedList.jobs.filter((j) => j.id !== id).slice(0, 3));
+    }
+  }, [id]);
 
   useEffect(() => {
     let mounted = true;
     (async () => {
       if (!id) return;
-      setIsLoading(true);
+
+      const cachedJob = getCachedJobById(id);
+      if (!cachedJob) setIsLoading(true);
+
       try {
         const [live, listRes] = await Promise.all([
           fetchLiveJobById(id),
           fetchLiveJobs({ limit: 5 }).catch(() => ({ jobs: [] as JobListing[] })),
         ]);
         if (mounted) {
-          setJob(live);
+          if (live) setJob(live);
           setSimilarJobs((listRes.jobs || []).filter((j) => j.id !== id).slice(0, 3));
         }
       } catch (err) {
@@ -548,19 +575,69 @@ export default function JobDetailPage() {
 
             <button
               type="button"
-              onClick={() => setShowRedirectModal(true)}
-              className="sig-btn-primary"
+              onClick={() =>
+                setQuickApplyJob({
+                  id: job.id,
+                  title: job.title,
+                  company: job.company,
+                  location: job.location,
+                  salary: job.salary,
+                  workMode: job.workMode,
+                  sourceUrl: job.sourceUrl,
+                  resolvedUrl: job.resolvedUrl,
+                  atsProvider: job.atsProvider,
+                  description: job.description,
+                })
+              }
               style={{
                 width: '100%',
                 padding: '13px 16px',
                 fontSize: '0.96rem',
+                fontWeight: 700,
+                borderRadius: '10px',
+                border: 'none',
+                backgroundColor: '#151714',
+                color: '#E2FC55',
+                cursor: 'pointer',
                 display: 'inline-flex',
                 alignItems: 'center',
                 justifyContent: 'center',
                 gap: '8px',
               }}
             >
-              Apply now <ExternalLink size={16} />
+              <Zap size={16} fill="#E2FC55" /> Quick Apply
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                trackJobApplyClick({
+                  jobId: job.id,
+                  jobTitle: job.title,
+                  company: job.company,
+                  location: job.location,
+                  salary: job.salary,
+                  workMode: job.workMode,
+                  sourceUrl: job.sourceUrl,
+                  applyUrl: job.resolvedUrl || job.sourceUrl || `/api/jobs/${encodeURIComponent(job.id)}/apply`,
+                  atsProvider: job.atsProvider || 'Direct',
+                  applyType: 'external_site',
+                  sourcePage: `/jobs/${job.id}`,
+                }).catch(() => {});
+                setShowRedirectModal(true);
+              }}
+              className="sig-btn-secondary"
+              style={{
+                width: '100%',
+                padding: '11px 16px',
+                fontSize: '0.9rem',
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: '8px',
+              }}
+            >
+              Apply on Site <ExternalLink size={15} />
             </button>
 
             <div style={{ display: 'flex', gap: '8px' }}>
@@ -624,6 +701,13 @@ export default function JobDetailPage() {
       <Footer />
 
       {showRedirectModal && <RedirectModal job={job} onClose={() => setShowRedirectModal(false)} />}
+      <QuickApplyModal
+        job={quickApplyJob}
+        resumes={resumes}
+        isAuthenticated={Boolean(user)}
+        sourcePage={`/jobs/${job.id}`}
+        onClose={() => setQuickApplyJob(null)}
+      />
     </div>
   );
 }

@@ -7,12 +7,44 @@ const REMOTE_API_URL = (
   'https://skye-careers.onrender.com'
 ).replace(/\/$/, '');
 
+const detailCache = new Map<string, { data: any; ts: number }>();
+const DETAIL_TTL_MS = 5 * 60 * 1000;
+
 export async function GET(
   _req: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
   const { id } = await params;
 
+  const cached = detailCache.get(id);
+  if (cached && Date.now() - cached.ts < DETAIL_TTL_MS) {
+    return NextResponse.json(cached.data, {
+      status: 200,
+      headers: {
+        'Cache-Control': 'public, s-maxage=180, stale-while-revalidate=600',
+        'X-Cache': 'HIT',
+      },
+    });
+  }
+
+  // 1. FAST PATH: Direct Neon PostgreSQL lookup (instant single PK query)
+  try {
+    const neonData = await queryJobByIdFromNeon(id);
+    if (neonData) {
+      detailCache.set(id, { data: neonData, ts: Date.now() });
+      return NextResponse.json(neonData, {
+        status: 200,
+        headers: {
+          'Cache-Control': 'public, s-maxage=180, stale-while-revalidate=600',
+          'X-Data-Source': 'neon-direct',
+        },
+      });
+    }
+  } catch (err: any) {
+    console.error('[Neon Job Detail] Error:', err?.message || err);
+  }
+
+  // 2. Fallback: remote Express API
   try {
     const targetUrl = `${REMOTE_API_URL}/api/jobs/${encodeURIComponent(id)}`;
     const controller = new AbortController();
@@ -30,20 +62,18 @@ export async function GET(
     if (res.ok) {
       const data = await res.json();
       if (data && data.success && data.data) {
-        return NextResponse.json(data, { status: 200 });
+        detailCache.set(id, { data, ts: Date.now() });
+        return NextResponse.json(data, {
+          status: 200,
+          headers: {
+            'Cache-Control': 'public, s-maxage=180, stale-while-revalidate=600',
+            'X-Data-Source': 'remote-api',
+          },
+        });
       }
     }
   } catch {
-    // Fall through to Neon direct lookup
-  }
-
-  try {
-    const neonData = await queryJobByIdFromNeon(id);
-    if (neonData) {
-      return NextResponse.json(neonData, { status: 200 });
-    }
-  } catch (err: any) {
-    console.error('[Neon Job Detail Fallback] Error:', err?.message || err);
+    // Fall through to 404
   }
 
   return NextResponse.json(

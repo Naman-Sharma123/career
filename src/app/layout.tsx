@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import './globals.css';
 import { AuthProvider } from '@/components/authentations';
+import JobsPrefetcher from '@/components/JobsPrefetcher';
 
 export const metadata: Metadata = {
   title: 'Skye Careers • Discover What Moves Your Career Forward',
@@ -17,6 +18,7 @@ export default function RootLayout({
     <html lang="en">
       <body>
         <AuthProvider>
+          <JobsPrefetcher />
           <main>{children}</main>
         </AuthProvider>
       </body>

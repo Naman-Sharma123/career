@@ -22,12 +22,14 @@ import { useAuth } from '@/components/authentations';
 import SignalLogo from '@/components/signal/SignalLogo';
 import MobileNavigation from '@/components/signal/MobileNavigation';
 import AvatarPickerModal from '@/components/portal/AvatarPickerModal';
+import QuickSearchModal from '@/components/QuickSearchModal';
 import {
   AVATAR_EVENT_NAME,
   DEFAULT_AVATAR_URL,
   getStoredAvatarUrl,
   setStoredAvatarUrl,
 } from '@/lib/avatars';
+import { fetchLiveJobs, prefetchJobs } from '@/lib/api';
 
 export interface HeaderProps {
   onOpenJobs?: (category?: string) => void;
@@ -60,10 +62,13 @@ export default function Header({
   const router = useRouter();
   const pathname = usePathname();
 
-  const [searchFocused, setSearchFocused] = useState(false);
-  const [searchQuery, setSearchQuery] = useState('');
+  const [quickSearchOpen, setQuickSearchOpen] = useState(false);
+  const [shortcutLabel, setShortcutLabel] = useState('Ctrl K');
+  const [navSearchQuery, setNavSearchQuery] = useState('');
+  const [navSearchFocused, setNavSearchFocused] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const searchInputRef = useRef<HTMLInputElement>(null);
+  const [scrolledPastHero, setScrolledPastHero] = useState(false);
+  const navSearchInputRef = useRef<HTMLInputElement>(null);
 
   const { user, logout, savedJobIds, openAuthModal } = useAuth();
   const [userMenuOpen, setUserMenuOpen] = useState(false);
@@ -76,6 +81,15 @@ export default function Header({
   const jobsTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
   const isLightHeader = scrolled || pathname !== '/';
+  const showExpandedSearch = pathname !== '/' || scrolledPastHero;
+
+  // Detect macOS vs Windows/Linux for accurate shortcut badge
+  useEffect(() => {
+    if (typeof navigator !== 'undefined') {
+      const isMac = /mac|iphone|ipad|ipod/i.test(navigator.platform || navigator.userAgent || '');
+      setShortcutLabel(isMac ? '⌘ K' : 'Ctrl K');
+    }
+  }, []);
 
   useEffect(() => {
     setAvatarUrl(getStoredAvatarUrl());
@@ -106,6 +120,7 @@ export default function Header({
 
   const handleJobsEnter = () => {
     if (jobsTimeoutRef.current) clearTimeout(jobsTimeoutRef.current);
+    prefetchJobs(80);
     setJobsOpen(true);
   };
 
@@ -123,11 +138,17 @@ export default function Header({
     function handleShortcut(e: KeyboardEvent) {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
-        searchInputRef.current?.focus();
+        if (window.innerWidth >= 768 && (pathname !== '/' || window.scrollY > 360)) {
+          navSearchInputRef.current?.focus();
+        } else {
+          setQuickSearchOpen(true);
+        }
       }
     }
     function handleScroll() {
-      setScrolled(window.scrollY > 20);
+      const y = window.scrollY;
+      setScrolled(y > 20);
+      setScrolledPastHero(y > 360);
     }
     handleScroll();
     window.addEventListener('scroll', handleScroll, { passive: true });
@@ -139,14 +160,17 @@ export default function Header({
       window.removeEventListener('keydown', handleShortcut);
       if (jobsTimeoutRef.current) clearTimeout(jobsTimeoutRef.current);
     };
-  }, []);
+  }, [pathname]);
 
-  const handleSearchSubmit = (e: React.FormEvent) => {
+  const handleNavSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (onOpenSearch) onOpenSearch(searchQuery);
-    if (searchQuery.trim()) {
-      router.push(`/jobs?q=${encodeURIComponent(searchQuery.trim())}`);
+    const q = navSearchQuery.trim();
+    if (onOpenSearch) onOpenSearch(q);
+    if (q) {
+      fetchLiveJobs({ search: q, limit: 80, page: 1 }).catch(() => {});
+      router.push(`/jobs?q=${encodeURIComponent(q)}`);
     } else {
+      prefetchJobs(80);
       router.push('/jobs');
     }
   };
@@ -405,19 +429,25 @@ export default function Header({
             </div>
           </div>
 
-          {/* Center: Bigger, Spacious Search Bar */}
+          {/* Center: Auto-Expanding Search Bar (expands smoothly on scroll past hero!) */}
           <form
-            onSubmit={handleSearchSubmit}
+            onSubmit={handleNavSearchSubmit}
             className="sig-hide-mobile"
+            aria-hidden={!showExpandedSearch}
             style={{
-              flex: '1 1 360px',
-              maxWidth: '480px',
+              flex: showExpandedSearch ? '1 1 320px' : '0 0 0px',
+              maxWidth: showExpandedSearch ? '480px' : '0px',
+              opacity: showExpandedSearch ? 1 : 0,
+              padding: showExpandedSearch ? '8px 14px' : '8px 0px',
+              borderWidth: showExpandedSearch ? '1px' : '0px',
+              overflow: 'hidden',
+              pointerEvents: showExpandedSearch ? 'auto' : 'none',
               display: 'flex',
               alignItems: 'center',
               gap: '10px',
               backgroundColor: isLightHeader ? '#F7F6F1' : '#15191A',
-              border: '1px solid',
-              borderColor: searchFocused
+              borderStyle: 'solid',
+              borderColor: navSearchFocused
                 ? isLightHeader
                   ? '#171B18'
                   : 'rgba(197,255,101,0.55)'
@@ -425,59 +455,141 @@ export default function Header({
                 ? '#E2E4DD'
                 : 'rgba(255,255,255,0.12)',
               borderRadius: '999px',
-              padding: '9px 14px',
-              transition: 'border-color 0.16s ease, box-shadow 0.16s ease, background-color 0.2s ease',
-              boxShadow: searchFocused
+              boxShadow: navSearchFocused
                 ? isLightHeader
                   ? '0 0 0 3px rgba(23,27,24,0.06)'
                   : '0 0 0 3px rgba(197,255,101,0.12)'
                 : 'none',
+              transition:
+                'max-width 0.34s cubic-bezier(0.22, 1, 0.36, 1), flex-basis 0.34s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease, padding 0.28s ease',
             }}
           >
-            <Search size={16} color={isLightHeader ? '#555E57' : '#9AA39A'} style={{ flexShrink: 0 }} />
+            <Search size={15} color={isLightHeader ? '#555E57' : '#9BA49C'} style={{ flexShrink: 0 }} />
             <input
-              ref={searchInputRef}
+              ref={navSearchInputRef}
               type="text"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              onFocus={() => setSearchFocused(true)}
-              onBlur={() => setSearchFocused(false)}
+              tabIndex={showExpandedSearch ? 0 : -1}
+              value={navSearchQuery}
+              onChange={(e) => setNavSearchQuery(e.target.value)}
+              onFocus={() => setNavSearchFocused(true)}
+              onBlur={() => setNavSearchFocused(false)}
               placeholder="Search jobs, companies, skills, locations..."
+              aria-label="Search jobs, companies, skills, locations"
               style={{
                 border: 'none',
                 outline: 'none',
                 background: 'transparent',
                 color: isLightHeader ? '#171B18' : '#F5F5F0',
-                fontSize: '0.9rem',
+                fontSize: '0.88rem',
                 width: '100%',
+                minWidth: 0,
               }}
             />
             <span
               className="sig-mono"
               style={{
-                fontSize: '0.72rem',
-                color: isLightHeader ? '#737B75' : '#9AA39A',
+                fontSize: '0.68rem',
+                color: isLightHeader ? '#737B75' : '#9BA49C',
                 border: isLightHeader ? '1px solid #DEDFD8' : '1px solid rgba(255,255,255,0.14)',
-                borderRadius: '6px',
-                padding: '1px 6px',
+                borderRadius: '5px',
+                padding: '2px 6px',
                 flexShrink: 0,
+                whiteSpace: 'nowrap',
               }}
             >
-              ⌘K
+              {shortcutLabel}
             </span>
           </form>
 
-          {/* Right: Saved Icon (no text) + Auth Buttons + Profile Avatar Dropdown */}
+          {/* Right: Compact Quick Search + Saved Icon + Auth / Profile Menu */}
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexShrink: 0 }}>
+            {/* Compact Desktop Quick Search Button (visible at hero top; collapses when center bar expands) */}
+            <button
+              type="button"
+              onClick={() => setQuickSearchOpen(true)}
+              className="sig-hide-mobile"
+              aria-label={`Quick search (${shortcutLabel})`}
+              style={{
+                display: showExpandedSearch ? 'none' : 'inline-flex',
+                alignItems: 'center',
+                gap: '10px',
+                padding: '7px 10px 7px 13px',
+                borderRadius: '10px',
+                border: '1px solid',
+                borderColor: isLightHeader ? '#E2E4DD' : 'rgba(255,255,255,0.14)',
+                backgroundColor: isLightHeader ? '#F7F6F1' : '#121516',
+                color: isLightHeader ? '#555E57' : '#C9D0C9',
+                fontSize: '0.84rem',
+                fontWeight: 500,
+                cursor: 'pointer',
+                transition: 'border-color 0.16s ease, background-color 0.16s ease',
+                whiteSpace: 'nowrap',
+              }}
+            >
+              <Search size={14} color={isLightHeader ? '#555E57' : '#9BA49C'} />
+              <span>Quick search</span>
+              <span
+                className="sig-mono"
+                style={{
+                  fontSize: '0.68rem',
+                  color: isLightHeader ? '#69726B' : '#9BA49C',
+                  backgroundColor: isLightHeader ? '#FFFFFF' : 'rgba(255,255,255,0.06)',
+                  border: isLightHeader ? '1px solid #DEDFD8' : '1px solid rgba(255,255,255,0.14)',
+                  borderRadius: '5px',
+                  padding: '2px 6px',
+                  lineHeight: 1.2,
+                }}
+              >
+                {shortcutLabel}
+              </span>
+            </button>
+
+            {/* Mobile Quick Search Icon Button */}
+            <button
+              type="button"
+              onClick={() => setQuickSearchOpen(true)}
+              className="sig-mobile-only"
+              aria-label="Quick search"
+              style={{
+                width: '38px',
+                height: '38px',
+                borderRadius: '10px',
+                border: '1px solid',
+                borderColor: isLightHeader ? '#E2E4DD' : 'rgba(255,255,255,0.14)',
+                backgroundColor: isLightHeader ? '#F7F6F1' : '#121516',
+                color: isLightHeader ? '#171B18' : '#F5F5F0',
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                cursor: 'pointer',
+                flexShrink: 0,
+              }}
+            >
+              <Search size={16} />
+            </button>
+
+            {/* Subtle Divider on Desktop */}
+            <span
+              className="sig-hide-mobile"
+              aria-hidden="true"
+              style={{
+                width: '1px',
+                height: '20px',
+                backgroundColor: isLightHeader ? '#E5E7E1' : 'rgba(255,255,255,0.12)',
+                margin: '0 2px',
+              }}
+            />
+
+            {/* Saved Jobs Icon */}
             <Link
               href="/saved-jobs"
               aria-label="Saved Jobs"
               title="Saved Jobs"
               style={{
                 position: 'relative',
-                width: '40px',
-                height: '40px',
-                borderRadius: '50%',
+                width: '38px',
+                height: '38px',
+                borderRadius: '10px',
                 border: '1px solid',
                 borderColor: isSavedActive
                   ? isLightHeader
@@ -485,14 +597,14 @@ export default function Header({
                     : '#C5FF65'
                   : isLightHeader
                   ? '#E5E7E1'
-                  : 'rgba(255,255,255,0.14)',
+                  : 'rgba(255,255,255,0.12)',
                 backgroundColor: isSavedActive
                   ? isLightHeader
                     ? '#E2FC55'
                     : 'rgba(197,255,101,0.16)'
                   : isLightHeader
                   ? '#FAFAF7'
-                  : '#15191A',
+                  : '#121516',
                 color: isSavedActive && !isLightHeader ? '#C5FF65' : isLightHeader ? '#171B18' : '#F5F5F0',
                 display: 'inline-flex',
                 alignItems: 'center',
@@ -501,21 +613,21 @@ export default function Header({
                 transition: 'all 0.15s ease',
               }}
             >
-              <Bookmark size={17} fill={isSavedActive ? 'currentColor' : 'none'} />
+              <Bookmark size={16} fill={isSavedActive ? 'currentColor' : 'none'} />
               {savedJobIds.length > 0 && (
                 <span
                   className="sig-mono"
                   style={{
                     position: 'absolute',
-                    top: '-3px',
-                    right: '-3px',
-                    minWidth: '18px',
-                    height: '18px',
+                    top: '-4px',
+                    right: '-4px',
+                    minWidth: '17px',
+                    height: '17px',
                     padding: '0 4px',
                     borderRadius: '999px',
                     backgroundColor: '#C5FF65',
                     color: '#171B18',
-                    fontSize: '0.68rem',
+                    fontSize: '0.66rem',
                     fontWeight: 800,
                     display: 'inline-flex',
                     alignItems: 'center',
@@ -528,13 +640,22 @@ export default function Header({
               )}
             </Link>
 
-            {!user && (
-              <div className="sig-hide-mobile" style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+            {!user ? (
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                 <button
                   type="button"
                   onClick={() => (onLogin ? onLogin() : openAuthModal('login'))}
-                  className={isLightHeader ? 'sig-btn-secondary' : 'sig-btn-dark-secondary'}
-                  style={{ padding: '8px 14px', fontSize: '0.86rem', borderRadius: '999px', whiteSpace: 'nowrap' }}
+                  style={{
+                    padding: '8px 12px',
+                    borderRadius: '10px',
+                    border: 'none',
+                    background: 'transparent',
+                    color: isLightHeader ? '#171B18' : '#F5F5F0',
+                    fontSize: '0.88rem',
+                    fontWeight: 600,
+                    cursor: 'pointer',
+                    whiteSpace: 'nowrap',
+                  }}
                 >
                   Sign in
                 </button>
@@ -544,14 +665,12 @@ export default function Header({
                     onStartForFree ? onStartForFree() : onRegister ? onRegister() : openAuthModal('signup')
                   }
                   className="sig-btn-primary"
-                  style={{ padding: '8px 16px', fontSize: '0.86rem', borderRadius: '999px', whiteSpace: 'nowrap' }}
+                  style={{ padding: '8px 16px', fontSize: '0.86rem', borderRadius: '10px', whiteSpace: 'nowrap' }}
                 >
                   Join
                 </button>
               </div>
-            )}
-
-            {/* Profile Avatar Button + Full Workspace Dropdown (Always visible!) */}
+            ) : (
             <div ref={userMenuRef} style={{ position: 'relative' }}>
               <button
                 type="button"
@@ -816,6 +935,7 @@ export default function Header({
                 </div>
               )}
             </div>
+            )}
           </div>
         </div>
       </header>
@@ -823,6 +943,12 @@ export default function Header({
       <div style={{ height: '66px' }} aria-hidden="true" />
 
       <MobileNavigation />
+
+      <QuickSearchModal
+        isOpen={quickSearchOpen}
+        onClose={() => setQuickSearchOpen(false)}
+        onSubmitQuery={(q) => onOpenSearch?.(q)}
+      />
 
       <AvatarPickerModal
         isOpen={avatarModalOpen}
