@@ -2,8 +2,10 @@
 
 import React, { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { motion, useMotionValue, useTransform, AnimatePresence } from 'framer-motion';
 import {
+  ArrowLeft,
   Bookmark,
   X,
   Zap,
@@ -143,6 +145,7 @@ function SwipeCardItem({
   isSaved: boolean;
   stackIndex: number;
 }) {
+  const { user: cardUser, openAuthModal: openCardAuth } = useAuth();
   const x = useMotionValue(0);
   const rotate = useTransform(x, [-220, 220], [-14, 14]);
   const applyOpacity = useTransform(x, [30, 120], [0, 1]);
@@ -179,22 +182,26 @@ function SwipeCardItem({
         y: yOffset,
         opacity,
         cursor: isTop && !isFlipped ? 'grab' : 'default',
-        touchAction: 'pan-y',
+        touchAction: isTop && !isFlipped ? 'none' : 'pan-y',
+        willChange: 'transform, opacity',
+        backfaceVisibility: 'hidden',
+        WebkitBackfaceVisibility: 'hidden',
       }}
       drag={isTop && !isFlipped ? 'x' : false}
       dragConstraints={{ left: 0, right: 0 }}
-      dragElastic={0.85}
+      dragElastic={0.65}
+      dragMomentum={false}
       onDragEnd={(_, info) => {
-        if (info.offset.x > 110 || info.velocity.x > 500) {
+        if (info.offset.x > 95 || info.velocity.x > 420) {
           onSwipe('right');
-        } else if (info.offset.x < -110 || info.velocity.x < -500) {
+        } else if (info.offset.x < -95 || info.velocity.x < -420) {
           onSwipe('left');
         }
       }}
-      initial={{ scale: 0.94, opacity: 0, y: 24 }}
+      initial={false}
       animate={{ scale, opacity, y: yOffset }}
-      exit={{ opacity: 0, scale: 0.9, transition: { duration: 0.22 } }}
-      transition={{ type: 'spring', stiffness: 280, damping: 24 }}
+      exit={{ opacity: 0, scale: 0.92, transition: { duration: 0.16, ease: 'easeOut' } }}
+      transition={{ type: 'spring', stiffness: 320, damping: 30, mass: 0.8 }}
       whileTap={isTop && !isFlipped ? { cursor: 'grabbing' } : undefined}
     >
       <div className="flip-scene">
@@ -571,7 +578,12 @@ function SwipeCardItem({
                   href={job.resolvedUrl || job.sourceUrl || `/api/jobs/${encodeURIComponent(job.id)}/apply`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  onClick={() => {
+                  onClick={(e) => {
+                    if (!cardUser) {
+                      e.preventDefault();
+                      openCardAuth('login');
+                      return;
+                    }
                     trackJobApplyClick({
                       jobId: job.id,
                       jobTitle: job.title,
@@ -611,7 +623,8 @@ function SwipeCardItem({
 }
 
 export default function SwipeDeck() {
-  const { user, isJobSaved, toggleSaveJob, openAuthModal } = useAuth();
+  const router = useRouter();
+  const { user, loading: authLoading, isJobSaved, toggleSaveJob, openAuthModal } = useAuth();
   const [profile, setProfile] = useState<UserProfile>(createEmptyProfile());
   const [resumes, setResumes] = useState<StoredResume[]>([]);
   const [jobs, setJobs] = useState<JobListing[]>(FALLBACK_JOBS);
@@ -716,6 +729,10 @@ export default function SwipeDeck() {
       };
 
       if (oneTapMode) {
+        if (!user) {
+          openAuthModal('login');
+          return;
+        }
         const defaultRes = resumes.find((r) => r.isDefault) || resumes[0];
         await submitApplication(
           {
@@ -779,39 +796,149 @@ export default function SwipeDeck() {
 
   const firstName = (profile.fullName || user?.name || 'Explorer').split(' ')[0];
 
+  if (authLoading) {
+    return (
+      <div className="swipe-stage" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#E8ECE6' }}>
+        Loading your swipe deck...
+      </div>
+    );
+  }
+
+  if (!user) {
+    return (
+      <div className="swipe-stage" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '24px' }}>
+        <div
+          style={{
+            maxWidth: '400px',
+            width: '100%',
+            background: '#141716',
+            border: '1px solid rgba(255,255,255,0.12)',
+            borderRadius: '24px',
+            padding: '32px 24px',
+            textAlign: 'center',
+            color: '#F5F5F0',
+          }}
+        >
+          <div
+            style={{
+              width: '52px',
+              height: '52px',
+              borderRadius: '16px',
+              background: 'rgba(226, 252, 85, 0.14)',
+              border: '1px solid rgba(226, 252, 85, 0.35)',
+              display: 'inline-flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              marginBottom: '14px',
+            }}
+          >
+            <Flame size={24} color="#E2FC55" />
+          </div>
+          <h2 style={{ fontSize: '1.3rem', fontWeight: 700, marginBottom: '8px' }}>
+            Sign in to use Quick Swipe
+          </h2>
+          <p style={{ fontSize: '0.86rem', color: '#9CA69B', lineHeight: 1.5, marginBottom: '20px' }}>
+            Create a free account to swipe through live jobs, quick apply, and keep every application saved permanently.
+          </p>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '9px' }}>
+            <button
+              type="button"
+              onClick={() => openAuthModal('signup')}
+              style={{
+                width: '100%',
+                padding: '12px',
+                borderRadius: '999px',
+                border: 'none',
+                background: '#E2FC55',
+                color: '#151714',
+                fontWeight: 700,
+                fontSize: '0.9rem',
+                cursor: 'pointer',
+              }}
+            >
+              Create Free Account →
+            </button>
+            <button
+              type="button"
+              onClick={() => openAuthModal('login')}
+              style={{
+                width: '100%',
+                padding: '11px',
+                borderRadius: '999px',
+                border: '1px solid rgba(255,255,255,0.18)',
+                background: 'transparent',
+                color: '#F5F5F0',
+                fontWeight: 600,
+                fontSize: '0.86rem',
+                cursor: 'pointer',
+              }}
+            >
+              Sign in
+            </button>
+            <Link href="/" style={{ marginTop: '6px', fontSize: '0.8rem', color: '#9CA69B', textDecoration: 'underline' }}>
+              Back to Home
+            </Link>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="swipe-stage">
-      <div
-        style={{
-          maxWidth: '480px',
-          margin: '0 auto',
-          minHeight: '100vh',
-          padding: '18px 18px 104px',
-          display: 'flex',
-          flexDirection: 'column',
-          gap: '16px',
-        }}
-      >
-        {/* Top Greeting Bar (Reference Image 2) */}
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px' }}>
-          <Link href="/profile" style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-            <img
-              src={profile.avatarUrl || avatarUrl}
-              alt={firstName}
-              style={{
-                width: '42px',
-                height: '42px',
-                borderRadius: '50%',
-                objectFit: 'cover',
-                border: '2px solid #9CF05A',
-                display: 'block',
+      <div className="swipe-inner">
+        {/* Top Greeting Bar with Back Button */}
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', flexShrink: 0 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', minWidth: 0 }}>
+            <button
+              type="button"
+              onClick={() => {
+                if (typeof window !== 'undefined' && window.history.length > 1) {
+                  router.back();
+                } else {
+                  router.push('/');
+                }
               }}
-            />
-            <div>
-              <div style={{ fontSize: '0.72rem', color: '#9CA69B' }}>Ready to apply</div>
-              <div style={{ fontSize: '0.9rem', fontWeight: 700, color: '#F4F6F2' }}>{firstName}</div>
-            </div>
-          </Link>
+              aria-label="Go back"
+              title="Back"
+              style={{
+                width: '36px',
+                height: '36px',
+                borderRadius: '50%',
+                border: '1px solid rgba(255,255,255,0.16)',
+                background: 'rgba(255,255,255,0.08)',
+                color: '#F4F6F2',
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                cursor: 'pointer',
+                flexShrink: 0,
+              }}
+            >
+              <ArrowLeft size={16} />
+            </button>
+            <Link href="/profile" style={{ display: 'flex', alignItems: 'center', gap: '8px', minWidth: 0 }}>
+              <img
+                src={profile.avatarUrl || avatarUrl}
+                alt={firstName}
+                style={{
+                  width: '38px',
+                  height: '38px',
+                  borderRadius: '50%',
+                  objectFit: 'cover',
+                  border: '2px solid #9CF05A',
+                  display: 'block',
+                  flexShrink: 0,
+                }}
+              />
+              <div style={{ minWidth: 0 }}>
+                <div style={{ fontSize: '0.68rem', color: '#9CA69B', lineHeight: 1.1 }}>Ready to apply</div>
+                <div style={{ fontSize: '0.86rem', fontWeight: 700, color: '#F4F6F2', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                  {firstName}
+                </div>
+              </div>
+            </Link>
+          </div>
 
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
             <button
@@ -1010,8 +1137,8 @@ export default function SwipeDeck() {
           </div>
         )}
 
-        {/* Stacked Swipeable / Flippable Card Deck */}
-        <div style={{ position: 'relative', height: '420px', width: '100%', marginTop: '6px' }}>
+        {/* Stacked Swipeable / Flippable Card Deck (Flex-sized to never overlap nav or scroll!) */}
+        <div style={{ position: 'relative', flex: '1 1 auto', minHeight: '300px', maxHeight: '420px', width: '100%' }}>
           {loading ? (
             <div
               style={{
@@ -1075,7 +1202,13 @@ export default function SwipeDeck() {
                     isFlipped={flipped && isTop}
                     onToggleFlip={() => setFlipped((v) => !v)}
                     onSwipe={handleSwipe}
-                    onOpenQuickApply={(j) => setModalJob(j)}
+                    onOpenQuickApply={(j) => {
+                      if (!user) {
+                        openAuthModal('login');
+                        return;
+                      }
+                      setModalJob(j);
+                    }}
                     onSave={() => {
                       if (!user) {
                         openAuthModal('login');
@@ -1095,7 +1228,7 @@ export default function SwipeDeck() {
 
         {/* Action Controls Below Card */}
         {currentJob && (
-          <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '16px', marginTop: '22px' }}>
+          <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '18px', flexShrink: 0, paddingTop: '6px' }}>
             <button
               type="button"
               onClick={() => handleSwipe('left')}
@@ -1162,14 +1295,11 @@ export default function SwipeDeck() {
           </div>
         )}
 
-        <div style={{ textAlign: 'center', fontSize: '0.72rem', color: '#879385' }}>
-          Swipe right or tap ⚡ to Quick Apply · Tap card button to flip · Swipe left to skip
-        </div>
       </div>
 
       {/* Floating Bottom Pill Nav (Reference Image 2) */}
       <nav className="swipe-pill-nav" aria-label="Swipe Navigation">
-        <Link href="/journey" className="swipe-pill-link" title="Journey">
+        <Link href="/" className="swipe-pill-link" title="Home">
           <Home size={19} />
         </Link>
         <Link href="/discover" className="swipe-pill-link active" title="Swipe">

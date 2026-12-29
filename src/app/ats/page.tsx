@@ -11,6 +11,7 @@ import {
   AlertCircle,
   ArrowRight,
   Briefcase,
+  Lock,
 } from 'lucide-react';
 import PortalShell from '@/components/portal/PortalShell';
 import StripedMatchBar from '@/components/portal/StripedMatchBar';
@@ -31,7 +32,7 @@ import type { JobListing } from '@/data/listingsData';
 
 function AtsCheckerContent() {
   const searchParams = useSearchParams();
-  const { user } = useAuth();
+  const { user, openAuthModal } = useAuth();
   const paramResumeId = searchParams.get('resumeId') || '';
 
   const [profile, setProfile] = useState<UserProfile>(createEmptyProfile());
@@ -81,6 +82,24 @@ function AtsCheckerContent() {
     () => analyzeResumeAgainstJob(resumeText, jobDescription, targetTitle),
     [resumeText, jobDescription, targetTitle]
   );
+
+  // Record authenticated ATS checks in Neon DB (debounced so typing doesn't spam DB)
+  useEffect(() => {
+    if (!user || !resumeText.trim()) return;
+    const timer = setTimeout(() => {
+      fetch('/api/ats/analyze', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({
+          resumeText: resumeText.slice(0, 12000),
+          jobDescription: jobDescription.slice(0, 8000),
+          targetTitle,
+        }),
+      }).catch(() => {});
+    }, 900);
+    return () => clearTimeout(timer);
+  }, [user, targetTitle, selectedResumeId]);
 
   const handleSelectResume = (id: string) => {
     setSelectedResumeId(id);
@@ -222,8 +241,98 @@ function AtsCheckerContent() {
           </div>
         </div>
 
-        {/* RIGHT: Visual ATS Report */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+        {/* RIGHT: Visual ATS Report (Locked behind Sign in / Sign up for guests) */}
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', position: 'relative' }}>
+          {!user && (
+            <div
+              style={{
+                position: 'absolute',
+                inset: 0,
+                zIndex: 20,
+                borderRadius: '20px',
+                background: 'rgba(255, 255, 255, 0.72)',
+                backdropFilter: 'blur(9px)',
+                WebkitBackdropFilter: 'blur(9px)',
+                border: '1px solid #DCD7CA',
+                display: 'flex',
+                alignItems: 'flex-start',
+                justifyContent: 'center',
+                padding: '48px 24px',
+              }}
+            >
+              <div
+                style={{
+                  maxWidth: '340px',
+                  width: '100%',
+                  background: '#151714',
+                  color: '#F5F5F0',
+                  borderRadius: '20px',
+                  padding: '28px 24px',
+                  textAlign: 'center',
+                  boxShadow: '0 24px 60px rgba(0,0,0,0.28)',
+                }}
+              >
+                <div
+                  style={{
+                    width: '48px',
+                    height: '48px',
+                    borderRadius: '14px',
+                    background: 'rgba(226, 252, 85, 0.14)',
+                    border: '1px solid rgba(226, 252, 85, 0.35)',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    marginBottom: '14px',
+                  }}
+                >
+                  <Lock size={22} color="#E2FC55" />
+                </div>
+                <h3 style={{ fontSize: '1.18rem', fontWeight: 700, marginBottom: '6px' }}>
+                  Sign in to view your ATS score
+                </h3>
+                <p style={{ fontSize: '0.84rem', color: '#B6BDB6', lineHeight: 1.5, marginBottom: '18px' }}>
+                  Create a free Skye Careers account to unlock your full match breakdown, missing keywords, and save every check.
+                </p>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                  <button
+                    type="button"
+                    onClick={() => openAuthModal('signup')}
+                    style={{
+                      width: '100%',
+                      padding: '11px 16px',
+                      borderRadius: '999px',
+                      border: 'none',
+                      background: '#E2FC55',
+                      color: '#151714',
+                      fontWeight: 700,
+                      fontSize: '0.88rem',
+                      cursor: 'pointer',
+                    }}
+                  >
+                    Create Free Account →
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => openAuthModal('login')}
+                    style={{
+                      width: '100%',
+                      padding: '10px 16px',
+                      borderRadius: '999px',
+                      border: '1px solid rgba(255,255,255,0.2)',
+                      background: 'transparent',
+                      color: '#F5F5F0',
+                      fontWeight: 600,
+                      fontSize: '0.84rem',
+                      cursor: 'pointer',
+                    }}
+                  >
+                    Already registered? Sign in
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
+
           {/* Overall Score Card */}
           <div
             className="pt-card"

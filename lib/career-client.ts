@@ -37,6 +37,17 @@ function safeWriteLS(key: string, value: unknown): void {
   }
 }
 
+export function clearLocalCareerCache(): void {
+  if (typeof window === 'undefined') return;
+  try {
+    window.localStorage.removeItem(LS_PROFILE_KEY);
+    window.localStorage.removeItem(LS_RESUMES_KEY);
+    window.localStorage.removeItem(LS_APPS_KEY);
+  } catch {
+    // ignore storage errors
+  }
+}
+
 export function getJourneyFlags(): JourneyFlags {
   return safeReadLS<JourneyFlags>(LS_FLAGS_KEY, {});
 }
@@ -66,9 +77,10 @@ export async function loadProfile(
     } catch {
       // fall through to local
     }
+    const local = safeReadLS<UserProfile | null>(LS_PROFILE_KEY, null);
+    if (local && local.userId !== 'guest') return { profile: local, synced: false };
+    return { profile: createEmptyProfile('authenticated', seed), synced: false };
   }
-  const local = safeReadLS<UserProfile | null>(LS_PROFILE_KEY, null);
-  if (local) return { profile: local, synced: false };
   return { profile: createEmptyProfile('guest', seed), synced: false };
 }
 

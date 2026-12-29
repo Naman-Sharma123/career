@@ -481,17 +481,100 @@ textarea {
   }
 }
 
+@media (max-width: 767px) {
+  .sig-hero-inner {
+    padding: 26px 16px 28px !important;
+  }
+  .sig-hero-grid {
+    gap: 20px !important;
+  }
+  .sig-hero-title {
+    font-size: clamp(2.35rem, 11vw, 3rem) !important;
+    line-height: 1.03 !important;
+    margin-bottom: 10px !important;
+  }
+  .sig-hero-sub {
+    font-size: 0.92rem !important;
+    margin-bottom: 18px !important;
+  }
+  .sig-hero-search-form {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    padding: 12px !important;
+    gap: 10px !important;
+    border-radius: 16px !important;
+    background-color: #0F1213 !important;
+  }
+  .sig-hero-field {
+    flex: none !important;
+    width: 100% !important;
+    background-color: #16191B !important;
+    border: 1px solid rgba(255, 255, 255, 0.12) !important;
+    border-radius: 10px !important;
+    padding: 12px 14px !important;
+  }
+  .sig-hero-submit {
+    width: 100% !important;
+    height: 48px !important;
+    font-size: 0.98rem !important;
+    border-radius: 10px !important;
+  }
+  .sig-workmode-label {
+    display: none !important;
+  }
+  .sig-workmode-row {
+    display: grid !important;
+    grid-template-columns: 0.85fr 1fr 1fr 1fr !important;
+    gap: 7px !important;
+    margin-top: 14px !important;
+    width: 100% !important;
+  }
+  .sig-workmode-pill {
+    padding: 7px 4px !important;
+    font-size: 0.78rem !important;
+    text-align: center !important;
+    width: 100% !important;
+  }
+  .sig-radar-wrap {
+    border: 1px solid rgba(255, 255, 255, 0.12) !important;
+    border-radius: 16px !important;
+    background-color: #0F1213 !important;
+    padding: 16px !important;
+    gap: 16px !important;
+  }
+  .sig-radar-mobile-head {
+    display: flex !important;
+  }
+  .sig-radar-circle {
+    max-width: 215px !important;
+  }
+  .sig-radar-card {
+    max-width: 100% !important;
+    border-radius: 12px !important;
+    background-color: #15191B !important;
+    border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  }
+  .sig-radar-card-inner {
+    padding: 13px 14px !important;
+  }
+  .sig-feature-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    padding: 0 12px !important;
+  }
+  .sig-feature-item {
+    padding: 16px 10px !important;
+    gap: 10px !important;
+    border-left: none !important;
+  }
+}
+
 @media (max-width: 600px) {
   .sig-hero-search-form {
     flex-direction: column;
     align-items: stretch !important;
-    padding: 8px !important;
   }
   .sig-hero-submit {
     width: 100%;
-  }
-  .sig-feature-strip {
-    grid-template-columns: 1fr !important;
   }
 }
 

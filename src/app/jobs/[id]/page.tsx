@@ -575,7 +575,11 @@ export default function JobDetailPage() {
 
             <button
               type="button"
-              onClick={() =>
+              onClick={() => {
+                if (!user) {
+                  openAuthModal('login');
+                  return;
+                }
                 setQuickApplyJob({
                   id: job.id,
                   title: job.title,
@@ -587,8 +591,8 @@ export default function JobDetailPage() {
                   resolvedUrl: job.resolvedUrl,
                   atsProvider: job.atsProvider,
                   description: job.description,
-                })
-              }
+                });
+              }}
               style={{
                 width: '100%',
                 padding: '13px 16px',
@@ -611,6 +615,10 @@ export default function JobDetailPage() {
             <button
               type="button"
               onClick={() => {
+                if (!user) {
+                  openAuthModal('login');
+                  return;
+                }
                 trackJobApplyClick({
                   jobId: job.id,
                   jobTitle: job.title,

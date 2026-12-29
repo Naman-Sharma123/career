@@ -373,10 +373,10 @@ export default function FeatureAdsShowcase() {
           }}
         >
           <span style={{ fontSize: '0.88rem', fontWeight: 500, color: '#3F443D' }}>
-            Explore the full 5-step career journey — free
+            Build your profile, tailor resumes &amp; track applications — free
           </span>
           <Link
-            href="/journey"
+            href="/profile"
             style={{
               padding: '10px 20px',
               borderRadius: '999px',
@@ -391,7 +391,7 @@ export default function FeatureAdsShowcase() {
               gap: '6px',
             }}
           >
-            Start Journey <ArrowUpRight size={14} />
+            Open Portal <ArrowUpRight size={14} />
           </Link>
         </div>
       </div>

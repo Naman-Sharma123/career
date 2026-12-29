@@ -103,6 +103,25 @@ export default function Header({
     return () => window.removeEventListener(AVATAR_EVENT_NAME, onAvatarChange);
   }, []);
 
+  // Always hydrate persisted user avatar from Neon DB when signed in so it never resets
+  useEffect(() => {
+    if (!user) return;
+    let active = true;
+    fetch('/api/profile', { credentials: 'include', cache: 'no-store' })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((json) => {
+        const dbAvatar = json?.profile?.avatarUrl;
+        if (active && dbAvatar && typeof dbAvatar === 'string') {
+          setAvatarUrl(dbAvatar);
+          setStoredAvatarUrl(dbAvatar);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [user]);
+
   const handleSelectAvatar = async (nextUrl: string) => {
     setAvatarUrl(nextUrl);
     setStoredAvatarUrl(nextUrl);
@@ -611,6 +630,12 @@ export default function Header({
             {/* Saved Jobs Icon */}
             <Link
               href="/saved-jobs"
+              onClick={(e) => {
+                if (!user) {
+                  e.preventDefault();
+                  openAuthModal('login');
+                }
+              }}
               aria-label="Saved Jobs"
               title="Saved Jobs"
               style={{
@@ -709,9 +734,15 @@ export default function Header({
             >
               <Link
                 href="/profile"
-                onClick={() => setUserMenuOpen(false)}
+                onClick={(e) => {
+                  setUserMenuOpen(false);
+                  if (!user) {
+                    e.preventDefault();
+                    openAuthModal('login');
+                  }
+                }}
                 aria-label="Open Profile Portal"
-                title="Profile Portal"
+                title={user ? 'Profile Portal' : 'Sign in to open Profile Portal'}
                 style={{
                   display: 'inline-flex',
                   alignItems: 'center',
@@ -779,6 +810,10 @@ export default function Header({
                       type="button"
                       onClick={() => {
                         setUserMenuOpen(false);
+                        if (!user) {
+                          openAuthModal('login');
+                          return;
+                        }
                         setAvatarModalOpen(true);
                       }}
                       title="Change avatar (Boy / Girl)"
@@ -829,6 +864,10 @@ export default function Header({
                         type="button"
                         onClick={() => {
                           setUserMenuOpen(false);
+                          if (!user) {
+                            openAuthModal('login');
+                            return;
+                          }
                           setAvatarModalOpen(true);
                         }}
                         style={{
@@ -860,7 +899,13 @@ export default function Header({
                         <Link
                           key={item.href}
                           href={item.href}
-                          onClick={() => setUserMenuOpen(false)}
+                          onClick={(e) => {
+                            setUserMenuOpen(false);
+                            if (!user) {
+                              e.preventDefault();
+                              openAuthModal('login');
+                            }
+                          }}
                           style={{
                             display: 'flex',
                             alignItems: 'center',

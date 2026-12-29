@@ -508,6 +508,7 @@ export default function VibrantHomepage({ showNavbar = true }: VibrantHomepagePr
         </div>
 
         <div
+          className="sig-hero-inner"
           style={{
             maxWidth: '1320px',
             width: '100%',
@@ -529,7 +530,7 @@ export default function VibrantHomepage({ showNavbar = true }: VibrantHomepagePr
             {/* Left: Editorial Hero + Dark Integrated Search */}
             <div style={{ minWidth: 0 }}>
               <h1
-                className="sig-editorial"
+                className="sig-editorial sig-hero-title"
                 style={{
                   fontSize: 'clamp(2.85rem, 5.2vw, 4.45rem)',
                   fontWeight: 500,
@@ -545,6 +546,7 @@ export default function VibrantHomepage({ showNavbar = true }: VibrantHomepagePr
               </h1>
 
               <p
+                className="sig-hero-sub"
                 style={{
                   fontSize: '1.08rem',
                   color: '#B6BDB6',
@@ -573,6 +575,7 @@ export default function VibrantHomepage({ showNavbar = true }: VibrantHomepagePr
                 }}
               >
                 <label
+                  className="sig-hero-field"
                   style={{
                     flex: '1.35 1 200px',
                     display: 'flex',
@@ -624,6 +627,7 @@ export default function VibrantHomepage({ showNavbar = true }: VibrantHomepagePr
                 />
 
                 <label
+                  className="sig-hero-field"
                   style={{
                     flex: '0.85 1 135px',
                     display: 'flex',
@@ -693,6 +697,7 @@ export default function VibrantHomepage({ showNavbar = true }: VibrantHomepagePr
 
               {/* Work Mode Row */}
               <div
+                className="sig-workmode-row"
                 style={{
                   display: 'flex',
                   flexWrap: 'wrap',
@@ -701,7 +706,7 @@ export default function VibrantHomepage({ showNavbar = true }: VibrantHomepagePr
                   marginTop: '18px',
                 }}
               >
-                <span style={{ fontSize: '0.82rem', color: '#8D968E', marginRight: '4px' }}>
+                <span className="sig-workmode-label" style={{ fontSize: '0.82rem', color: '#8D968E', marginRight: '4px' }}>
                   Work mode:
                 </span>
                 {(['All', 'Remote', 'Hybrid', 'On-site'] as const).map((mode) => {
@@ -710,6 +715,7 @@ export default function VibrantHomepage({ showNavbar = true }: VibrantHomepagePr
                     <button
                       key={mode}
                       type="button"
+                      className="sig-workmode-pill"
                       onClick={() => setHeroWorkMode(mode)}
                       aria-pressed={active}
                       style={{
@@ -733,6 +739,7 @@ export default function VibrantHomepage({ showNavbar = true }: VibrantHomepagePr
 
               {/* Popular Searches Row */}
               <div
+                className="sig-hide-mobile"
                 style={{
                   display: 'flex',
                   flexWrap: 'wrap',
@@ -790,6 +797,7 @@ export default function VibrantHomepage({ showNavbar = true }: VibrantHomepagePr
       {/* ── CLEAN FEATURE STRIP ── */}
       <section
         aria-label="Platform features"
+        className="sig-hide-mobile"
         style={{
           width: '100%',
           backgroundColor: '#0E1112',

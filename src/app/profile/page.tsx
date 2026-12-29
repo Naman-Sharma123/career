@@ -116,14 +116,28 @@ export default function ProfilePortalPage() {
     .map((s) => s[0]?.toUpperCase() || '')
     .join('');
 
-  const handleSave = async (nextProfile = profile) => {
+  const TAB_ORDER: ('personal' | 'education' | 'objective' | 'experience' | 'resumes')[] = [
+    'personal',
+    'education',
+    'objective',
+    'experience',
+    'resumes',
+  ];
+
+  const handleSave = async (nextProfile = profile, advanceTab = false) => {
     setSaving(true);
     try {
       const res = await saveProfile(nextProfile, Boolean(user));
       setProfile(res.profile);
       setSynced(res.synced);
-      setSavedMsg(res.synced ? 'Saved to cloud' : 'Saved locally');
-      setTimeout(() => setSavedMsg(''), 2500);
+      setSavedMsg(res.synced ? 'Saved!' : 'Saved locally');
+      setTimeout(() => setSavedMsg(''), 2000);
+      if (advanceTab) {
+        const curIdx = TAB_ORDER.indexOf(activeTab);
+        if (curIdx >= 0 && curIdx < TAB_ORDER.length - 1) {
+          setTimeout(() => setActiveTab(TAB_ORDER[curIdx + 1]), 220);
+        }
+      }
     } finally {
       setSaving(false);
     }
@@ -358,104 +372,40 @@ export default function ProfilePortalPage() {
                 alignItems: 'center',
                 justifyContent: 'space-between',
                 gap: '10px',
-                marginTop: '18px',
-                paddingTop: '16px',
+                marginTop: '12px',
+                paddingTop: '12px',
                 borderTop: '1px solid #EFECE3',
               }}
             >
               <div style={{ minWidth: 0 }}>
-                <div style={{ fontSize: '0.96rem', fontWeight: 700, color: '#151714' }}>
+                <div style={{ fontSize: '0.94rem', fontWeight: 700, color: '#151714' }}>
                   {profile.headline || profile.objective?.targetRole || 'Set your headline'}
                 </div>
-                <div style={{ fontSize: '0.8rem', color: '#7F847C' }}>
+                <div style={{ fontSize: '0.78rem', color: '#7F847C' }}>
                   {profile.objective?.yearsExperience ?? 0} years experience
                 </div>
               </div>
-              <div style={{ display: 'flex', gap: '6px' }}>
-                <button
-                  type="button"
-                  className="pt-btn-icon"
-                  onClick={() => setActiveTab('personal')}
-                  title="Edit personal information"
-                >
-                  <Pencil size={15} />
-                </button>
-                <a
-                  href={profile.phone ? `tel:${profile.phone}` : '#'}
-                  onClick={(e) => {
-                    if (!profile.phone) {
-                      e.preventDefault();
-                      setActiveTab('personal');
-                    }
-                  }}
-                  className="pt-btn-icon"
-                  style={{ background: '#E2FC55', borderColor: '#E2FC55' }}
-                  title="Phone contact"
-                >
-                  <Phone size={15} />
-                </a>
-              </div>
             </div>
           </div>
 
-          {/* Expandable Basic Information */}
+          {/* Live Profile Completion Card with Diagonal-Striped Bars */}
           <div className="pt-card" style={{ padding: '16px 18px' }}>
-            <button
-              type="button"
-              onClick={() => setBasicExpanded((v) => !v)}
-              style={{
-                width: '100%',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                border: 'none',
-                background: 'transparent',
-                cursor: 'pointer',
-                fontSize: '0.95rem',
-                fontWeight: 600,
-                color: '#151714',
-              }}
-            >
-              <span>Basic Information</span>
-              <span
-                style={{
-                  width: '30px',
-                  height: '30px',
-                  borderRadius: '50%',
-                  background: '#F2F1EB',
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                }}
-              >
-                {basicExpanded ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
-              </span>
-            </button>
-            {basicExpanded && (
-              <div style={{ marginTop: '14px', display: 'flex', flexDirection: 'column', gap: '8px', fontSize: '0.84rem', color: '#525750' }}>
-                <div><strong>Email:</strong> {profile.email || '—'}</div>
-                <div><strong>Phone:</strong> {profile.phone || '—'}</div>
-                <div><strong>Work Mode:</strong> {profile.objective?.workMode || 'Remote'}</div>
-                <div><strong>Salary Goal:</strong> {profile.objective?.expectedSalary || '—'}</div>
-                <div><strong>Notice Period:</strong> {profile.objective?.noticePeriod || 'Immediate'}</div>
-                <div><strong>Sync:</strong> {synced ? 'Neon Cloud' : 'Browser Draft'}</div>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
+              <div>
+                <span style={{ fontSize: '0.98rem', fontWeight: 600, color: '#151714' }}>Profile Completion</span>
+                <div style={{ fontSize: '0.7rem', color: synced ? '#3F6212' : '#7F847C', fontWeight: 600, marginTop: '1px' }}>
+                  {synced ? '● Saved to your account' : 'Updates live as you type'}
+                </div>
               </div>
-            )}
-          </div>
-
-          {/* Job Match / Readiness Card with Diagonal-Striped Bars (Reference Image 1) */}
-          <div className="pt-card" style={{ padding: '20px' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
-              <span style={{ fontSize: '1.05rem', fontWeight: 600, color: '#151714' }}>Job Match</span>
               <div style={{ textAlign: 'right' }}>
-                <div style={{ fontSize: '1.9rem', fontWeight: 700, lineHeight: 1, letterSpacing: '-0.03em' }}>
+                <div style={{ fontSize: '1.65rem', fontWeight: 700, lineHeight: 1, letterSpacing: '-0.03em' }}>
                   {breakdown.overall}%
                 </div>
-                <div style={{ fontSize: '0.74rem', color: '#7F847C', marginTop: '2px' }}>Match Rate</div>
+                <div style={{ fontSize: '0.7rem', color: '#7F847C', marginTop: '2px' }}>Complete</div>
               </div>
             </div>
 
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '7px' }}>
               {breakdown.bars.map((bar) => (
                 <StripedMatchBar
                   key={bar.label}
@@ -467,20 +417,30 @@ export default function ProfilePortalPage() {
               ))}
             </div>
 
-            <div style={{ marginTop: '16px', display: 'flex', gap: '8px' }}>
-              <Link href="/ats" className="pt-btn-dark" style={{ flex: 1, padding: '10px', fontSize: '0.8rem' }}>
+            <div style={{ marginTop: '12px', display: 'flex', gap: '8px' }}>
+              <Link href="/ats" className="pt-btn-dark" style={{ flex: 1, padding: '8px', fontSize: '0.78rem' }}>
                 Run ATS Check
               </Link>
-              <Link href="/resume" className="pt-btn-lime" style={{ flex: 1, padding: '10px', fontSize: '0.8rem' }}>
+              <Link href="/resume" className="pt-btn-lime" style={{ flex: 1, padding: '8px', fontSize: '0.78rem' }}>
                 Tailor Resume
               </Link>
             </div>
           </div>
         </div>
 
-        {/* RIGHT TABBED PANEL (Reference Image 1) */}
-        <div className="pt-card" style={{ padding: '22px', minHeight: '620px' }}>
-          {/* Top Pill Tabs + Download / Print Icons */}
+        {/* RIGHT TABBED PANEL (Compact fit — no unnecessary scrolling) */}
+        <div
+          className="pt-card"
+          style={{
+            padding: '18px 20px',
+            display: 'flex',
+            flexDirection: 'column',
+            justifyContent: 'space-between',
+            gap: '14px',
+          }}
+        >
+          <div>
+          {/* Top Pill Tabs */}
           <div
             className="pt-no-print"
             style={{
@@ -488,41 +448,33 @@ export default function ProfilePortalPage() {
               flexWrap: 'wrap',
               alignItems: 'center',
               justifyContent: 'space-between',
-              gap: '10px',
-              paddingBottom: '18px',
+              gap: '8px',
+              paddingBottom: '12px',
               borderBottom: '1px solid #EFECE3',
-              marginBottom: '22px',
+              marginBottom: '14px',
             }}
           >
-            <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+            <div style={{ display: 'flex', gap: '7px', flexWrap: 'wrap' }}>
               {tabs.map((tab) => (
                 <button
                   key={tab.id}
                   type="button"
                   onClick={() => setActiveTab(tab.id)}
                   className={`pt-pill-tab ${activeTab === tab.id ? 'active' : ''}`}
+                  style={{ padding: '7px 13px', fontSize: '0.8rem' }}
                 >
                   {tab.label}
                 </button>
               ))}
             </div>
-
-            <div style={{ display: 'flex', gap: '8px' }}>
-              <button type="button" className="pt-btn-icon" onClick={handleDownloadJson} title="Download profile JSON">
-                <Download size={16} />
-              </button>
-              <button type="button" className="pt-btn-icon" onClick={() => window.print()} title="Print profile">
-                <Printer size={16} />
-              </button>
-            </div>
           </div>
 
           {/* TAB: PERSONAL INFORMATION */}
           {activeTab === 'personal' && (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '14px' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(195px, 1fr))', gap: '11px' }}>
                 <div>
-                  <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: 600, marginBottom: '5px' }}>Full Name</label>
+                  <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 600, marginBottom: '4px' }}>Full Name</label>
                   <input
                     className="pt-input"
                     value={profile.fullName}
@@ -531,7 +483,7 @@ export default function ProfilePortalPage() {
                   />
                 </div>
                 <div>
-                  <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: 600, marginBottom: '5px' }}>Headline / Current Role</label>
+                  <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 600, marginBottom: '4px' }}>Headline / Current Role</label>
                   <input
                     className="pt-input"
                     value={profile.headline}
@@ -540,7 +492,7 @@ export default function ProfilePortalPage() {
                   />
                 </div>
                 <div>
-                  <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: 600, marginBottom: '5px' }}>Email</label>
+                  <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 600, marginBottom: '4px' }}>Email</label>
                   <input
                     className="pt-input"
                     type="email"
@@ -550,7 +502,7 @@ export default function ProfilePortalPage() {
                   />
                 </div>
                 <div>
-                  <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: 600, marginBottom: '5px' }}>Phone</label>
+                  <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 600, marginBottom: '4px' }}>Phone</label>
                   <input
                     className="pt-input"
                     value={profile.phone}
@@ -559,7 +511,7 @@ export default function ProfilePortalPage() {
                   />
                 </div>
                 <div>
-                  <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: 600, marginBottom: '5px' }}>City / Country</label>
+                  <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 600, marginBottom: '4px' }}>City / Country</label>
                   <input
                     className="pt-input"
                     value={profile.location}
@@ -567,29 +519,49 @@ export default function ProfilePortalPage() {
                     placeholder="Bengaluru, India"
                   />
                 </div>
-                <div>
-                  <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: 600, marginBottom: '5px' }}>Age (optional)</label>
-                  <input
-                    className="pt-input"
-                    value={profile.age || ''}
-                    onChange={(e) => setProfile({ ...profile, age: e.target.value })}
-                    placeholder="24"
-                  />
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px' }}>
+                  <div>
+                    <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 600, marginBottom: '4px' }}>Years of Exp</label>
+                    <input
+                      className="pt-input"
+                      type="number"
+                      min={0}
+                      max={40}
+                      value={profile.objective?.yearsExperience ?? 0}
+                      onChange={(e) => {
+                        const val = Math.max(0, Math.min(40, Number(e.target.value) || 0));
+                        setProfile({
+                          ...profile,
+                          objective: { ...profile.objective, yearsExperience: val },
+                        });
+                      }}
+                      placeholder="0"
+                    />
+                  </div>
+                  <div>
+                    <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 600, marginBottom: '4px' }}>Age</label>
+                    <input
+                      className="pt-input"
+                      value={profile.age || ''}
+                      onChange={(e) => setProfile({ ...profile, age: e.target.value })}
+                      placeholder="24"
+                    />
+                  </div>
                 </div>
               </div>
 
               <div>
-                <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: 600, marginBottom: '5px' }}>Professional Bio / Summary</label>
+                <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 600, marginBottom: '4px' }}>Professional Bio / Summary</label>
                 <textarea
                   className="pt-textarea"
-                  rows={4}
+                  rows={2}
                   value={profile.bio}
                   onChange={(e) => setProfile({ ...profile, bio: e.target.value })}
-                  placeholder="Write a crisp 2–3 line pitch used across your tailored resumes and Quick Apply notes..."
+                  placeholder="Write a crisp 2-line pitch used across your tailored resumes and Quick Apply notes..."
                 />
               </div>
 
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '14px' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(195px, 1fr))', gap: '11px' }}>
                 <div>
                   <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: 600, marginBottom: '5px' }}>LinkedIn URL</label>
                   <input
@@ -1175,27 +1147,49 @@ export default function ProfilePortalPage() {
               )}
             </div>
           )}
-        </div>
-      </div>
+          </div>
 
-      {/* Floating Bottom Action Pill Bar (matching Reference Image 1) */}
-      <div className="pt-floating-actions pt-no-print">
-        <Link href="/discover" className="pt-btn-icon" title="Swipe jobs">
-          <Globe size={17} />
-        </Link>
-        <Link href="/saved-jobs" className="pt-btn-icon" title="Saved jobs">
-          <Bookmark size={17} />
-        </Link>
-        <button
-          type="button"
-          className="pt-btn-lime"
-          onClick={() => handleSave()}
-          disabled={saving}
-          style={{ padding: '11px 22px' }}
-        >
-          {savedMsg ? <Check size={16} /> : <Check size={16} />}
-          {saving ? 'Saving...' : savedMsg || 'Save Profile'}
-        </button>
+          {/* Inline Save & Auto-Advance Footer (no floating bar, keeps page compact!) */}
+          <div
+            className="pt-no-print"
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: '10px',
+              paddingTop: '12px',
+              borderTop: '1px solid #EFECE3',
+              flexWrap: 'wrap',
+            }}
+          >
+            <span style={{ fontSize: '0.78rem', color: '#7F847C' }}>
+              Step {TAB_ORDER.indexOf(activeTab) + 1} of {TAB_ORDER.length}
+              {TAB_ORDER.indexOf(activeTab) < TAB_ORDER.length - 1 ? ' · Saves & moves to next section' : ''}
+            </span>
+            <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
+              <button
+                type="button"
+                className="pt-pill-tab"
+                onClick={() => handleSave(profile, false)}
+                disabled={saving}
+                style={{ padding: '9px 16px', fontSize: '0.82rem' }}
+              >
+                <Check size={14} /> {saving ? 'Saving...' : savedMsg || 'Save'}
+              </button>
+              {TAB_ORDER.indexOf(activeTab) < TAB_ORDER.length - 1 && (
+                <button
+                  type="button"
+                  className="pt-btn-lime"
+                  onClick={() => handleSave(profile, true)}
+                  disabled={saving}
+                  style={{ padding: '9px 18px', fontSize: '0.82rem' }}
+                >
+                  Save &amp; Next →
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
       </div>
 
       <AvatarPickerModal

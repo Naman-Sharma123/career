@@ -157,6 +157,20 @@ async function ensureNeonTablesExist(sql: any): Promise<void> {
     await sql`CREATE INDEX IF NOT EXISTS idx_apply_events_user ON job_apply_events(user_id);`;
     await sql`CREATE INDEX IF NOT EXISTS idx_apply_events_type ON job_apply_events(apply_type, created_at);`;
 
+    // 5. ATS Resume Check tracking table (registered users only)
+    await sql`
+      CREATE TABLE IF NOT EXISTS ats_checks (
+        id VARCHAR(80) PRIMARY KEY,
+        user_id VARCHAR(64) NOT NULL,
+        user_email VARCHAR(255) NOT NULL,
+        target_title VARCHAR(300) NULL,
+        overall_score INT NOT NULL DEFAULT 0,
+        word_count INT NOT NULL DEFAULT 0,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+      );
+    `;
+    await sql`CREATE INDEX IF NOT EXISTS idx_ats_checks_user ON ats_checks(user_id);`;
+
     tablesInitialized = true;
     console.log('[DB] Neon database tables verified & initialized successfully.');
   } catch (err) {
@@ -529,6 +543,38 @@ export async function dbRecordApplyEvent(
 }
 
 /**
+ * Record an authenticated ATS resume check in Neon PostgreSQL
+ */
+export async function dbRecordAtsCheck(entry: {
+  userId: string;
+  userEmail: string;
+  targetTitle?: string | null;
+  overallScore: number;
+  wordCount: number;
+}): Promise<void> {
+  const id = `ats_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
+  const sql = getNeonSql();
+  if (!sql) return;
+  try {
+    await ensureNeonTablesExist(sql);
+    await sql`
+      INSERT INTO ats_checks (id, user_id, user_email, target_title, overall_score, word_count, created_at)
+      VALUES (
+        ${id},
+        ${entry.userId},
+        ${entry.userEmail},
+        ${entry.targetTitle ? String(entry.targetTitle).slice(0, 290) : null},
+        ${Math.round(Number(entry.overallScore) || 0)},
+        ${Math.round(Number(entry.wordCount) || 0)},
+        NOW()
+      )
+    `;
+  } catch (err) {
+    console.error('[DB] Neon ats_checks insert error:', err);
+  }
+}
+
+/**
  * Aggregate counts across Neon DB (no PII returned!) for registered users, logins, and applies
  */
 export async function dbGetPlatformStats() {
@@ -562,6 +608,7 @@ export async function dbGetPlatformStats() {
     savedApplications,
     profiles,
     resumes,
+    atsChecks,
     topCompaniesRows,
   ] = await Promise.all([
     safeCount(() => sql`SELECT COUNT(*)::int AS cnt FROM job_scrape`),
@@ -578,6 +625,7 @@ export async function dbGetPlatformStats() {
     safeCount(() => sql`SELECT COUNT(*)::int AS cnt FROM job_applications`),
     safeCount(() => sql`SELECT COUNT(*)::int AS cnt FROM user_profiles`),
     safeCount(() => sql`SELECT COUNT(*)::int AS cnt FROM user_resumes`),
+    safeCount(() => sql`SELECT COUNT(*)::int AS cnt FROM ats_checks`),
     sql`
       SELECT COALESCE(NULLIF(company, ''), 'Unknown') AS company, COUNT(*)::int AS cnt
       FROM job_apply_events
@@ -609,6 +657,7 @@ export async function dbGetPlatformStats() {
     candidates: {
       profiles,
       resumes,
+      atsChecks,
     },
     topCompanies: Array.isArray(topCompaniesRows) ? topCompaniesRows : [],
   };

@@ -2,7 +2,7 @@
 
 import React, { useState, useMemo, useEffect } from 'react';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
-import { MapPin, Bookmark, Monitor } from 'lucide-react';
+import { MapPin, Bookmark, Monitor, Radio } from 'lucide-react';
 import type { Opportunity } from '@/lib/types';
 
 interface OpportunityRadarProps {
@@ -97,6 +97,7 @@ export default function OpportunityRadar({
 
   return (
     <div
+      className="sig-radar-wrap"
       style={{
         position: 'relative',
         minWidth: 0,
@@ -107,8 +108,23 @@ export default function OpportunityRadar({
         gap: '22px',
       }}
     >
-      {/* Top Row: Segmented Filter Pills + Live Role Count */}
+      {/* Mobile-only compact header inside radar card (matches reference) */}
+      <div className="sig-radar-mobile-head sig-mobile-only" style={{ width: '100%', alignItems: 'center', justifyContent: 'space-between', gap: '8px' }}>
+        <div style={{ display: 'inline-flex', alignItems: 'center', gap: '7px' }}>
+          <Radio size={15} color="#C5FF65" />
+          <span className="sig-mono" style={{ fontSize: '0.74rem', letterSpacing: '0.09em', textTransform: 'uppercase', color: '#E2E6E2', fontWeight: 600 }}>
+            Signal Radar
+          </span>
+        </div>
+        <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', fontSize: '0.76rem', color: '#B6BDB6' }}>
+          <span style={{ width: '6px', height: '6px', borderRadius: '50%', backgroundColor: '#C5FF65', display: 'inline-block' }} />
+          Live opportunities
+        </span>
+      </div>
+
+      {/* Desktop Top Row: Segmented Filter Pills + Live Role Count */}
       <div
+        className="sig-hide-mobile"
         style={{
           width: '100%',
           maxWidth: '410px',
@@ -177,6 +193,7 @@ export default function OpportunityRadar({
 
       {/* Refined Circular Radar */}
       <div
+        className="sig-radar-circle"
         style={{
           position: 'relative',
           width: '100%',
@@ -288,6 +305,7 @@ export default function OpportunityRadar({
       {/* Selected Role Card */}
       {activeOpp && (
         <div
+          className="sig-radar-card"
           style={{
             width: '100%',
             maxWidth: '410px',
@@ -313,6 +331,7 @@ export default function OpportunityRadar({
                   onSelectOpportunity?.(activeOpp);
                 }
               }}
+              className="sig-radar-card-inner"
               style={{
                 padding: '16px',
                 display: 'flex',
@@ -322,8 +341,9 @@ export default function OpportunityRadar({
                 textAlign: 'left',
               }}
             >
-              {/* Clean Monogram Badge */}
+              {/* Clean Monogram Badge (hidden on compact mobile card to match reference) */}
               <div
+                className="sig-hide-mobile"
                 style={{
                   width: '48px',
                   height: '48px',
@@ -344,6 +364,7 @@ export default function OpportunityRadar({
 
               <div style={{ minWidth: 0, flex: 1 }}>
                 <div
+                  className="sig-hide-mobile"
                   style={{
                     fontSize: '0.78rem',
                     color: '#A9B2AA',
@@ -399,6 +420,7 @@ export default function OpportunityRadar({
                     </span>
                   </span>
                   <span
+                    className="sig-hide-mobile"
                     style={{
                       display: 'inline-flex',
                       alignItems: 'center',
@@ -412,9 +434,24 @@ export default function OpportunityRadar({
                 </div>
               </div>
 
+              {/* Mobile-only crisp "View job ->" CTA */}
+              <span
+                className="sig-mobile-only"
+                style={{
+                  fontSize: '0.82rem',
+                  fontWeight: 600,
+                  color: '#C5FF65',
+                  whiteSpace: 'nowrap',
+                  flexShrink: 0,
+                }}
+              >
+                View job →
+              </span>
+
               {onToggleSave && (
                 <button
                   type="button"
+                  className="sig-hide-mobile"
                   onClick={(e) => {
                     e.stopPropagation();
                     onToggleSave(e, activeOpp.id);

@@ -35,6 +35,7 @@ interface AuthContextType {
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 import AuthModal from './AuthModal';
+import { clearLocalCareerCache } from '@/lib/career-client';
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<AuthUser | null>(null);
@@ -166,6 +167,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     } catch (err) {
       console.error('Logout error:', err);
     } finally {
+      clearLocalCareerCache();
       setUser(null);
       setSavedJobIds([]);
     }

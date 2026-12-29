@@ -18,9 +18,18 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'jobId is required' }, { status: 400 });
     }
 
-    // Verify registration status server-side (cannot be spoofed from client)
+    // Require registered signed-in account before applying or clicking Apply on Site
     const user = await requireAuth(req).catch(() => null);
-    const isRegistered = Boolean(user);
+    if (!user) {
+      return NextResponse.json(
+        {
+          error: 'Please sign in or create an account before applying for jobs.',
+          requireAuth: true,
+        },
+        { status: 401 }
+      );
+    }
+    const isRegistered = true;
 
     const rawType = String(body?.applyType || 'external_site');
     const applyType: 'quick_apply' | 'external_site' | 'tailored' =
