@@ -414,32 +414,72 @@ export function computeProfileMatchBreakdown(
   hasRunAts = false,
   hasVisitedDiscover = false
 ): ProfileMatchBreakdown {
-  const eduScore = Math.min(100, profile.education.length > 0 ? 85 + (profile.education[0].gpa ? 15 : 0) : 20);
-  const expScore = Math.min(
-    100,
-    profile.experience.length >= 2
-      ? 92
-      : profile.experience.length === 1
-      ? 68
-      : profile.projects.length > 0
-      ? 52
-      : 18
-  );
+  // 1. Personal Information (0% → 100%, truly dynamic per field!)
+  const personalScore =
+    (profile.fullName?.trim() ? 15 : 0) +
+    (profile.headline?.trim() ? 15 : 0) +
+    (profile.email?.trim() ? 15 : 0) +
+    (profile.phone?.trim() ? 15 : 0) +
+    (profile.location?.trim() ? 15 : 0) +
+    (profile.bio?.trim() ? 15 : 0) +
+    (profile.linkedinUrl?.trim() || profile.githubUrl?.trim() || profile.portfolioUrl?.trim() ? 10 : 0);
+
+  // 2. Education (0% → 100%)
+  let eduScore = 0;
+  if (profile.education.length > 0) {
+    const first = profile.education[0];
+    eduScore = Math.min(
+      100,
+      (first.institution?.trim() ? 25 : 0) +
+        (first.degree?.trim() ? 25 : 0) +
+        (first.field?.trim() ? 20 : 0) +
+        (first.startYear?.trim() || first.endYear?.trim() ? 15 : 0) +
+        (first.gpa?.trim() ? 15 : 0)
+    );
+  }
+
+  // 3. Experience & Projects (0% → 100%)
+  let expScore = 0;
+  if (profile.experience.length > 0) {
+    const filledExp = profile.experience.filter((e) => e.role?.trim() || e.company?.trim()).length;
+    const hasDetails = profile.experience.some((e) => e.summary?.trim() || e.highlights?.length > 0);
+    expScore = Math.min(100, filledExp >= 2 ? (hasDetails ? 100 : 80) : filledExp === 1 ? (hasDetails ? 70 : 45) : 15);
+  }
+  if (profile.projects.length > 0) {
+    expScore = Math.min(100, expScore + (expScore === 0 ? 45 : 20));
+  }
+
+  // 4. Job Objective (0% → 100%)
   const objScore =
-    (profile.objective?.targetRole ? 35 : 0) +
-    (profile.objective?.expectedSalary ? 25 : 0) +
-    (profile.objective?.workMode ? 20 : 0) +
+    (profile.objective?.targetRole?.trim() ? 35 : 0) +
+    (profile.objective?.expectedSalary?.trim() ? 25 : 0) +
+    (profile.objective?.workMode?.trim() ? 20 : 0) +
     (profile.objective?.preferredLocations?.length ? 20 : 0);
-  const skillsScore = Math.min(100, Math.round((profile.skills.length / 10) * 100));
-  const resumeScore = resumeCount >= 2 ? 98 : resumeCount === 1 ? 82 : 12;
+
+  // 5. Skills (0% → 100%, 10+ skills = 100%)
+  const skillsScore = Math.min(100, Math.round((profile.skills.filter((s) => s.trim()).length / 10) * 100));
+
+  // 6. Resume Vault (0% → 100%)
+  const resumeScore = resumeCount >= 2 ? 100 : resumeCount === 1 ? 75 : 0;
 
   const overall = Math.round(
-    eduScore * 0.16 + expScore * 0.22 + objScore * 0.18 + skillsScore * 0.22 + resumeScore * 0.22
+    personalScore * 0.25 +
+      eduScore * 0.15 +
+      expScore * 0.2 +
+      objScore * 0.15 +
+      skillsScore * 0.15 +
+      resumeScore * 0.1
   );
 
   return {
     overall,
     bars: [
+      {
+        label: 'Personal Info',
+        score: personalScore,
+        tone: personalScore >= 70 ? 'good' : 'warn',
+        hint: personalScore === 100 ? 'All details added' : 'Fill name, headline, bio & links',
+      },
       {
         label: 'Education',
         score: eduScore,

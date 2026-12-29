@@ -266,7 +266,71 @@ export default function QuickApplyModal({
           </button>
         </div>
 
-        {done ? (
+        {!effectiveAuth ? (
+          <div style={{ textAlign: 'center', padding: '28px 14px' }}>
+            <div
+              style={{
+                width: '54px',
+                height: '54px',
+                borderRadius: '16px',
+                background: '#151714',
+                color: '#E2FC55',
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                marginBottom: '12px',
+              }}
+            >
+              <Zap size={24} fill="#E2FC55" />
+            </div>
+            <h3 style={{ fontSize: '1.18rem', fontWeight: 700 }}>
+              Sign in or sign up to apply
+            </h3>
+            <p style={{ fontSize: '0.86rem', color: '#525750', marginTop: '6px', maxWidth: '360px', marginInline: 'auto', lineHeight: 1.5 }}>
+              Create a free account to apply to <strong>{job.company}</strong> with Quick Apply or Apply on Site, and track every application in one place.
+            </p>
+            <div style={{ display: 'flex', gap: '10px', justifyContent: 'center', marginTop: '20px', flexWrap: 'wrap' }}>
+              <button
+                type="button"
+                onClick={() => {
+                  onClose();
+                  openAuthModal('signup');
+                }}
+                style={{
+                  padding: '11px 22px',
+                  borderRadius: '999px',
+                  border: 'none',
+                  background: '#151714',
+                  color: '#E2FC55',
+                  fontSize: '0.86rem',
+                  fontWeight: 700,
+                  cursor: 'pointer',
+                }}
+              >
+                Create Free Account →
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  onClose();
+                  openAuthModal('login');
+                }}
+                style={{
+                  padding: '11px 20px',
+                  borderRadius: '999px',
+                  border: '1px solid #DCD7CA',
+                  background: '#FFFFFF',
+                  color: '#151714',
+                  fontSize: '0.86rem',
+                  fontWeight: 600,
+                  cursor: 'pointer',
+                }}
+              >
+                Sign in
+              </button>
+            </div>
+          </div>
+        ) : done ? (
           <div style={{ textAlign: 'center', padding: '26px 12px' }}>
             <div
               style={{

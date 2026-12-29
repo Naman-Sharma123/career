@@ -10,18 +10,16 @@ import {
   Flame,
   Send,
   User,
-  Compass,
   Bookmark,
   ArrowLeft,
-  Sparkles,
   LogIn,
 } from 'lucide-react';
+import SignalLogo from '@/components/signal/SignalLogo';
 import { useAuth } from '@/components/authentations';
 import { AVATAR_EVENT_NAME, DEFAULT_AVATAR_URL, getStoredAvatarUrl } from '@/lib/avatars';
 import './portal.css';
 
 const PRIMARY_NAV = [
-  { href: '/journey', label: 'Career Journey', icon: Compass },
   { href: '/profile', label: 'Careers Portal', icon: User },
   { href: '/resume', label: 'Resume Studio', icon: FileText },
   { href: '/ats', label: 'ATS Checker', icon: ScanSearch },
@@ -36,9 +34,9 @@ const SECONDARY_NAV = [
 ];
 
 const MOBILE_NAV = [
-  { href: '/journey', label: 'Journey', icon: Compass },
   { href: '/profile', label: 'Profile', icon: User },
   { href: '/resume', label: 'Resume', icon: FileText },
+  { href: '/ats', label: 'ATS', icon: ScanSearch },
   { href: '/discover', label: 'Swipe', icon: Flame },
   { href: '/applications', label: 'Apps', icon: Send },
 ];
@@ -55,7 +53,7 @@ export default function PortalShell({
   headerActions?: React.ReactNode;
 }) {
   const pathname = usePathname();
-  const { user, openAuthModal } = useAuth();
+  const { user, loading, openAuthModal } = useAuth();
   const [avatarUrl, setAvatarUrl] = useState(DEFAULT_AVATAR_URL);
 
   useEffect(() => {
@@ -76,35 +74,13 @@ export default function PortalShell({
           <Link
             href="/"
             style={{
-              display: 'flex',
+              display: 'inline-flex',
               alignItems: 'center',
-              gap: '10px',
               padding: '8px 12px',
               textDecoration: 'none',
-              color: '#151714',
             }}
           >
-            <span
-              style={{
-                width: '32px',
-                height: '32px',
-                borderRadius: '10px',
-                background: '#151714',
-                color: '#E2FC55',
-                display: 'inline-flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                fontWeight: 800,
-              }}
-            >
-              <Sparkles size={16} />
-            </span>
-            <div>
-              <div style={{ fontWeight: 700, fontSize: '0.96rem', lineHeight: 1.1 }}>Skye Careers</div>
-              <div className="sig-mono" style={{ fontSize: '0.68rem', color: '#7F847C' }}>
-                CANDIDATE OS
-              </div>
-            </div>
+            <SignalLogo size="md" variant="light" />
           </Link>
 
           <nav className="pt-nav-list" aria-label="Portal Navigation">
@@ -229,22 +205,8 @@ export default function PortalShell({
       <div className="pt-main">
         {/* Mobile Top Bar */}
         <div className="pt-mobile-topbar pt-no-print">
-          <Link href="/" style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', fontWeight: 700 }}>
-            <span
-              style={{
-                width: '28px',
-                height: '28px',
-                borderRadius: '8px',
-                background: '#151714',
-                color: '#E2FC55',
-                display: 'inline-flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-              }}
-            >
-              <Sparkles size={14} />
-            </span>
-            Skye Careers
+          <Link href="/" style={{ display: 'inline-flex', alignItems: 'center', textDecoration: 'none' }}>
+            <SignalLogo size="sm" variant="light" />
           </Link>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
             <Link
@@ -320,7 +282,87 @@ export default function PortalShell({
           </div>
         )}
 
-        {children}
+        {loading ? (
+          <div style={{ padding: '64px 20px', textAlign: 'center', color: '#555E57', fontSize: '0.92rem' }}>
+            Loading your workspace...
+          </div>
+        ) : !user ? (
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '48px 16px' }}>
+            <div
+              className="pt-card"
+              style={{
+                maxWidth: '440px',
+                width: '100%',
+                padding: '36px 28px',
+                textAlign: 'center',
+                background: '#151714',
+                color: '#F5F5F0',
+                borderRadius: '22px',
+                boxShadow: '0 24px 60px rgba(0,0,0,0.18)',
+              }}
+            >
+              <div
+                style={{
+                  width: '54px',
+                  height: '54px',
+                  borderRadius: '16px',
+                  background: 'rgba(226, 252, 85, 0.14)',
+                  border: '1px solid rgba(226, 252, 85, 0.35)',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  marginBottom: '16px',
+                }}
+              >
+                <LogIn size={24} color="#E2FC55" />
+              </div>
+              <h2 style={{ fontSize: '1.35rem', fontWeight: 700, marginBottom: '8px' }}>
+                Sign in to access your portal
+              </h2>
+              <p style={{ fontSize: '0.88rem', color: '#B6BDB6', lineHeight: 1.55, marginBottom: '22px' }}>
+                Your profile, avatar, resumes, ATS checks, saved jobs, and applications are safely saved to your account and never reset.
+              </p>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                <button
+                  type="button"
+                  onClick={() => openAuthModal('signup')}
+                  style={{
+                    width: '100%',
+                    padding: '12px 18px',
+                    borderRadius: '999px',
+                    border: 'none',
+                    background: '#E2FC55',
+                    color: '#151714',
+                    fontWeight: 700,
+                    fontSize: '0.92rem',
+                    cursor: 'pointer',
+                  }}
+                >
+                  Create Free Account →
+                </button>
+                <button
+                  type="button"
+                  onClick={() => openAuthModal('login')}
+                  style={{
+                    width: '100%',
+                    padding: '11px 18px',
+                    borderRadius: '999px',
+                    border: '1px solid rgba(255,255,255,0.2)',
+                    background: 'transparent',
+                    color: '#F5F5F0',
+                    fontWeight: 600,
+                    fontSize: '0.88rem',
+                    cursor: 'pointer',
+                  }}
+                >
+                  Already have an account? Sign in
+                </button>
+              </div>
+            </div>
+          </div>
+        ) : (
+          children
+        )}
       </div>
 
       {/* Mobile Bottom Pill Navigation */}

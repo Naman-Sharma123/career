@@ -151,7 +151,7 @@ export default function CurvedJobsCarousel({
   onFallbackSelect: (opp: Opportunity) => void;
 }) {
   const router = useRouter();
-  const { user } = useAuth();
+  const { user, openAuthModal } = useAuth();
   const stageRef = useRef<HTMLDivElement>(null);
   const cardRefs = useRef<(HTMLDivElement | null)[]>([]);
   const offsetRef = useRef(0);
@@ -869,7 +869,11 @@ export default function CurvedJobsCarousel({
               <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '8px', marginTop: '14px' }}>
                 <button
                   type="button"
-                  onClick={() =>
+                  onClick={() => {
+                    if (!user) {
+                      openAuthModal('login');
+                      return;
+                    }
                     setQuickApplyJob({
                       id: activeJob.id,
                       title: activeJob.title,
@@ -880,8 +884,8 @@ export default function CurvedJobsCarousel({
                       sourceUrl: activeJob.sourceUrl,
                       resolvedUrl: activeJob.resolvedUrl,
                       description: activeJob.description,
-                    })
-                  }
+                    });
+                  }}
                   style={{
                     padding: '10px 18px',
                     borderRadius: '999px',
@@ -902,7 +906,12 @@ export default function CurvedJobsCarousel({
                   href={activeJob.resolvedUrl || activeJob.sourceUrl || `/api/jobs/${encodeURIComponent(activeJob.id)}/apply`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  onClick={() => {
+                  onClick={(e) => {
+                    if (!user) {
+                      e.preventDefault();
+                      openAuthModal('login');
+                      return;
+                    }
                     trackJobApplyClick({
                       jobId: activeJob.id,
                       jobTitle: activeJob.title,

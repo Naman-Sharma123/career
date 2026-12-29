@@ -103,7 +103,7 @@ export default function Footer() {
                 color: '#C2C8C4',
               }}
             >
-              <li><Link href="/journey">Career Journey</Link></li>
+              <li><Link href="/profile">Careers Portal</Link></li>
               <li><Link href="/resume">Resume Studio</Link></li>
               <li><Link href="/ats">ATS Checker</Link></li>
               <li><Link href="/applications">Applications</Link></li>

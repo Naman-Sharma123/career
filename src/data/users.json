@@ -37,5 +37,18 @@
     "passwordHash": "$2b$10$tKQMGmYJ6GSGbyIYxoehIu8mPRDYsLGgpMg1FlLSa6erimbHcgkjK",
     "savedJobIds": [],
     "createdAt": "2026-10-11T10:35:41.844Z"
+  },
+  {
+    "id": "usr_1798560318090_temyq",
+    "name": "test",
+    "email": "test@gmail.com",
+    "mobile": "1234567897",
+    "passwordHash": "$2b$10$2AFS45/A73cmlCX/Xq/Jl.rBfvdVO4pIxpzMBXJaJBostLr9n.uMe",
+    "savedJobIds": [],
+    "role": "candidate",
+    "createdAt": "2026-12-29T16:05:18.090Z",
+    "updatedAt": "2026-12-29T16:05:18.090Z",
+    "failedLoginAttempts": 0,
+    "lockoutUntil": null
   }
 ]

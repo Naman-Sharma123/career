@@ -818,6 +818,10 @@ function JobsContent() {
   };
 
   const handleExternalApply = async (job: JobListing) => {
+    if (!user) {
+      openAuthModal('login');
+      return;
+    }
     setResolvingId(job.id);
     try {
       const resolved = await resolveJobApplyUrl(job.id);
@@ -1588,7 +1592,11 @@ function JobsContent() {
                   <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '8px', marginTop: '16px' }}>
                     <button
                       type="button"
-                      onClick={() =>
+                      onClick={() => {
+                        if (!user) {
+                          openAuthModal('login');
+                          return;
+                        }
                         setQuickApplyJob({
                           id: selectedJob.id,
                           title: selectedJob.title,
@@ -1600,8 +1608,8 @@ function JobsContent() {
                           resolvedUrl: selectedJob.resolvedUrl,
                           atsProvider: selectedJob.atsProvider,
                           description: selectedJob.description,
-                        })
-                      }
+                        });
+                      }}
                       style={{
                         padding: '10px 20px',
                         borderRadius: '10px',

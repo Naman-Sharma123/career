@@ -20,6 +20,14 @@ export async function GET(
     '127.0.0.1';
   const userAgent = req.headers.get('user-agent') || 'unknown';
 
+  // Require signed-in account before redirecting to employer site
+  const user = await requireAuth(req).catch(() => null);
+  if (!user) {
+    const loginUrl = new URL('/login', req.url);
+    loginUrl.searchParams.set('next', `/jobs/${encodeURIComponent(id)}`);
+    return NextResponse.redirect(loginUrl, 302);
+  }
+
   let targetUrl: string | null = null;
   let jobTitle: string | null = null;
   let company: string | null = null;
@@ -62,13 +70,12 @@ export async function GET(
 
   // Track external careers-site redirect click in Neon DB
   try {
-    const user = await requireAuth(req).catch(() => null);
     await dbRecordApplyEvent({
-      userId: user?.id || null,
-      isRegistered: Boolean(user),
-      applicantName: user?.name || null,
-      applicantEmail: user?.email || null,
-      applicantPhone: user?.mobile || null,
+      userId: user.id,
+      isRegistered: true,
+      applicantName: user.name || null,
+      applicantEmail: user.email || null,
+      applicantPhone: user.mobile || null,
       jobId: id,
       jobTitle,
       company,

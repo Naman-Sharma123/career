@@ -13,7 +13,7 @@ export default function MobileNavigation() {
   const navItems = [
     { href: '/', label: 'Home', icon: Compass, active: pathname === '/' },
     { href: '/discover', label: 'Swipe', icon: Briefcase, active: pathname?.startsWith('/discover') },
-    { href: '/journey', label: 'Hub', icon: Globe, active: pathname?.startsWith('/journey') || pathname?.startsWith('/resume') || pathname?.startsWith('/ats') },
+    { href: '/resume', label: 'Resume', icon: Globe, active: pathname?.startsWith('/resume') || pathname?.startsWith('/ats') },
     { href: '/saved-jobs', label: 'Saved', icon: Bookmark, active: pathname?.startsWith('/saved-jobs'), badge: savedJobIds.length },
   ];
 
@@ -42,6 +42,12 @@ export default function MobileNavigation() {
           <Link
             key={item.href}
             href={item.href}
+            onClick={(e) => {
+              if (!user && item.href !== '/') {
+                e.preventDefault();
+                openAuthModal('login');
+              }
+            }}
             style={{
               display: 'flex',
               flexDirection: 'column',
